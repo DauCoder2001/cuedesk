@@ -890,7 +890,7 @@
       <ul>
         <li><b>Run</b> – Punkte der <b>laufenden</b> Aufnahme. Läuft weiter, solange der Spieler am Tisch ist – auch über einen Neuaufbau hinweg – und springt beim Aufnahmewechsel zurück auf 0.</li>
         <li><b>HS</b> – <b>Höchstserie</b>: das beste Ergebnis einer <b>einzelnen</b> Aufnahme im laufenden Match. Foulpunkte derselben Aufnahme werden vorher abgezogen – 10 Bälle und danach ein Foul zählen als <b>9</b>. Im <b>📋 Protokoll</b> ist die HS gelb markiert.</li>
-        <li><b>Aufn.</b> – Zahl der <b>beendeten</b> Aufnahmen. Die laufende zählt erst mit, wenn sie durch <b>Verschossen</b>, <b>Foul</b> oder <b>Sicherheit</b> endet. Der Neuanstoß nach dem dritten Foul oder einem wiederholten Eröffnungsstoß zählt nicht als neue Aufnahme. Am Aufnahmen-Limit bekommen beide Spieler gleich viele Aufnahmen.</li>
+        <li><b>Aufn.</b> – Zahl der <b>beendeten</b> Aufnahmen. Die laufende zählt erst mit, wenn sie durch <b>Verschossen</b>, <b>Foul</b> oder <b>Sicherheit</b> endet. Beim Spieler am Tisch steht sie in Klammern dahinter, z. B. <b>16 (▶ 17)</b>: 16 beendet, die 17. läuft. Der Neuanstoß nach dem dritten Foul oder einem wiederholten Eröffnungsstoß zählt nicht als neue Aufnahme. Am Aufnahmen-Limit bekommen beide Spieler gleich viele Aufnahmen.</li>
         <li><b>Aufnahmen-Limit</b> – Haben beide Spieler ihre Aufnahmen bis zum Limit gespielt, endet das Spiel; es gewinnt, wer mehr Punkte hat. <b>Bei Gleichstand gibt es kein Unentschieden</b> (BLVN-STO Pool 1.3.14): Das Board verlängert um <b>5 Aufnahmen</b> und zeigt das neue Limit oben an – so oft, bis einer das Ziel erreicht oder nach der Verlängerung vorne liegt.</li>
         <li><b>Ø</b> – <b>Punkte ÷ beendete Aufnahmen</b>, auf zwei Nachkommastellen gerundet (wie in der 14.1-Statistik von CueDesk). Die Punkte wachsen mit jeder Kugel, die Aufnahmen springen erst beim Wechsel – der Ø <b>steigt</b> deshalb während einer Serie und <b>fällt</b> beim Aufnahmewechsel wieder. Solange noch keine Aufnahme beendet ist, zeigt er einfach die bisherigen Punkte; durch Fouls kann er negativ werden.</li>
         <li><b>Zielpunkte</b> – Mit dem Ball, der das Ziel erreicht, ist das Spiel aus. Werden mehr Kugeln angetippt als bis dahin nötig, zählt das Board nur bis zum Ziel – bei Ziel 100 und 99 Punkten also genau <b>einen</b> Ball, auch wenn die 8 angetippt wurde. So bleibt auch der Ø richtig.</li>
@@ -928,7 +928,7 @@
     freiesSpielLaeuft, offeneSpiele, wartetText, zeige141Auswahl, spielBeanspruchen, spielZuruecklegen,
     ergebnisSchonEingetragen, ohneSpielParameter, siegerText, haengendeSpiele, hat141Partien,
     wechselRueckfrage, abschlussAbgelehnt, begegnungUeberschrift,
-    strafeVormerken, aufnahmeAbschluss, naechsterAmTisch
+    strafeVormerken, aufnahmeAbschluss, naechsterAmTisch, aufnahmenText, amTischText
   } from "./js/board-regeln.ts";
   import { startIdleRedirect } from "./js/idle-timeout.js";
   import { keepScreenAwake } from "./js/wake-lock.js";
@@ -1664,8 +1664,9 @@
     document.getElementById("run2").textContent = state.run2;
     document.getElementById("high1").textContent = state.high1;
     document.getElementById("high2").textContent = state.high2;
-    document.getElementById("inn1").textContent = state.inn1;
-    document.getElementById("inn2").textContent = state.inn2;
+    // beendete Aufnahmen; beim Spieler am Tisch die laufende dazu: "16 (▶ 17)"
+    document.getElementById("inn1").textContent = aufnahmenText(state.inn1, !state.locked && state.turn === 1);
+    document.getElementById("inn2").textContent = aufnahmenText(state.inn2, !state.locked && state.turn === 2);
     document.getElementById("avg1").textContent = schnitt(state.s1, state.inn1);
     document.getElementById("avg2").textContent = schnitt(state.s2, state.inn2);
     document.getElementById("targetScore").textContent = state.target;
@@ -1760,7 +1761,7 @@
       '<div class="ls-name" style="color:' + color + '">' + escapeHtml(name) + '</div>' +
       '<div class="ls-score" style="color:' + color + '">' + score + '</div>' +
       '<div class="ls-stats">HS ' + hs + ' · Aufn. ' + inn + ' · Ø ' + avg + '</div>' +
-      '<div class="ls-attable">' + (atTable ? '● am Tisch' : '&nbsp;') + '</div>' +
+      '<div class="ls-attable">' + (atTable ? escapeHtml(amTischText(inn)) : '&nbsp;') + '</div>' +
       '</div>';
   }
 

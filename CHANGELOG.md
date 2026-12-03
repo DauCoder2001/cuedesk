@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.18.0 – 03.12.2026
+
+- 14.1-Board: Beim Spieler am Tisch steht hinter den beendeten Aufnahmen jetzt die laufende, z. B. „Aufn.: 16 (▶ 17)“. Die 16 bleibt die Grundlage für den Schnitt. Im Kopf des Protokolls und auf der 14.1-Protokollseite heißt es entsprechend „● am Tisch: 17. Aufn.“.
+
 ## 0.17.2 – 22.11.2026
 
 - 14.1-Board: Die Warnung nach dem zweiten Foul heißt jetzt „⚠ 2 Fouls – nächstes zusätzlich −15“, damit klar ist, dass das normale −1 noch dazukommt. In der Zeichenerklärung von Protokoll und 14.1-Protokollseite steht bei „3F“ jetzt „drittes Foul (−1 und zusätzlich −15)“.

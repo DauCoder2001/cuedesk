@@ -29,7 +29,9 @@ import {
   wechselRueckfrage,
   zeige141Auswahl,
   tischEnde,
-  zielErreicht
+  zielErreicht,
+  aufnahmenText,
+  amTischText
 } from '../scoreboards/js/board-regeln';
 import type { BoardSpiel, BoardTurnier } from '../scoreboards/js/board-regeln';
 
@@ -442,5 +444,16 @@ describe('14.1: Aufnahmen nach drittem Foul und wiederholtem Anstoss', () => {
       if (inn1 >= 30 && inn2 >= 30) break;
     }
     expect([inn1, inn2]).toEqual([30, 30]);
+  });
+});
+
+describe('14.1: Anzeige der Aufnahmen', () => {
+  test('am Tisch mit laufender Aufnahme, sonst nur die beendeten', () => {
+    expect(aufnahmenText(16, true)).toBe('16 (▶ 17)');
+    expect(aufnahmenText(17, false)).toBe('17');
+    expect(aufnahmenText(0, true)).toBe('0 (▶ 1)');
+  });
+  test('Kopf des Protokolls', () => {
+    expect(amTischText(16)).toBe('● am Tisch: 17. Aufn.');
   });
 });

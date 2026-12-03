@@ -123,6 +123,7 @@
   import { db, auth, ref, onValue, signInAnonymously, starten, archivDatum, protokollKnoepfe } from "./js/anbindung.ts";
   import { keepScreenAwake } from "./js/wake-lock.js";
   import { setupProtocolShare } from "./js/share-protocol.js";
+  import { amTischText } from "./js/board-regeln.ts";
 
   signInAnonymously(auth).catch(err => console.error("Anmeldung fehlgeschlagen:", err));
 
@@ -175,7 +176,7 @@
       '<div class="ls-name" style="color:' + color + '">' + escapeHtml(name) + '</div>' +
       '<div class="ls-score" style="color:' + color + '">' + score + '</div>' +
       '<div class="ls-stats">HS ' + hs + ' · Aufn. ' + inn + ' · Ø ' + avg + '</div>' +
-      '<div class="ls-attable">' + (atTable ? '● am Tisch' : '&nbsp;') + '</div>' +
+      '<div class="ls-attable">' + (atTable ? escapeHtml(amTischText(inn)) : '&nbsp;') + '</div>' +
       '</div>';
   }
 

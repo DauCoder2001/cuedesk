@@ -456,3 +456,15 @@ export function naechsterAmTisch(amTisch: 1 | 2, inn1: number, inn2: number, lim
   }
   return andere;
 }
+
+// ---------- 14.1: Anzeige der Aufnahmen ----------
+// "Aufn." zaehlt die beendeten Aufnahmen (darauf rechnet auch der Schnitt).
+// Beim Spieler am Tisch steht die laufende dazu: "16 (▶ 17)".
+export function aufnahmenText(beendet: number, amTisch: boolean): string {
+  return amTisch ? `${beendet} (▶ ${beendet + 1})` : String(beendet);
+}
+
+// Kopf des Protokolls: "● am Tisch: 17. Aufn."
+export function amTischText(beendet: number): string {
+  return `● am Tisch: ${beendet + 1}. Aufn.`;
+}
