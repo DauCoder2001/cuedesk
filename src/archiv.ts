@@ -348,3 +348,67 @@ export function direktvergleich(a: string, b: string, partien: ArchivPartie[], w
     letzte: letzte.slice(0, 10).reverse()
   };
 }
+
+// ---------- Filter direkt an den Listen (Turniere, Partien) ----------
+// Ergaenzen die Filter oben (Saison, Disziplin, Turnierart, Spieler), die fuer
+// die ganze Seite gelten; Jahr und Disziplin gibt es deshalb hier nicht.
+
+export type TurnierListenFilter = { suche: string; modus: string; stand: string };
+export type PartienListenFilter = { suche: string; art: '' | 'turnier' | 'liga' | 'einzel'; runde: '' | RundenGruppe };
+export const KEIN_TURNIER_FILTER: TurnierListenFilter = { suche: '', modus: '', stand: '' };
+export const KEIN_PARTIEN_FILTER: PartienListenFilter = { suche: '', art: '', runde: '' };
+
+const klein = (text: string) => text.toLocaleLowerCase('de');
+
+export function turnierListeFiltern(liste: ArchivTurnier[], f: TurnierListenFilter): ArchivTurnier[] {
+  const suche = klein(f.suche.trim());
+  return liste.filter(
+    (t) => (!suche || klein(t.name).includes(suche)) && (!f.modus || t.modus === f.modus) && (!f.stand || t.status === f.stand)
+  );
+}
+
+// Runden in vier Gruppen; Liga, Teamvergleich und Einzelspiele haben keine
+export type RundenGruppe = 'vorrunde' | 'platzierung' | 'ko' | 'finale';
+export const RUNDEN_GRUPPE_TEXT: Record<RundenGruppe, string> = {
+  vorrunde: 'Gruppe / Vorrunde',
+  platzierung: 'Platzierungsspiele',
+  ko: 'KO-Runde',
+  finale: 'Finale'
+};
+
+export function rundenGruppe(p: Pick<ArchivPartie, 'phase' | 'gruppe'>): RundenGruppe | null {
+  const phase = klein(p.phase ?? '');
+  const gruppe = klein(p.gruppe ?? '');
+  if (phase.startsWith('gruppe')) return 'vorrunde';
+  if (phase === 'phase2' || phase === 'phase3' || phase === 'platzierung') return 'platzierung';
+  if (phase === 'ko') return gruppe.startsWith('fin') ? 'finale' : 'ko';
+  if (phase === 'dko') return gruppe === 'fin' ? 'finale' : 'ko';
+  return null;
+}
+
+// Art einer Partie fuer den Filter "Alle Partien"
+export function partienArt(p: Pick<ArchivPartie, 'turnier_id'>, modusVon: (turnierId: string) => string | undefined): 'turnier' | 'liga' | 'einzel' {
+  if (!p.turnier_id) return 'einzel';
+  return modusVon(p.turnier_id) === 'liga' ? 'liga' : 'turnier';
+}
+
+// Suche findet Spieler (auch im Doppel) und den Turniernamen
+export function partienListeFiltern(
+  liste: ArchivPartie[],
+  f: PartienListenFilter,
+  name: (personId: string) => string,
+  turnierName: (turnierId: string) => string | undefined,
+  modusVon: (turnierId: string) => string | undefined
+): ArchivPartie[] {
+  const suche = klein(f.suche.trim());
+  return liste.filter((p) => {
+    if (f.art && partienArt(p, modusVon) !== f.art) return false;
+    if (f.runde && rundenGruppe(p) !== f.runde) return false;
+    if (!suche) return true;
+    const texte = [p.spieler_a, p.spieler_b, p.partner_a, p.partner_b]
+      .filter((id): id is string => !!id)
+      .map(name)
+      .concat(p.turnier_id ? [turnierName(p.turnier_id) ?? ''] : ['Einzelspiel']);
+    return texte.some((t) => klein(t).includes(suche));
+  });
+}

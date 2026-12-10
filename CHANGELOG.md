@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.19.0 – 10.12.2026
+
+- Auswertung und Archiv: Die Listen **Turniere** und **Partien** haben eigene Filter. Bei Turnieren: Name, Modus und Stand. Bei Partien: Suche nach Spieler oder Turnier, Art (Turnierpartien, Liga, Einzelspiele) und Runde (Gruppe/Vorrunde, Platzierungsspiele, KO-Runde, Finale). Neben der Überschrift steht dann „x von y“, **Filter zurücksetzen** stellt alles wieder auf „alle“. Die Filter oben gelten weiter für die ganze Seite.
+
 ## 0.18.1 – 10.12.2026
 
 - Ein abgeschlossenes Turnier oder eine abgeschlossene Liga-Begegnung kann jetzt auch in der Datenbank nur der Vereins-Administrator wieder öffnen. In der App war der Knopf schon nur für ihn da; an der App vorbei hätten es bisher auch Turnierleiter und Sportwart gekonnt.

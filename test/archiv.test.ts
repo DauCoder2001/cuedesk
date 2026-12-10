@@ -7,7 +7,12 @@ import {
   rundeText,
   saisonOptionen,
   saisonZeitraum,
-  spieltageZusammenfassen
+  spieltageZusammenfassen,
+  KEIN_PARTIEN_FILTER,
+  KEIN_TURNIER_FILTER,
+  partienListeFiltern,
+  rundenGruppe,
+  turnierListeFiltern
 } from '../src/archiv';
 import type { ArchivFilter, ArchivPartie, ArchivTeilnahme, ArchivTurnier } from '../src/archiv';
 
@@ -182,5 +187,58 @@ describe('Direkter Vergleich', () => {
   });
   test('Verlauf: die aelteste Begegnung zuerst, andere Gegner fehlen', () => {
     expect(v.letzte.map((b) => b.sieger)).toEqual(['a', 'b', 'a', 'a']);
+  });
+});
+
+describe('Filter an den Listen', () => {
+  const t = (id: string, name: string, modus: string, status: string) =>
+    ({ id, name, datum: '2026-11-12', disziplin: '9-ball', modus, status, teilnehmerzahl: null, art: null }) as unknown as ArchivTurnier;
+  const turniere = [
+    t('t1', 'Test01 Einzelgruppe', 'einzelgruppe', 'beendet'),
+    t('t2', 'Test03 Gruppen mit KO-Runde', 'gruppen-ko', 'beendet'),
+    t('t3', 'Spieltag 2', 'liga', 'abgebrochen')
+  ];
+  test('Turniere: Name, Modus, Stand', () => {
+    expect(turnierListeFiltern(turniere, KEIN_TURNIER_FILTER)).toHaveLength(3);
+    expect(turnierListeFiltern(turniere, { ...KEIN_TURNIER_FILTER, suche: 'gruppe' }).map((x) => x.id)).toEqual(['t1', 't2']);
+    expect(turnierListeFiltern(turniere, { ...KEIN_TURNIER_FILTER, modus: 'gruppen-ko' }).map((x) => x.id)).toEqual(['t2']);
+    expect(turnierListeFiltern(turniere, { ...KEIN_TURNIER_FILTER, stand: 'abgebrochen' }).map((x) => x.id)).toEqual(['t3']);
+  });
+
+  test('Runden in Gruppen', () => {
+    expect(rundenGruppe({ phase: 'gruppe', gruppe: 'A' })).toBe('vorrunde');
+    expect(rundenGruppe({ phase: 'Gruppe B', gruppe: 'B' })).toBe('vorrunde');
+    expect(rundenGruppe({ phase: 'phase3', gruppe: null })).toBe('platzierung');
+    expect(rundenGruppe({ phase: 'Platzierung', gruppe: null })).toBe('platzierung');
+    expect(rundenGruppe({ phase: 'ko', gruppe: 'sf1' })).toBe('ko');
+    expect(rundenGruppe({ phase: 'ko', gruppe: 'bro' })).toBe('ko');
+    expect(rundenGruppe({ phase: 'ko', gruppe: 'fin' })).toBe('finale');
+    expect(rundenGruppe({ phase: 'dko', gruppe: 'g2-1' })).toBe('ko');
+    expect(rundenGruppe({ phase: 'dko', gruppe: 'fin' })).toBe('finale');
+    expect(rundenGruppe({ phase: 'hin', gruppe: null })).toBeNull();
+    expect(rundenGruppe({ phase: null, gruppe: null })).toBeNull();
+  });
+
+  test('Partien: Suche nach Spieler oder Turnier, Art, Runde', () => {
+    const p = (id: string, turnier_id: string | null, a: string, b: string, phase: string | null, gruppe: string | null) =>
+      ({ id, turnier_id, disziplin: '9-ball', datum: '2026-11-12', phase, gruppe, spieler_a: a, spieler_b: b }) as unknown as ArchivPartie;
+    const partien = [
+      p('p1', 't1', 'marcel', 'rolf', 'gruppe', 'A'),
+      p('p2', 't2', 'anna', 'tim', 'ko', 'fin'),
+      p('p3', 't3', 'marcel', 'gast', 'hin', null),
+      p('p4', null, 'tim', 'rolf', null, null)
+    ];
+    const namen: Record<string, string> = { marcel: 'Marcel', rolf: 'Rolf', anna: 'Anna L.', tim: 'Tim', gast: 'Max M.' };
+    const name = (id: string) => namen[id] ?? '?';
+    const turnierName = (id: string) => turniere.find((x) => x.id === id)?.name;
+    const modusVon = (id: string) => turniere.find((x) => x.id === id)?.modus;
+    const ids = (f: typeof KEIN_PARTIEN_FILTER) => partienListeFiltern(partien, f, name, turnierName, modusVon).map((x) => x.id);
+    expect(ids({ ...KEIN_PARTIEN_FILTER, suche: 'marcel' })).toEqual(['p1', 'p3']);
+    expect(ids({ ...KEIN_PARTIEN_FILTER, suche: 'KO-Runde' })).toEqual(['p2']);
+    expect(ids({ ...KEIN_PARTIEN_FILTER, suche: 'einzelspiel' })).toEqual(['p4']);
+    expect(ids({ ...KEIN_PARTIEN_FILTER, art: 'liga' })).toEqual(['p3']);
+    expect(ids({ ...KEIN_PARTIEN_FILTER, art: 'einzel' })).toEqual(['p4']);
+    expect(ids({ ...KEIN_PARTIEN_FILTER, art: 'turnier' })).toEqual(['p1', 'p2']);
+    expect(ids({ ...KEIN_PARTIEN_FILTER, runde: 'finale' })).toEqual(['p2']);
   });
 });

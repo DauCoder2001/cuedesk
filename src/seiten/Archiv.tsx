@@ -6,6 +6,13 @@ import { personName } from '../namen';
 import { saisonAus } from '../mannschaften';
 import { ratingAn, vereinsEinstellungen } from '../vereinseinstellungen';
 import {
+  KEIN_PARTIEN_FILTER,
+  KEIN_TURNIER_FILTER,
+  RUNDEN_GRUPPE_TEXT,
+  partienArt,
+  partienListeFiltern,
+  rundenGruppe,
+  turnierListeFiltern,
   archivFiltern,
   artOptionen,
   artText,
@@ -18,8 +25,9 @@ import {
   spieltageZusammenfassen,
   teileVon
 } from '../archiv';
-import type { ArchivPartie, ArchivTeilnahme, ArchivTurnier, Werte141 } from '../archiv';
-import { DISZIPLIN_TEXT, STATUS_TEXT } from './Turniere';
+import type { ArchivPartie, ArchivTeilnahme, ArchivTurnier, PartienListenFilter, RundenGruppe, TurnierListenFilter, Werte141 } from '../archiv';
+import { DISZIPLIN_TEXT, MODUS_TEXT, STATUS_TEXT } from './Turniere';
+import type { TurnierModus } from '../datenbank.types';
 import type { TurnierEinstellungen } from './Turniere';
 import TurnierAnsicht from './TurnierAnsicht';
 import LigaAnsicht from './LigaAnsicht';
@@ -76,6 +84,9 @@ export default function Archiv() {
   const [art, setArt] = useState('');
   const [spieler, setSpieler] = useState('');
   const [gegen, setGegen] = useState('');
+  // Filter direkt an den Listen; sie gelten nur fuer die eine Liste
+  const [turnierFilter, setTurnierFilter] = useState<TurnierListenFilter>(KEIN_TURNIER_FILTER);
+  const [partienFilter, setPartienFilter] = useState<PartienListenFilter>(KEIN_PARTIEN_FILTER);
 
   // Stammdaten: Personen, Turniere, Platzierungen, aktuelles Rating
   useEffect(() => {
@@ -290,6 +301,20 @@ export default function Archiv() {
     return erster ? name(erster.person_id) : '–';
   };
   const personenSpalten = [spieler, spieler ? gegen : ''].filter(Boolean);
+
+  // Listen nach den Filtern oben UND den Filtern an der Liste
+  const modusVon = (id: string) => turniere.find((t) => teileVon(t).includes(id))?.modus;
+  const turnierZeilen = turnierListeFiltern(gefiltert.turniere, turnierFilter);
+  const partienZeilen = partienListeFiltern(gefiltert.partien, partienFilter, name, (id) => turnierNamen.get(id), modusVon);
+  // Auswahl nur mit dem, was in der Liste vorkommt
+  const modusWahl = [...new Set(gefiltert.turniere.map((t) => t.modus))];
+  const standWahl = [...new Set(gefiltert.turniere.map((t) => t.status))];
+  const artWahl = (['turnier', 'liga', 'einzel'] as const).filter((a) => gefiltert.partien.some((p) => partienArt(p, modusVon) === a));
+  const rundenWahl = (['vorrunde', 'platzierung', 'ko', 'finale'] as RundenGruppe[]).filter((r) =>
+    gefiltert.partien.some((p) => rundenGruppe(p) === r)
+  );
+  const turnierFilterAn = turnierFilter.suche !== '' || turnierFilter.modus !== '' || turnierFilter.stand !== '';
+  const partienFilterAn = partienFilter.suche !== '' || partienFilter.art !== '' || partienFilter.runde !== '';
 
   if (!verein) return <p className="hinweis">Kein Verein zugeordnet.</p>;
 
@@ -564,9 +589,53 @@ export default function Archiv() {
 
       <section className="block">
         <h2>
-          Turniere <small className="hinweis">{gefiltert.turniere.length}</small>
+          Turniere{' '}
+          <small className="hinweis">
+            {turnierFilterAn ? `${turnierZeilen.length} von ${gefiltert.turniere.length}` : gefiltert.turniere.length}
+          </small>
         </h2>
-        <Rollbereich stand={gefiltert.turniere}>
+        <div className="filterzeile listenfilter">
+          <input
+            type="search"
+            placeholder="Name suchen"
+            aria-label="Turnier suchen"
+            title="Turniere nach einem Teil des Namens suchen"
+            value={turnierFilter.suche}
+            onChange={(e) => setTurnierFilter({ ...turnierFilter, suche: e.target.value })}
+          />
+          <select
+            aria-label="Alle Modi"
+            title="Nur Turniere in diesem Modus zeigen"
+            value={turnierFilter.modus}
+            onChange={(e) => setTurnierFilter({ ...turnierFilter, modus: e.target.value })}
+          >
+            <option value="">Alle Modi</option>
+            {modusWahl.map((m) => (
+              <option key={m} value={m}>
+                {MODUS_TEXT[m as TurnierModus] ?? m}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Jeder Stand"
+            title="Nur abgeschlossene oder nur abgebrochene Turniere zeigen"
+            value={turnierFilter.stand}
+            onChange={(e) => setTurnierFilter({ ...turnierFilter, stand: e.target.value })}
+          >
+            <option value="">Jeder Stand</option>
+            {standWahl.map((s) => (
+              <option key={s} value={s}>
+                {s === 'beendet' ? 'abgeschlossen' : STATUS_TEXT[s]}
+              </option>
+            ))}
+          </select>
+          {turnierFilterAn && (
+            <button type="button" className="linkknopf" title="Die Filter dieser Liste wieder auf „alle“ stellen" onClick={() => setTurnierFilter(KEIN_TURNIER_FILTER)}>
+              Filter zurücksetzen
+            </button>
+          )}
+        </div>
+        <Rollbereich stand={turnierZeilen}>
           <table className="tabelle">
             <thead>
               <tr>
@@ -584,7 +653,7 @@ export default function Archiv() {
               </tr>
             </thead>
             <tbody>
-              {gefiltert.turniere.map((t) => (
+              {turnierZeilen.map((t) => (
                 <tr key={t.id} className="klickbar" onClick={() => setOffen(t)} title="Turnier öffnen">
                   <td>{datumKurz(t.datum)}</td>
                   <td>
@@ -602,7 +671,7 @@ export default function Archiv() {
                   ))}
                 </tr>
               ))}
-              {gefiltert.turniere.length === 0 && (
+              {turnierZeilen.length === 0 && (
                 <tr>
                   <td colSpan={6 + personenSpalten.length} className="hinweis">
                     Keine Turniere mit diesen Filtern.
@@ -620,9 +689,53 @@ export default function Archiv() {
 
       <section className="block">
         <h2>
-          Partien <small className="hinweis">{gefiltert.partien.length}</small>
+          Partien{' '}
+          <small className="hinweis">
+            {partienFilterAn ? `${partienZeilen.length} von ${gefiltert.partien.length}` : gefiltert.partien.length}
+          </small>
         </h2>
-        <Rollbereich stand={gefiltert.partien}>
+        <div className="filterzeile listenfilter">
+          <input
+            type="search"
+            placeholder="Spieler oder Turnier suchen"
+            aria-label="Spieler oder Turnier suchen"
+            title="Partien nach einem Teil des Spieler- oder Turniernamens suchen"
+            value={partienFilter.suche}
+            onChange={(e) => setPartienFilter({ ...partienFilter, suche: e.target.value })}
+          />
+          <select
+            aria-label="Alle Partien"
+            title="Nur Turnierpartien, nur Liga-Partien oder nur Einzelspiele zeigen"
+            value={partienFilter.art}
+            onChange={(e) => setPartienFilter({ ...partienFilter, art: e.target.value as PartienListenFilter['art'] })}
+          >
+            <option value="">Alle Partien</option>
+            {artWahl.map((a) => (
+              <option key={a} value={a}>
+                {a === 'turnier' ? 'Turnierpartien' : a === 'liga' ? 'Liga' : 'Einzelspiele'}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Alle Runden"
+            title="Nur Partien aus diesem Teil eines Turniers zeigen (Liga, Teamvergleich und Einzelspiele haben keine Runden)"
+            value={partienFilter.runde}
+            onChange={(e) => setPartienFilter({ ...partienFilter, runde: e.target.value as PartienListenFilter['runde'] })}
+          >
+            <option value="">Alle Runden</option>
+            {rundenWahl.map((r) => (
+              <option key={r} value={r}>
+                {RUNDEN_GRUPPE_TEXT[r]}
+              </option>
+            ))}
+          </select>
+          {partienFilterAn && (
+            <button type="button" className="linkknopf" title="Die Filter dieser Liste wieder auf „alle“ stellen" onClick={() => setPartienFilter(KEIN_PARTIEN_FILTER)}>
+              Filter zurücksetzen
+            </button>
+          )}
+        </div>
+        <Rollbereich stand={partienZeilen}>
           <table className="tabelle">
             <thead>
               <tr>
@@ -638,7 +751,7 @@ export default function Archiv() {
               </tr>
             </thead>
             <tbody>
-              {gefiltert.partien.map((p) => {
+              {partienZeilen.map((p) => {
                 const sieger = siegerVon(p);
                 return (
                   <tr key={p.id}>
@@ -671,7 +784,7 @@ export default function Archiv() {
                   </tr>
                 );
               })}
-              {gefiltert.partien.length === 0 && (
+              {partienZeilen.length === 0 && (
                 <tr>
                   <td colSpan={9} className="hinweis">
                     Keine Partien mit diesen Filtern.
