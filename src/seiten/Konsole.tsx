@@ -121,6 +121,8 @@ export default function Konsole() {
     angaben: Vereinsangaben;
   } | null>(null);
   const bearbeitenPflicht = usePflicht<HTMLTableRowElement>();
+  // "Sofort löschen": Name des Vereins als Pflichtfeld zur Bestaetigung
+  const sofortPflicht = usePflicht<HTMLDivElement>();
 
   // Ungespeicherte Eingaben: neuer Verein und offenes "Bearbeiten"
   useUngespeichert(
@@ -311,7 +313,8 @@ export default function Konsole() {
 
   async function sofortLoeschenBestaetigen(v: Verein) {
     if (!sofortLoeschen) return;
-    if (sofortLoeschen.name.trim() !== v.name) return zeigeFehler('Der Name stimmt nicht.');
+    if (!sofortPflicht.pruefen()) return;
+    if (sofortLoeschen.name.trim() !== v.name) return sofortPflicht.melden(`Der Name stimmt nicht. Bitte genau „${v.name}“ eintippen.`);
     setArbeitet(true);
     const { error } = await supabase.rpc('verein_sofort_loeschen', { p_verein: v.id, p_name: sofortLoeschen.name.trim() });
     setArbeitet(false);
@@ -532,7 +535,10 @@ export default function Konsole() {
                             </button>
                           )}
                           {v.ist_test && (
-                            <button type="button" className="klein gefahrknopf" title="Test-Verein ohne Frist löschen; der Name muss zur Bestätigung eingetippt werden" onClick={() => setSofortLoeschen({ id: v.id, name: '' })}>
+                            <button type="button" className="klein gefahrknopf" title="Test-Verein ohne Frist löschen; der Name muss zur Bestätigung eingetippt werden" onClick={() => {
+                              sofortPflicht.zuruecksetzen();
+                              setSofortLoeschen({ id: v.id, name: '' });
+                            }}>
                               Sofort löschen…
                             </button>
                           )}
@@ -540,19 +546,31 @@ export default function Konsole() {
                       </>
                     )}
                     {sofortLoeschen?.id === v.id && (
-                      <div className="zeile">
-                        <input
-                          placeholder={`zur Bestätigung: ${v.name}`}
-                          value={sofortLoeschen.name}
-                          autoFocus
-                          onChange={(e) => setSofortLoeschen({ id: v.id, name: e.target.value })}
-                        />
+                      <div className="zeile" ref={sofortPflicht.bereich}>
+                        <label className="feld" title="Zur Sicherheit den Namen des Vereins genau so eintippen, wie er links steht">
+                          <span>Name zur Bestätigung</span>
+                          <input
+                            required
+                            placeholder={v.name}
+                            value={sofortLoeschen.name}
+                            autoFocus
+                            onChange={(e) => setSofortLoeschen({ id: v.id, name: e.target.value })}
+                          />
+                        </label>
                         <button type="button" className="gefahrknopf" title="Den Test-Verein jetzt mit allen Daten löschen" onClick={() => void sofortLoeschenBestaetigen(v)} disabled={arbeitet}>
                           Endgültig löschen
                         </button>
-                        <button type="button" title="Nicht löschen" onClick={() => setSofortLoeschen(null)}>
+                        <button
+                          type="button"
+                          title="Nicht löschen"
+                          onClick={() => {
+                            sofortPflicht.zuruecksetzen();
+                            setSofortLoeschen(null);
+                          }}
+                        >
                           Abbrechen
                         </button>
+                        <Pflichthinweis hinweis={sofortPflicht.hinweis} />
                       </div>
                     )}
                     {sperren?.id === v.id && (

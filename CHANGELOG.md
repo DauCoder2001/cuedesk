@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.19.1 – 10.12.2026
+
+- Konsole, **Sofort löschen**: Das Feld für den Vereinsnamen ist jetzt als Pflichtfeld gekennzeichnet („Name zur Bestätigung *“, daneben „* Pflichtfeld“). Bleibt es leer oder stimmt der Name nicht, steht der Hinweis direkt am Knopf.
+
 ## 0.19.0 – 10.12.2026
 
 - Auswertung und Archiv: Die Listen **Turniere** und **Partien** haben eigene Filter. Bei Turnieren: Name, Modus und Stand. Bei Partien: Suche nach Spieler oder Turnier, Art (Turnierpartien, Liga, Einzelspiele) und Runde (Gruppe/Vorrunde, Platzierungsspiele, KO-Runde, Finale). Neben der Überschrift steht dann „x von y“, **Filter zurücksetzen** stellt alles wieder auf „alle“. Die Filter oben gelten weiter für die ganze Seite.

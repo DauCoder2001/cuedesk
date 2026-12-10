@@ -16,7 +16,7 @@ Die **Konsole** ist nur für Super-Admins, also den Betreiber von CueDesk. Sie g
 
 - **Bearbeiten**: Name, Kurzname, Web-Adresse, Anschrift ändern.
 - **Sperren** mit Grund: Der Verein kommt nicht mehr in die Verwaltung, Tablets laufen nur noch offline. **Freigeben** hebt das auf.
-- **Löschen**: erst sperren, dann mit **Daten herunterladen** sichern, dann **Löschen vormerken**. Nach 30 Tagen löscht ein nächtlicher Lauf den Verein; bis dahin lässt sich das mit **Löschung abbrechen** zurücknehmen. Test-Vereine lassen sich **Sofort löschen**.
+- **Löschen**: erst sperren, dann mit **Daten herunterladen** sichern, dann **Löschen vormerken**. Nach 30 Tagen löscht ein nächtlicher Lauf den Verein; bis dahin lässt sich das mit **Löschung abbrechen** zurücknehmen. Test-Vereine lassen sich **Sofort löschen**: Dazu den Namen des Vereins im Pflichtfeld **Name zur Bestätigung** genau so eintippen, wie er in der Liste steht, dann **Endgültig löschen**.
 - Hat ein Verein mehrere Administratoren, lässt sich einer mit ✕ entfernen; einer muss bleiben.
 
 ## Überblick
