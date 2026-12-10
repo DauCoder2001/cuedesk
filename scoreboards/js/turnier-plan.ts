@@ -4,9 +4,13 @@
 // test/turnier-plan.test.ts. Die Datenbank spricht nur anbindung.ts an.
 
 import { gruppenRangliste } from '../../src/gruppen';
-import { rangliste } from '../../src/turnier';
+import { mitGewonnenenSaetzen, rangliste } from '../../src/turnier';
 import type { HandReihenfolge } from '../../src/turnier';
-import { istGruppenrunde } from '../../src/reihenfolge';
+import { istGruppenrunde, spielFolge } from '../../src/reihenfolge';
+import type { Reihenfolge } from '../../src/reihenfolge';
+import { plaetzeText, stichkaempfeImTurnier } from '../../src/stichkampf';
+import type { StichkampfPartie } from '../../src/stichkampf';
+import type { TurnierEinstellungen } from '../../src/seiten/Turniere';
 import { dkoSpielName } from '../../src/doppelko';
 
 export type PlanPartie = {
@@ -77,8 +81,10 @@ export type TabletTurnier = {
   eventDate?: string;
   players?: Record<string, { name: string; group: number }>;
   // Offene Stichkaempfe (TV "Naechste Spiele" und "Live + Naechste": Kachel ganz oben)
-  stichkaempfe?: { group: string | null; plaetze: string; names: string[] }[];
+  stichkaempfe?: TvStichkampf[];
 };
+
+export type TvStichkampf = { group: string | null; plaetze: string; names: string[] };
 
 // Turnier-Ergebnis fuer den Fernseher (Pool-TS: tournament_archive)
 export type TvErgebnis = {
@@ -303,6 +309,84 @@ export function naechsteSpiele(schedule: Record<string, PlanEintrag> | null | un
       seite(e.personen2, e.player2);
       return { id, eintrag: e, belegt };
     });
+}
+
+// ---------- Spielplan der laufenden Begegnungen ----------
+
+type PlanEinstellungen = {
+  reihenfolge?: Reihenfolge;
+  liga?: { verdeckt?: Verdeckt; gestartet?: Gestartet; ziele?: { aufnahmen141?: number } };
+  teamvergleich?: { freigegeben?: number; teams?: { A?: { name?: string }; B?: { name?: string } } };
+};
+
+// Spielplan aller laufenden Begegnungen, wie ihn die Tablets bekommen: je
+// Begegnung mit ihren eigenen Regeln (verdeckte Aufstellung, gestartete
+// Runden, freigegebene Bloecke, 14.1-Aufnahmen, Reihenfolge der
+// Gruppenrunden). Laufen mehrere Liga-Begegnungen zugleich, traegt jeder
+// Eintrag seine Begegnung. Dieselbe Rechnung liefert "Als Naechstes" auf der
+// Zuschauerseite (src/zuschauen.ts), damit beide Listen gleich sind.
+export function begegnungenSpielplan(
+  begegnungen: MitLiga[], // laufende, in der Reihenfolge 1., Doppel, 2.
+  partien: (PlanPartie & { turnier_id: string | null })[],
+  teilnehmer: { turnier_id: string | null; person_id: string; gruppe: string | null }[],
+  name: (personId: string) => string,
+  tischNummer: (tischId: string) => string | null
+): Record<string, PlanEintrag> {
+  const mehrere = begegnungen.length > 1;
+  const schedule: Record<string, PlanEintrag> = {};
+  for (const b of begegnungen) {
+    const e = (b.einstellungen ?? {}) as PlanEinstellungen;
+    const ihre = partien.filter((p) => p.turnier_id === b.id);
+    // Teamvergleich: nur freigegebene Bloecke; Team-Match mit Teamnamen und allen Spielern
+    const istTeam = b.modus === 'teamvergleich';
+    const teamSpieler = (seite: 'A' | 'B') =>
+      teilnehmer.filter((x) => x.turnier_id === b.id && x.gruppe === seite).map((x) => x.person_id);
+    const teams: TabletTeams | undefined = istTeam
+      ? {
+          namen: { A: e.teamvergleich?.teams?.A?.name ?? 'Team Rot', B: e.teamvergleich?.teams?.B?.name ?? 'Team Blau' },
+          spieler: { A: teamSpieler('A'), B: teamSpieler('B') }
+        }
+      : undefined;
+    const plan = tabletSpielplan(
+      istTeam ? fuersTabletTeam(ihre, e.teamvergleich?.freigegeben ?? 0) : fuersTablet(ihre, e.liga?.verdeckt, e.liga?.gestartet),
+      name,
+      tischNummer,
+      e.liga?.ziele?.aufnahmen141,
+      teams,
+      // Eigene Reihenfolge der Gruppenrunden (Spielplan-Kopf in CueDesk)
+      e.reihenfolge && e.reihenfolge !== 'abwechselnd' ? spielFolge(ihre, e.reihenfolge) : undefined
+    );
+    const kennung = begegnungKennung(b);
+    for (const [id, eintrag] of Object.entries(plan)) {
+      schedule[id] = mehrere ? { ...eintrag, begegnung: kennung.name, begegnungNr: kennung.nr } : eintrag;
+    }
+  }
+  return schedule;
+}
+
+// Offene Stichkaempfe eines Turniers (wie der Hinweis in der Turnieransicht),
+// fuer "Naechste Spiele" am Fernseher und "Als Naechstes" beim Zuschauen
+export function offeneStichkaempfe(
+  t: { modus: string; datum: string; einstellungen: unknown },
+  teilnehmer: { person_id: string; startnummer: number | null; gruppe: string | null }[], // dieses Turniers
+  partien: StichkampfPartie[], // dieses Turniers
+  name: (personId: string) => string
+): TvStichkampf[] {
+  const aufstellung = teilnehmer
+    .filter((x) => x.startnummer !== null)
+    .sort((a, b) => (a.startnummer ?? 0) - (b.startnummer ?? 0))
+    .map((x) => ({ id: x.person_id, gruppe: x.gruppe }));
+  return stichkaempfeImTurnier(
+    t.modus,
+    (t.einstellungen ?? {}) as TurnierEinstellungen,
+    aufstellung,
+    partien,
+    mitGewonnenenSaetzen(t.datum)
+  ).map((s) => ({
+    group: s.gruppe ? `Gruppe ${s.gruppe}` : null,
+    plaetze: plaetzeText(s),
+    names: s.personen.map(name)
+  }));
 }
 
 // Laufende Tische fuer die Fusszeile, nach Tischnummer

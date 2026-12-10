@@ -709,7 +709,7 @@ async function turnierLaden(): Promise<void> {
       .order('paarung'),
     v.supabase.from('personen').select('id, vorname, nachname, anzeigename').eq('verein_id', v.vereinId),
     v.supabase.from('tische').select('id, nummer').eq('verein_id', v.vereinId),
-    v.supabase.from('turnier_teilnehmer').select('person_id, startnummer, gruppe, endplatz').eq('turnier_id', t.id)
+    v.supabase.from('turnier_teilnehmer').select('turnier_id, person_id, startnummer, gruppe, endplatz').eq('turnier_id', t.id)
   ]);
   const namen = new Map(
     (personenAntwort.data ?? []).map((x) => [x.id, x.anzeigename || `${x.vorname} ${x.nachname}`.trim()])
@@ -733,35 +733,13 @@ async function turnierLaden(): Promise<void> {
   // Spielplan fuer die Tablets: je Begegnung mit ihren eigenen Regeln (verdeckt,
   // gestartete Runden, 14.1-Aufnahmen). Die Partie-Kennungen sind eindeutig,
   // Ergebnis und Tisch laufen deshalb ohne Umweg ueber die Begegnung.
-  const mehrere = begegnungen.length > 1;
-  const schedule: Record<string, PlanEintrag> = {};
-  for (const b of begegnungen) {
-    const e = einstellungenVon(b);
-    const ihre = allePartien.filter((p) => p.turnier_id === b.id);
-    // Teamvergleich: nur freigegebene Bloecke; Team-Match mit Teamnamen und allen Spielern
-    const istTeam = b.modus === 'teamvergleich';
-    const teamSpieler = (seite: 'A' | 'B') =>
-      (teilnehmerAntwort.data ?? []).filter((x) => x.gruppe === seite).map((x) => x.person_id as string);
-    const teams: TabletTeams | undefined = istTeam
-      ? {
-          namen: { A: e.teamvergleich?.teams?.A?.name ?? 'Team Rot', B: e.teamvergleich?.teams?.B?.name ?? 'Team Blau' },
-          spieler: { A: teamSpieler('A'), B: teamSpieler('B') }
-        }
-      : undefined;
-    const plan = tabletSpielplan(
-      istTeam ? fuersTabletTeam(ihre, e.teamvergleich?.freigegeben ?? 0) : fuersTablet(ihre, e.liga?.verdeckt, e.liga?.gestartet),
-      (id) => namen.get(id) ?? '?',
-      (id) => nummern.get(id) ?? null,
-      e.liga?.ziele?.aufnahmen141,
-      teams,
-      // Eigene Reihenfolge der Gruppenrunden (Spielplan-Kopf in CueDesk)
-      e.reihenfolge && e.reihenfolge !== 'abwechselnd' ? spielFolge(ihre, e.reihenfolge) : undefined
-    );
-    const kennung = begegnungKennung(b);
-    for (const [id, eintrag] of Object.entries(plan)) {
-      schedule[id] = mehrere ? { ...eintrag, begegnung: kennung.name, begegnungNr: kennung.nr } : eintrag;
-    }
-  }
+  const schedule = begegnungenSpielplan(
+    begegnungen,
+    allePartien,
+    (teilnehmerAntwort.data ?? []) as { turnier_id: string; person_id: string; gruppe: string | null }[],
+    name,
+    (id) => nummern.get(id) ?? null
+  );
   const aufstellung = (teilnehmerAntwort.data ?? [])
     .filter((x) => x.startnummer !== null)
     .sort((a, b) => (a.startnummer ?? 0) - (b.startnummer ?? 0))
@@ -803,17 +781,12 @@ async function turnierLaden(): Promise<void> {
           discipline: disziplin,
           eventDate: new Date(`${t.datum}T12:00:00`).toLocaleDateString('de-DE'),
           // Offene Stichkaempfe fuer "Naechste Spiele" (wie der Hinweis in der Turnieransicht)
-          stichkaempfe: stichkaempfeImTurnier(
-            t.modus,
-            t.einstellungen as TurnierEinstellungen,
-            aufstellung,
+          stichkaempfe: offeneStichkaempfe(
+            t,
+            (teilnehmerAntwort.data ?? []) as { person_id: string; startnummer: number | null; gruppe: string | null }[],
             partien as unknown as StichkampfPartie[],
-            mitGewonnenenSaetzen(t.datum)
-          ).map((s) => ({
-            group: s.gruppe ? `Gruppe ${s.gruppe}` : null,
-            plaetze: plaetzeText(s),
-            names: s.personen.map(name)
-          })),
+            name
+          ),
           players: Object.fromEntries(
             (teamTV ? teamTV.spieler : aufstellung).map((x) => [x.id, { name: name(x.id), group: x.gruppe ? 'ABCD'.indexOf(x.gruppe) + 1 : 1 }])
           ),
@@ -1267,29 +1240,25 @@ export async function ergebnisSpeichernPool(
 
 export { aufnahmenAusProtokoll } from './protokoll-141';
 import {
-  begegnungKennung,
+  begegnungenSpielplan,
   dieselbenSpieler,
   ergebnisVomTablet,
-  fuersTablet,
-  fuersTabletTeam,
   laufendeBegegnungen,
+  offeneStichkaempfe,
   ohneZusatz,
   seitenGetauscht,
-  tabletSpielplan,
   tvErgebnis
 } from './turnier-plan';
 import { neueKennung } from './kennung';
 import { teamstandAnzeige } from '../../src/teamvergleich';
 import type { TeamstandAnzeige, TeamvergleichEinstellungen } from '../../src/teamvergleich';
 import { vorlaeufigeEndplaetze } from '../../src/endplaetze';
-import { mitGewonnenenSaetzen, spielBeendet } from '../../src/turnier';
-import { plaetzeText, stichkaempfeImTurnier } from '../../src/stichkampf';
+import { spielBeendet } from '../../src/turnier';
 import type { StichkampfPartie } from '../../src/stichkampf';
 import type { EndplatzPartie, EndplatzZeile, VorlaeufigeEndplaetze } from '../../src/endplaetze';
 import type { TurnierEinstellungen } from '../../src/seiten/Turniere';
-import type { Gestartet, PlanEintrag, PlanPartie, TabletTeams, TabletTurnier, TvErgebnis, Verdeckt } from './turnier-plan';
+import type { Gestartet, PlanEintrag, PlanPartie, TabletTurnier, TvErgebnis, Verdeckt } from './turnier-plan';
 import { aufnahmenAusProtokoll, protokollAusAufnahmen } from './protokoll-141';
-import { spielFolge } from '../../src/reihenfolge';
 import { turnierbaum } from '../../src/turnierbaum';
 import type { BaumSeite, BaumSpiel, Turnierbaum } from '../../src/turnierbaum';
 import type { Reihenfolge } from '../../src/reihenfolge';

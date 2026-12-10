@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.20.0 – 10.12.2026
+
+- Zuschauen und öffentlicher Link: **Als Nächstes** rechnet jetzt genauso wie **Nächste Spiele** am Fernseher. Gleiche Reihenfolge (bei Gruppen Runde für Runde, Einstellung **Reihenfolge** beachtet, KO-Runde danach, Liga nach Begegnung), dazu Gruppe bzw. Begegnung, „bereit“ oder „… spielt an Tisch 2“ und offene Stichkämpfe ganz oben. Weiterhin drei Spiele.
+- Spiele einer verborgenen Liga-Aufstellung, einer noch nicht gestarteten Liga-Runde und noch nicht freigegebener Teamvergleich-Blöcke stehen dort nicht mehr. Der öffentliche Link liefert Partien einer verborgenen Aufstellung samt Namen gar nicht mehr aus (Datenbank-Änderung).
+
 ## 0.19.1 – 10.12.2026
 
 - Konsole, **Sofort löschen**: Das Feld für den Vereinsnamen ist jetzt als Pflichtfeld gekennzeichnet („Name zur Bestätigung *“, daneben „* Pflichtfeld“). Bleibt es leer oder stimmt der Name nicht, steht der Hinweis direkt am Knopf.

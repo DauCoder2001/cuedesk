@@ -1,6 +1,6 @@
 import { KEIN_LIVE_TEXT, kachel, liveAktiv } from '../live';
 import { rundeText } from '../archiv';
-import { ligaStand, ortsTag, paarungText, spieltagGesamt, spiellage, tabellen } from '../zuschauen';
+import { ligaStand, naechsteLage, ortsTag, paarungText, spieltagGesamt, spiellage, tabellen } from '../zuschauen';
 import { istDoppelBegegnung } from '../liga';
 import { Tischkachel } from './Live';
 import type { Anzeige, SpieltagGesamt } from '../zuschauen';
@@ -217,6 +217,10 @@ export function TurnierTeil({
   const heuteLage = spiellage(heutige, heute);
   const ergebnis = (p: Partie) => `${p.ergebnis_a ?? 0}:${p.ergebnis_b ?? 0}`;
   const tischNummer = (id: string | null) => tische.find((t) => t.id === id)?.nummer;
+  // Wie "Nächste Spiele" am Fernseher: gleiche Auswahl und Reihenfolge
+  const naechste = anzeige
+    ? naechsteLage(anzeige, partien, teilnehmer, name, (id) => (tischNummer(id) !== undefined ? String(tischNummer(id)) : null))
+    : null;
   // Teamvergleich: Teamstand statt Gruppentabellen, Team-Match mit Teamnamen
   const tvTeam =
     anzeige?.turnier.modus === 'teamvergleich'
@@ -330,14 +334,39 @@ export function TurnierTeil({
               ))}
             </div>
           )}
-          {lage.naechste.length > 0 && (
+          {naechste && (naechste.stichkaempfe.length > 0 || naechste.spiele.length > 0) && (
             <div className="zuschauenblock">
               <h3>Als Nächstes</h3>
-              {lage.naechste.map((p) => (
-                <div key={p.id} className="zuschauenspiel">
-                  <span>{paarung(p)}</span>
+              {naechste.stichkaempfe.map((s, i) => (
+                <div key={`stich${i}`} className="zuschauenspiel">
+                  <span>
+                    <span className="hinweis">Stichkampf · {s.group ? `${s.group} · ` : ''}{s.plaetze}</span>
+                    <br />
+                    {s.names.join(s.names.length === 2 ? ' – ' : ' · ')}
+                  </span>
                 </div>
               ))}
+              {naechste.spiele.map(({ id, eintrag: e, belegt }) => {
+                const marke = [e.begegnung, e.group].filter(Boolean).join(' · ');
+                return (
+                  <div key={id} className="zuschauenspiel">
+                    <span>
+                      {marke && (
+                        <>
+                          <span className="hinweis">{marke}</span>
+                          <br />
+                        </>
+                      )}
+                      {e.player1} – {e.player2}
+                    </span>
+                    <span className="hinweis rechts">
+                      {belegt.length === 0
+                        ? 'bereit'
+                        : belegt.map((b) => `${b.name} spielt ${b.tisch ? `an Tisch ${b.tisch}` : 'an einem anderen Tisch'}`).join(', ')}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </>

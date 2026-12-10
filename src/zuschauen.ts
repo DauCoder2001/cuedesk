@@ -11,6 +11,9 @@ import type { Ausspielziele, Dritt } from './liga';
 import type { RanglistenPartie } from './turnier';
 import type { Partie, Turnier, TurnierTeilnehmer } from './datenbank.types';
 import { mitSpielern } from './partie-spieler';
+import { begegnungenSpielplan, naechsteSpiele, offeneStichkaempfe } from '../scoreboards/js/turnier-plan';
+import type { NaechstesSpiel, TvStichkampf } from '../scoreboards/js/turnier-plan';
+import type { StichkampfPartie } from './stichkampf';
 
 type Einstellungen = {
   gruppenzahl?: number;
@@ -235,7 +238,6 @@ export function paarungText(
 
 export type Spiellage = {
   laufend: Partie[];
-  naechste: Partie[]; // bis zu drei offene Spiele in Planreihenfolge
   heute: Partie[]; // heute beendet, neueste zuerst
 };
 
@@ -245,14 +247,40 @@ export function ortsTag(iso: string): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export function spiellage(partien: Partie[], heute: string, naechsteHoechstens = 3): Spiellage {
+export function spiellage(partien: Partie[], heute: string): Spiellage {
   const nachPlan = (a: Partie, b: Partie) =>
     (a.runde ?? 0) - (b.runde ?? 0) || (a.paarung ?? 0) - (b.paarung ?? 0) || a.erstellt_am.localeCompare(b.erstellt_am);
   return {
     laufend: partien.filter((p) => p.status === 'laeuft').sort(nachPlan),
-    naechste: partien.filter((p) => p.status === 'geplant').sort(nachPlan).slice(0, naechsteHoechstens),
     heute: partien
       .filter((p) => p.status === 'beendet' && p.beendet !== null && ortsTag(p.beendet) === heute)
       .sort((a, b) => (b.beendet ?? '').localeCompare(a.beendet ?? ''))
   };
+}
+
+// "Als Naechstes": dieselbe Rechnung wie "Naechste Spiele" am Fernseher
+// (scoreboards/tv-Naechste.html). Nur laufende Begegnungen; verdeckte
+// Aufstellungen, nicht gestartete Runden und nicht freigegebene Bloecke
+// bleiben draussen, offene Stichkaempfe stehen vorn und zaehlen mit.
+export type NaechsteLage = { stichkaempfe: TvStichkampf[]; spiele: NaechstesSpiel[] };
+
+export function naechsteLage(
+  anzeige: Anzeige,
+  partien: Partie[],
+  teilnehmer: TurnierTeilnehmer[],
+  name: (id: string) => string,
+  tischNummer: (tischId: string) => string | null,
+  anzahl = 3
+): NaechsteLage {
+  const laufende = anzeige.begegnungen.filter((b) => b.status === 'laeuft');
+  const erste = laufende[0];
+  if (!erste) return { stichkaempfe: [], spiele: [] };
+  const plan = begegnungenSpielplan(laufende, partien, teilnehmer, name, tischNummer);
+  const stichkaempfe = offeneStichkaempfe(
+    erste,
+    teilnehmer.filter((t) => t.turnier_id === erste.id),
+    partien.filter((p) => p.turnier_id === erste.id) as unknown as StichkampfPartie[],
+    name
+  );
+  return { stichkaempfe, spiele: naechsteSpiele(plan, Math.max(0, anzahl - stichkaempfe.length)) };
 }

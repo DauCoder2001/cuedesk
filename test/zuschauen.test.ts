@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { anzeigeWaehlen, chatAn, ligaStand, ortsTag, spieltagGesamt, spiellage, tabellen } from '../src/zuschauen';
+import { anzeigeWaehlen, chatAn, ligaStand, naechsteLage, ortsTag, spieltagGesamt, spiellage, tabellen } from '../src/zuschauen';
 import type { Partie, Turnier, TurnierTeilnehmer } from '../src/datenbank.types';
 
 const turnier = (id: string, weiteres: Partial<Turnier> = {}): Turnier => ({
@@ -169,7 +169,7 @@ describe('Ergebnis des Spieltags', () => {
 });
 
 describe('Spiele', () => {
-  test('laufend, naechste in Planreihenfolge, heute beendet neueste zuerst', () => {
+  test('laufend und heute beendet neueste zuerst', () => {
     const p = [
       partie('a', 'b', 2, 1, { status: 'laeuft' }),
       partie('c', 'd', null, null, { status: 'geplant', runde: 2 }),
@@ -180,8 +180,73 @@ describe('Spiele', () => {
     ];
     const s = spiellage(p, '2026-09-30');
     expect(s.laufend.map((x) => x.spieler_a)).toEqual(['a']);
-    expect(s.naechste.map((x) => x.spieler_a)).toEqual(['e', 'c']);
     expect(s.heute.map((x) => x.spieler_a)).toEqual(['g', 'i']);
     expect(ortsTag('2026-09-30T12:00:00')).toBe('2026-09-30');
+  });
+});
+
+describe('Als Naechstes (wie "Naechste Spiele" am Fernseher)', () => {
+  const name = (id: string) => id.toUpperCase();
+  const tisch = (id: string) => (id === 'tisch2' ? '2' : null);
+  const offen = (a: string, b: string, weiteres: Partial<Partie> = {}) =>
+    partie(a, b, null, null, { status: 'geplant', beendet: null, ...weiteres });
+  const lage = (t: Turnier, p: Partie[], tn: TurnierTeilnehmer[] = []) =>
+    naechsteLage({ turnier: t, begegnungen: [t], chatTurnier: t }, p, tn, name, tisch);
+
+  test('Gruppen: Runde fuer Runde, darin Gruppe A ganz, dann B; KO erst danach', () => {
+    const t = turnier('t', { modus: 'gruppen-ko' });
+    const p = [
+      offen('ko1', 'ko2', { phase: 'ko', gruppe: 'qf1', runde: 2 }),
+      offen('b1', 'b2', { gruppe: 'B', runde: 1, paarung: 1 }),
+      offen('a1', 'a2', { gruppe: 'A', runde: 1, paarung: 1 }),
+      offen('b3', 'b4', { gruppe: 'B', runde: 1, paarung: 2 }),
+      offen('a3', 'a4', { gruppe: 'A', runde: 1, paarung: 2 }),
+      offen('a1', 'a3', { gruppe: 'A', runde: 2, paarung: 1 })
+    ];
+    const s = lage(t, p);
+    expect(s.spiele.map((x) => x.eintrag.player1)).toEqual(['A1', 'A3', 'B1']);
+    expect(s.spiele[0].eintrag.group).toBe('Gruppe A · Runde 1');
+    expect(naechsteLage({ turnier: t, begegnungen: [t], chatTurnier: t }, p, [], name, tisch, 6).spiele.map((x) => x.eintrag.player1))
+      .toEqual(['A1', 'A3', 'B1', 'B3', 'A1', 'KO1']);
+  });
+
+  test('wer gerade an einem Tisch spielt, steht dabei; sonst bereit', () => {
+    const t = turnier('t');
+    const s = lage(t, [
+      partie('a', 'b', 0, 0, { status: 'laeuft', tisch_id: 'tisch2', beendet: null }),
+      offen('a', 'c', { paarung: 2 }),
+      offen('d', 'e', { paarung: 3 })
+    ]);
+    expect(s.spiele.map((x) => x.belegt)).toEqual([[{ name: 'A', tisch: '2' }], []]);
+  });
+
+  test('Liga: verdeckte Aufstellung und nicht gestartete Runde bleiben draussen', () => {
+    const t = turnier('t', {
+      modus: 'liga',
+      einstellungen: { liga: { verdeckt: { hin: { gast: true } }, gestartet: { hin: true, rueck: false } } }
+    });
+    const s = lage(t, [offen('h1', 'g1', { runde: 1 }), offen('h2', 'g2', { runde: 2 })]);
+    expect(s.spiele).toEqual([]);
+    const sichtbar = turnier('t', { modus: 'liga', einstellungen: { liga: { gestartet: { hin: true, rueck: false } } } });
+    expect(lage(sichtbar, [offen('h1', 'g1', { runde: 1 }), offen('h2', 'g2', { runde: 2 })]).spiele.map((x) => x.eintrag.player1)).toEqual(['H1']);
+  });
+
+  test('Teamvergleich: nur freigegebene Bloecke', () => {
+    const t = turnier('t', { modus: 'teamvergleich', einstellungen: { teamvergleich: { freigegeben: 1 } } });
+    const s = lage(t, [offen('a', 'b', { phase: 'einzel', runde: 1 }), offen('c', 'd', { phase: 'einzel', runde: 2 })]);
+    expect(s.spiele.map((x) => x.eintrag.player1)).toEqual(['A']);
+  });
+
+  test('nur laufende Turniere', () => {
+    expect(lage(turnier('t', { status: 'beendet' }), [offen('a', 'b')])).toEqual({ stichkaempfe: [], spiele: [] });
+  });
+
+  test('offener Stichkampf steht vorn und zaehlt mit', () => {
+    const t = turnier('t', { einstellungen: { raceTo: 5 } });
+    const tn = ['a', 'b', 'c'].map((x, i) => teilnehmer(x, i + 1));
+    // Jeder gewinnt einmal 5:3 - alle drei gleichauf
+    const p = [partie('a', 'b', 5, 3), partie('b', 'c', 5, 3), partie('c', 'a', 5, 3)];
+    const s = lage(t, p, tn);
+    expect(s.stichkaempfe).toEqual([{ group: null, plaetze: 'Platz 1–3', names: ['A', 'B', 'C'] }]);
   });
 });
