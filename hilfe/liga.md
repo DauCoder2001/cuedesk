@@ -76,7 +76,7 @@ In der Spaß-Liga kann zwischen 1. und 2. Begegnung eine Begegnung im Doppel ges
 
 ## 5. Abschließen
 
-**Begegnung abschließen** sperrt die Ergebnisse dieser Begegnung. Sind alle Partien gespielt, ist der Knopf grün (nächster Schritt). Das Rating wird erst neu berechnet, wenn alle Begegnungen des Spieltags abgeschlossen sind.
+**Begegnung abschließen** sperrt die Ergebnisse dieser Begegnung. Wieder öffnen kann sie nur der Vereins-Administrator mit **Wieder öffnen**. Sind alle Partien gespielt, ist der Knopf grün (nächster Schritt). Das Rating wird erst neu berechnet, wenn alle Begegnungen des Spieltags abgeschlossen sind.
 
 Seid ihr gastgebender Verein (Heimmannschaft der 1. Begegnung), erinnert nach dem Abschluss des Spieltags ein Hinweis an die Frist für die **Club Cloud**: Ergebnisse bis 23:59 Uhr des Folgetags eintragen (BLVN-STO Pool 2.4.4). Der Hinweis verschwindet nach Ablauf der Frist; in der Spaß-Liga gibt es ihn nicht.
 

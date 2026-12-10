@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.18.1 – 10.12.2026
+
+- Ein abgeschlossenes Turnier oder eine abgeschlossene Liga-Begegnung kann jetzt auch in der Datenbank nur der Vereins-Administrator wieder öffnen. In der App war der Knopf schon nur für ihn da; an der App vorbei hätten es bisher auch Turnierleiter und Sportwart gekonnt.
+- Hilfe (Turnier, Liga): **Wieder öffnen** ist dem Vereins-Administrator vorbehalten.
+- Braucht eine Datenbank-Migration (Trigger `wieder_oeffnen_pruefen`).
+
 ## 0.18.0 – 03.12.2026
 
 - 14.1-Board: Beim Spieler am Tisch steht hinter den beendeten Aufnahmen jetzt die laufende, z. B. „Aufn.: 16 (▶ 17)“. Die 16 bleibt die Grundlage für den Schnitt. Im Kopf des Protokolls und auf der 14.1-Protokollseite heißt es entsprechend „● am Tisch: 17. Aufn.“.
