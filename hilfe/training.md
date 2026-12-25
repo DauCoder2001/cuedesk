@@ -23,7 +23,7 @@ Den Abschnitt gibt es nur, wenn der Verein die Trainingsspiele freigeschaltet ha
 ## Am Tablet anmelden
 
 - **Vereinsspieler**: Namen antippen und die PIN eingeben. Das Ergebnis wird gespeichert. Auswählbar sind Spieler mit dem Status **Mitglied**; wer noch keine PIN hat, ist grau.
-- **Gast**: Das Spiel läuft genauso, gespeichert wird nichts.
+- **Gast**: Das Spiel läuft genauso, gespeichert wird nichts. Mit **✏️** neben dem Namen trägst du im Spiel einen Namen ein. Er bleibt nur auf dem Tablet, bis zum **Beenden** oder **Abmelden**.
 - Nach 5 falschen Versuchen ist die PIN 15 Minuten gesperrt.
 - Nach dem Training **Abmelden** antippen, sonst spielt der Nächste unter deinem Namen. Nach 30 Minuten ohne Eingabe meldet das Tablet von selbst ab, nach 4 Stunden ist eine neue Anmeldung nötig.
 
@@ -100,7 +100,7 @@ Hier tippst du die **gefallene Kugel** an, nicht die Restkugeln. Sie verblasst d
 
 Grün ist, wer dran ist. **Verschossen** und **Sicherheit** beenden die Aufnahme. Wer drei Fouls in Folge begeht, verliert die Partie. **Neue Partie** spielt mit demselben Gegner weiter.
 
-Mit **Ergebnis speichern** bekommt jeder angemeldete Spieler sein eigenes Ergebnis mit Sieg oder Niederlage und dem Namen des Gegners. Ein Gast steht dort nur als „Gast“, spielen zwei Gäste, wird nichts gespeichert. **Abmelden** meldet beide ab.
+Mit **Ergebnis speichern** bekommt jeder angemeldete Spieler sein eigenes Ergebnis mit Sieg oder Niederlage und dem Namen des Gegners. Ein Gast steht dort nur als „Gast“, auch wenn du am Tablet einen Namen für ihn eingetragen hast. Spielen zwei Gäste, wird nichts gespeichert. **Abmelden** meldet beide ab.
 
 ## Wenn ein Turnier läuft
 

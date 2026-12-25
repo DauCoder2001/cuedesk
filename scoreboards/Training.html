@@ -85,7 +85,9 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 .feld { flex: 1 1 0; min-width: 0; text-align: center; font-weight: bold; border-radius: 1.5vmin; padding: .4vmin 1.5vmin 2vmin; color: red; }
 .feld.aktiv { background: rgba(0, 255, 0, .30); }
 #feld1 { color: blue; }
-.spname { font-size: 8vmin; height: 9.6vmin; line-height: 9.6vmin; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.namenszeile { display: flex; justify-content: center; align-items: center; gap: 1.5vmin; }
+.stift { flex: none; font-size: 2.5vmin; padding: .7vmin 1.6vmin; background: #f0f0f0; border: 1px solid #999; border-radius: .8vmin; }
+.spname { min-width: 0; font-size: 8vmin; height: 9.6vmin; line-height: 9.6vmin; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .info { font-size: 2.4vmin; line-height: 1.35; min-height: 3.3vmin; color: #333; }
 .punkte { font-size: 17vmin; line-height: .9; font-variant-numeric: tabular-nums; }
 .zweit .spname { font-size: 10vmin; height: 12vmin; line-height: 12vmin; }
@@ -287,7 +289,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       <button class="gross" id="gegner-verein" type="button">Vereinsspieler</button>
       <button class="gross grau" id="gegner-gast" type="button">Gast</button>
     </div>
-    <p class="klein">Vereinsspieler: Dein Gegner meldet sich mit seiner eigenen Trainings-PIN an und bekommt sein Ergebnis gespeichert. Gast: Bei ihm wird nichts gespeichert, auch kein Name.</p>
+    <p class="klein">Vereinsspieler: Dein Gegner meldet sich mit seiner eigenen Trainings-PIN an und bekommt sein Ergebnis gespeichert. Gast: Bei ihm wird nichts gespeichert. Einen Namen kannst du mit ✏️ eintragen, er bleibt nur auf dem Tablet.</p>
     <button class="neben" id="gegner-zurueck" type="button">Zurück</button>
   </div>
 
@@ -305,7 +307,10 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     <div id="stufen"></div>
     <div id="spieler">
       <div class="feld" id="feld0">
-        <div class="spname" id="name0"></div>
+        <div class="namenszeile">
+          <div class="spname" id="name0"></div>
+          <button class="stift" id="stift0" type="button" title="Namen des Gastes eintragen, er bleibt nur auf dem Tablet" aria-label="Namen des Gastes eintragen">✏️</button>
+        </div>
         <div class="info" id="info0"></div>
         <div class="punkte" id="punkte0"></div>
         <table id="bogen" aria-label="Wertungsbogen Bowlliard">
@@ -317,7 +322,10 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       </div>
       <div id="gegen" aria-hidden="true">:</div>
       <div class="feld" id="feld1">
-        <div class="spname" id="name1"></div>
+        <div class="namenszeile">
+          <div class="spname" id="name1"></div>
+          <button class="stift" id="stift1" type="button" title="Namen des Gastes eintragen, er bleibt nur auf dem Tablet" aria-label="Namen des Gastes eintragen">✏️</button>
+        </div>
         <div class="info" id="info1"></div>
         <div class="punkte" id="punkte1"></div>
       </div>
@@ -349,7 +357,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
         <li><b>Vereinsspieler</b> – Namen antippen und die eigene <b>Trainings-PIN</b> eingeben. Das Ergebnis steht danach in CueDesk unter <b>Trainingsspiele</b>.</li>
         <li><b>Noch keine PIN?</b> In CueDesk unter <b>Mein Konto</b> bei <b>Trainings-PIN</b> festlegen. Bis dahin als <b>Gast</b> spielen.</li>
         <li>Nach 5 falschen Versuchen ist die PIN 15 Minuten gesperrt.</li>
-        <li><b>Gast</b> – Das Spiel läuft genauso, gespeichert wird nichts.</li>
+        <li><b>Gast</b> – Das Spiel läuft genauso, gespeichert wird nichts. Mit <b>✏️</b> neben dem Namen trägst du im Spiel einen Namen ein. Er bleibt nur auf dem Tablet, bis zum <b>Beenden</b> oder <b>Abmelden</b>.</li>
         <li><b>Abmelden</b> nicht vergessen. Nach 30 Minuten ohne Eingabe meldet das Tablet von selbst ab.</li>
       </ul>
       <h3>Bowlliard: So wird gespielt</h3>
@@ -622,8 +630,23 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   }
   setInterval(() => void ereignisPruefen(), 60000);
 
-  // Zwei Gaeste bekommen eine Nummer
-  const namen = () => (spieler && gegner && !spieler.sitzung && !gegner.sitzung ? ['Gast 1', 'Gast 2'] : [spieler?.name ?? '', gegner?.name ?? '']);
+  // Zwei Gaeste ohne eigenen Namen bekommen eine Nummer
+  const GAST = 'Gast';
+  const ohneNamen = (p) => !!p && !p.sitzung && p.name === GAST;
+  const namen = () => (ohneNamen(spieler) && ohneNamen(gegner) ? ['Gast 1', 'Gast 2'] : [spieler?.name ?? '', gegner?.name ?? '']);
+  const kopfName = () => { $('wer-name').textContent = !spieler ? '' : gegner ? namen().join(' – ') : spieler.name; };
+  // Der Name eines Gastes steht nur in der sessionStorage, nie in einem Ergebnis
+  async function gastBenennen(i) {
+    const gast = [spieler, gegner][i];
+    if (!gast || gast.sitzung) return;
+    const name = await promptModal('Name des Gastes (bleibt nur auf dem Tablet):', ohneNamen(gast) ? '' : gast.name, { maxLength: 16 });
+    // Inzwischen abgemeldet oder Gegner gewechselt?
+    if (name === null || gast !== [spieler, gegner][i]) return;
+    gast.name = name.trim() || GAST;
+    kopfName();
+    merken();
+    if (schirm === 'spiel') zeichnen();
+  }
   let gesperrt = false; // vom Verein gesperrt (Seite "System")
   function zeigen(neu) {
     if (gesperrt && ['wer', 'spieler', 'pin'].includes(neu)) neu = 'gesperrt';
@@ -631,7 +654,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     ['gesperrt', 'wer', 'spieler', 'pin', 'wahl', 'art', 'gegner', 'anstoss', 'spiel'].forEach((s) => { $('s-' + s).hidden = s !== neu; });
     document.querySelector('main').classList.toggle('spielt', neu === 'spiel');
     ereignisZeigen();
-    $('wer-name').textContent = !spieler ? '' : gegner ? namen().join(' – ') : spieler.name;
+    kopfName();
     $('abmelden').hidden = !spieler;
     $('abmelden').textContent = spieler?.sitzung || gegner?.sitzung ? 'Abmelden' : 'Beenden';
     $('hdr-title').textContent = neu === 'spiel' ? SPIELE[spiel].toUpperCase() : 'TRAINING';
@@ -878,6 +901,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   // Name, Zusatz und Punkte; wer dran ist, steht auf Gruen
   function feld(i, name, info, punkte, aktiv) {
     $('name' + i).textContent = name;
+    $('stift' + i).hidden = !!(i ? gegner : spieler)?.sitzung;
     $('info' + i).textContent = info;
     $('info' + i).hidden = !zuZweit;
     $('punkte' + i).textContent = punkte;
@@ -1082,7 +1106,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
   // ---------- Knoepfe ----------
   $('wer-verein').addEventListener('click', () => void spielerLaden(false));
-  $('wer-gast').addEventListener('click', () => { spieler = { name: 'Gast', sitzung: null }; zeigen('wahl'); });
+  $('wer-gast').addEventListener('click', () => { spieler = { name: GAST, sitzung: null }; zeigen('wahl'); });
   $('suche').addEventListener('input', listeZeichnen);
   document.querySelector('[data-zurueck]').addEventListener('click', () => zeigen(fuerGegner ? 'gegner' : 'wer'));
   $('pin-zurueck').addEventListener('click', () => { gewaehlt = null; pinLeeren(''); zeigen('spieler'); });
@@ -1092,8 +1116,9 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   $('art-zweit').addEventListener('click', () => void gegnerWechseln());
   $('art-zurueck').addEventListener('click', () => zeigen('wahl'));
   $('gegner-verein').addEventListener('click', () => void spielerLaden(true));
-  $('gegner-gast').addEventListener('click', () => { gegner = { name: 'Gast', sitzung: null }; zeigen('anstoss'); });
+  $('gegner-gast').addEventListener('click', () => { gegner = { name: GAST, sitzung: null }; zeigen('anstoss'); });
   $('gegner-zurueck').addEventListener('click', () => zeigen('art'));
+  for (const i of [0, 1]) $('stift' + i).addEventListener('click', () => void gastBenennen(i));
   for (const i of [0, 1]) $('anstoss-' + i).addEventListener('click', () => neuerDurchgang(vorhaben, true, i));
   $('anstoss-zurueck').addEventListener('click', () => zeigen('art'));
   $('undo').addEventListener('click', () => { if (spiel === 'bowlliard') frames = zurueck(frames); else werte = werte.slice(0, -1); merken(); zeichnen(); });

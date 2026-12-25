@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.26.0 – 25.12.2026
+
+- **Training, Gastname**: Mit **✏️** neben dem Namen lässt sich für einen Gast ein Name mit höchstens 16 Zeichen eintragen. Er steht im Spielfeld, bei „Wer stößt an?“ und in der Kopfzeile, bis zum Abmelden oder zu einem anderen Gegner.
+- Der Name bleibt nur auf dem Tablet. Gespeichert wird wie bisher „Gast“.
+
 ## 0.25.0 – 25.12.2026
 
 - **Training, One Pocket**: allein 5 Racks auf eine feste Tasche, zu zweit bis 8 Kugeln in der eigenen Tasche. Ein Foul kostet einen Punkt, auch unter 0.
