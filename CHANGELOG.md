@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.21.2 – 25.12.2026
+
+- **Bowlliard**: Die Legende steht jetzt am unteren Rand, mit mehr Abstand zu den Knöpfen.
+
 ## 0.21.1 – 25.12.2026
 
 - **Bowlliard, Eingabe wie bei 14.1 endlos**: Angetippt wird jetzt, wie viele Kugeln **noch auf dem Tisch liegen**, nicht mehr, wie viele gefallen sind. Die violette **0** ist Strike oder Spare, die Taste mit **Fehler** heißt keine Kugel. Schon gespeicherte Ergebnisse bleiben unverändert.
