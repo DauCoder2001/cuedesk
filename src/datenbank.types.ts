@@ -378,7 +378,7 @@ export type Trainingsspiel = {
   gegner_gast: boolean;
   gewonnen: boolean | null;
   wert: number;
-  daten: unknown; // Bowlliard: { frames: number[][] }
+  daten: unknown; // je Spiel verschieden, siehe Ergebnis in scoreboards/js/training-regeln.ts
   tisch_id: string | null;
   gespielt_am: string;
   erstellt_am: string;

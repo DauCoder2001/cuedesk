@@ -74,20 +74,25 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 #spiele button small { font-size: 2.6vmin; font-weight: normal; }
 #spiele button:disabled { background: #8a8a8a; opacity: .6; }
 
-/* Bowlliard */
-#bogen { width: 100%; border-collapse: collapse; background: #fff; table-layout: fixed; text-align: center; }
-#bogen th { font-size: 2.4vmin; color: #555; padding: .6vmin 0; background: #eee; border: 1px solid #999; }
-#bogen td { border: 1px solid #999; padding: .8vmin 0; }
+/* Wertungsbogen: Bowlliard (#bogen), Equal Offense und X-Ball (#zeile) */
+#stufen { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1vmin; font-size: 2.6vmin; }
+#stufen button { font-size: 2.8vmin; font-weight: bold; padding: 1.1vmin 1.8vmin; background: #fff; border: 1px solid #999; }
+#stufen button[aria-pressed=true] { background: #534ab7; color: #fff; }
+#bogen, #zeile { width: 100%; border-collapse: collapse; background: #fff; table-layout: fixed; text-align: center; }
+#bogen th, #zeile th { font-size: 2.4vmin; color: #555; padding: .6vmin 0; background: #eee; border: 1px solid #999; }
+#bogen td, #zeile td { border: 1px solid #999; padding: .8vmin 0; }
 #bogen .wuerfe td { font-size: 3.8vmin; font-weight: bold; height: 6.5vmin; white-space: nowrap; }
 #bogen .summen td { font-size: 3.8vmin; height: 6.5vmin; }
-#bogen .dran { background: #e8e5fb; }
+#zeile td { font-size: 3.8vmin; font-weight: bold; height: 7vmin; }
+#bogen .dran, #zeile .dran { background: #e8e5fb; }
 #ansage { font-size: 3.6vmin; font-weight: bold; text-align: center; }
-#tasten { width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.5vmin; }
+#tasten { width: 100%; display: grid; grid-template-columns: repeat(var(--spalten, 6), 1fr); gap: 1.5vmin; }
 #tasten button { font-size: 5.5vmin; font-weight: bold; height: 13vmin; background: #fff; border: 1px solid #999; }
+#tasten.viele button { font-size: 4vmin; height: 8.5vmin; }
 #tasten button.alles { background: #534ab7; color: #fff; }
 #tasten button small { display: block; font-size: 2.4vmin; }
 /* Legende am unteren Rand, mit Abstand zu den Knoepfen */
-#s-bowlliard { min-height: 100%; }
+#s-spiel { min-height: 100%; }
 #legende { font-size: 2.4vmin; color: #444; text-align: center; margin: auto 0 0; padding-top: 3vmin; }
 #legende span { display: inline-block; margin: 0 1.2vmin; }
 #ergebnis { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
@@ -161,21 +166,25 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   <div class="schirm" id="s-wahl" hidden>
     <h1>Trainingsspiel wählen</h1>
     <div id="spiele">
-      <button id="spiel-bowlliard" type="button"><span>Bowlliard</span><small>10 Frames, höchstens 300 Punkte</small></button>
-      <button type="button" disabled><span>Equal Offense</span><small>folgt</small></button>
+      <button id="spiel-bowlliard" type="button"><span>Bowlliard</span><small></small></button>
+      <button id="spiel-equal_offense" type="button"><span>Equal Offense</span><small></small></button>
+      <button id="spiel-x_ball" type="button"><span>Progressive X-Ball</span><small></small></button>
       <button type="button" disabled><span>One Pocket</span><small>folgt</small></button>
-      <button type="button" disabled><span>Progressive X-Ball</span><small>folgt</small></button>
       <button type="button" disabled><span>Rotation</span><small>folgt</small></button>
     </div>
+    <p class="klein" id="stand-fehlt" role="status" hidden>Dein bisheriger Stand ließ sich nicht laden. Stufe und Kugelzahl kannst du vor dem Start selbst wählen.</p>
   </div>
 
-  <div class="schirm" id="s-bowlliard" hidden>
+  <div class="schirm" id="s-spiel" hidden>
+    <div id="stufen"></div>
     <table id="bogen" aria-label="Wertungsbogen Bowlliard">
       <colgroup id="b-spalten"></colgroup>
       <thead><tr id="b-kopf"></tr></thead>
       <tbody><tr class="wuerfe" id="b-wuerfe"></tr><tr class="summen" id="b-summen"></tr></tbody>
     </table>
+    <table id="zeile"><thead><tr id="z-kopf"></tr></thead><tbody><tr id="z-werte"></tr></tbody></table>
     <div id="ansage" aria-live="polite"></div>
+    <p class="klein" id="regel"></p>
     <div id="tasten"></div>
     <div id="ergebnis" hidden>
       <strong id="punktzahl"></strong>
@@ -189,10 +198,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       <button class="neben" id="undo" type="button">↩️ Rückgängig</button>
       <button class="neben" id="zur-wahl" type="button">Spielauswahl</button>
     </div>
-    <p id="legende">
-      <span><b>X</b> = Strike</span><span><b>/</b> = Spare</span><span><b>-</b> = Fehler</span>
-      <span>Das perfekte Spiel: 12 Strikes in Folge = 300 Punkte</span>
-    </p>
+    <p id="legende"></p>
   </div>
 </main>
 
@@ -221,12 +227,28 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
         <li><b>10. Frame</b> – nach einem Strike gibt es zwei Zusatz-Aufnahmen, nach einem Spare eine.</li>
         <li>Die Summe unter einem Frame erscheint erst, wenn der Bonus feststeht.</li>
       </ul>
+      <h3>Equal Offense</h3>
+      <ul>
+        <li>15 Kugeln, der Anstoß zählt nicht, gefallene Kugeln kommen zurück auf den Tisch. Danach Ball in Hand auf dem ganzen Tisch und mit Ansage. Jede versenkte Kugel zählt einen Punkt, ein Durchgang hat 10 Versuche.</li>
+        <li><b>Stufe 1</b> erlaubt 2 Fehler je Versuch, <b>Stufe 2</b> einen, <b>Stufe 3</b> keinen. Weiter geht es dort, wo die Weiße liegt; nach einem Foul mit gefallener Weißer mit Ball in Hand.</li>
+        <li><b>Stufe 4 und 5</b> – 14.1 ohne Fehler, eine Serie bis 20 bzw. 30, Beginn mit Ball in Hand im Kopffeld. Hier tippst du an, wie viele Kugeln du <b>versenkt</b> hast.</li>
+        <li><b>Aufstieg</b>, wenn das Ziel der Stufe zweimal erreicht ist (120, 120, 120, 170, 280). <b>Abstieg</b> nur, wenn der erste Durchgang danach unter dem Mindestwert bleibt (Stufe 2 bis 5: 80, 70, 130, 180).</li>
+      </ul>
+      <h3>Progressive X-Ball</h3>
+      <ul>
+        <li>Gespielt wird mit 2 bis 15 Kugeln, bis 9 Kugeln von der 9 rückwärts gezählt (3-Ball: 7, 8 und 9). Nach dem Anstoß Ball in Hand auf dem ganzen Tisch, immer die niedrigste Kugel zuerst, ohne Ansage.</li>
+        <li>Alles in einer Aufnahme versenkt (oder die höchste Kugel per Kombination): <b>+1</b>. Sonst <b>−1</b>.</li>
+        <li>Bei <b>+5</b> kommt eine Kugel dazu, bei <b>−5</b> fällt eine weg.</li>
+        <li>Beim Anstoß gefallene Kugeln bleiben unten, nur die höchste kommt bei weniger als 9 Kugeln zurück. Fällt die Weiße oder verlässt eine Kugel den Tisch, wird der Anstoß wiederholt.</li>
+        <li><b>Unterbrechen</b> speichert den Stand, beim nächsten Mal geht es damit weiter, auch an einem anderen Tablet. Für Gäste geht er verloren.</li>
+      </ul>
       <h3>Bedienung</h3>
       <ul>
+        <li><b>Stufe</b> und <b>Kugelzahl</b> lassen sich vor der ersten Eingabe ändern. Vorgewählt ist dein letzter Stand.</li>
         <li>Nach jeder Aufnahme die Zahl antippen, <b>wie viele Kugeln noch auf dem Tisch liegen</b> – wie bei 14.1 endlos. Beispiel: von 10 Kugeln sind 3 gefallen, also die <b>7</b>.</li>
-        <li>Die violette <b>0</b> heißt: alles abgeräumt (Strike oder Spare). Die Taste mit <b>Fehler</b> heißt: keine Kugel gefallen.</li>
+        <li>Die violette <b>0</b> heißt: alles abgeräumt (beim Bowlliard Strike oder Spare). Die Taste mit <b>Fehler</b> heißt: keine Kugel gefallen.</li>
         <li>Die <b>rote Leiste</b> oben heißt: Ein Turnier oder Liga-Spieltag läuft, der Tisch wird vielleicht gebraucht. <b>Training beenden</b> meldet dich ab und führt zurück zu den Kacheln.</li>
-        <li><b>Rückgängig</b> nimmt die letzte Aufnahme zurück, auch nach dem letzten Frame, solange nicht gespeichert ist.</li>
+        <li><b>Rückgängig</b> nimmt die letzte Eingabe zurück, auch am Ende, solange nicht gespeichert ist.</li>
         <li>Ist die Verbindung beim Speichern weg, schickt das Tablet das Ergebnis nach, sobald sie wieder da ist (bis zu 4 Stunden).</li>
       </ul>
     </div>
@@ -234,8 +256,11 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 </div>
 
 <script type="module">
-  import { starten, startseite, trainingAbmelden, trainingAnmelden, trainingEreignis, trainingGesperrt, trainingMelden, trainingMitAnmeldung, trainingSpeichern, trainingSpieler } from "./js/anbindung.ts";
-  import { eintragen, endergebnis, FRAMES, lage, nachSenden, offeneLesen, zeichen, zurueck, zwischenstaende } from "./js/training-regeln.ts";
+  import { starten, startseite, trainingAbmelden, trainingAnmelden, trainingEreignis, trainingGesperrt, trainingMelden, trainingMitAnmeldung, trainingSpeichern, trainingSpieler, trainingStand } from "./js/anbindung.ts";
+  import {
+    eintragen, endergebnis, FRAMES, istSerie, KLASSE_MAX, KLASSE_MIN, kugelnVonBis, lage, LEER, mitVorzeichen, nachSenden, offeneLesen, satzFertig,
+    satzStand, SATZ, standNach, standText, STUFEN, stufenStand, VERSUCHE, weiter, zeichen, zurueck, zwischenstaende
+  } from "./js/training-regeln.ts";
   import { neueKennung } from "./js/kennung.ts";
   import { startIdleAction } from "./js/idle-timeout.js";
   import { keepScreenAwake } from "./js/wake-lock.js";
@@ -254,7 +279,13 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   const STAND = 'cuedesk-training-stand';
   let spieler = null;        // { name, sitzung } - sitzung null: Gast
   let schirm = 'wer';
-  let frames = [];
+  let spiel = 'bowlliard';   // bowlliard | equal_offense | x_ball
+  let frames = [];           // Bowlliard
+  let werte = [];            // Equal Offense: Punkte je Versuch; X-Ball: Restkugeln je Rack
+  let stufe = 1;             // Equal Offense: Stufe; X-Ball: Zahl der Kugeln
+  let satzStart = 0;         // X-Ball: Stand aus dem unterbrochenen Satz
+  let stand = LEER;          // bisherige Ergebnisse des Spielers
+  let standGeladen = false;  // aus CueDesk; sonst nur, was hier gespielt wurde
   let kennung = null;        // Kennung dieses Durchgangs
   let speicherStand = 'offen'; // offen | laeuft | gespeichert | spaeter | abgelehnt
   let ablehnung = '';
@@ -262,7 +293,19 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
   // Seite "Live": melden, dass hier trainiert wird - beim Beginnen, beim Ende
   // und dazwischen jede Minute. Der Reihe nach, damit "zu Ende" zuletzt ankommt.
-  const trainiert = () => schirm === 'bowlliard' && !lage(frames).fertig;
+  const SPIELE = { bowlliard: 'Bowlliard', equal_offense: 'Equal Offense', x_ball: 'Progressive X-Ball' };
+  const satz = () => ({ klasse: stufe, start: satzStart, racks: werte });
+  const leer = () => (spiel === 'bowlliard' ? frames : werte).length === 0;
+  const fertig = () => (spiel === 'bowlliard' ? lage(frames).fertig
+    : spiel === 'equal_offense' ? werte.length >= VERSUCHE : satzFertig(satz()));
+  // Was gespeichert wird; null, solange es nichts gibt. Nur X-Ball geht auch halb fertig.
+  function ergebnis() {
+    if (leer() || (spiel !== 'x_ball' && !fertig())) return null;
+    if (spiel === 'bowlliard') return { spiel, wert: endergebnis(frames), daten: { frames } };
+    if (spiel === 'equal_offense') return { spiel, wert: werte.reduce((a, b) => a + b, 0), daten: { stufe, versuche: werte } };
+    return { spiel, wert: stufe, daten: satz() };
+  }
+  const trainiert = () => schirm === 'spiel' && !fertig();
   let gemeldet = false;
   let meldeKette = Promise.resolve();
   function melden() {
@@ -276,15 +319,19 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     if (trainiert() !== gemeldet) melden();
     try {
       if (!spieler) sessionStorage.removeItem(STAND);
-      else sessionStorage.setItem(STAND, JSON.stringify({ spieler, schirm, frames, kennung, speicherStand, ablehnung, beginn }));
+      else sessionStorage.setItem(STAND, JSON.stringify({ spieler, schirm, spiel, frames, werte, stufe, satzStart, stand, standGeladen, kennung, speicherStand, ablehnung, beginn }));
     } catch { /* Speicher gesperrt: Stand lebt nur auf der Seite */ }
   }
   try {
     const alt = JSON.parse(sessionStorage.getItem(STAND) ?? 'null');
     if (alt?.spieler && Array.isArray(alt.frames)) {
       ({ spieler, schirm, frames, kennung, speicherStand, ablehnung } = alt);
+      if (schirm === 'bowlliard') schirm = 'spiel'; // Stand aus 0.23.0 und frueher
+      ({ spiel = 'bowlliard', werte = [], stufe = 1, satzStart = 0, stand = LEER, standGeladen = false } = alt);
       beginn = alt.beginn ?? beginn;
       if (speicherStand === 'laeuft') speicherStand = 'spaeter'; // liegt in der Nachsende-Liste
+      // Beim Unterbrechen neu geladen: der Satz ist schon abgegeben
+      if (schirm === 'spiel' && spiel === 'x_ball' && !fertig() && speicherStand !== 'offen') { schirm = 'wahl'; werte = []; }
     }
   } catch { /* unlesbar: von vorn */ }
 
@@ -312,13 +359,14 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       } else {
         const grund = fehler.text || 'Keine Verbindung zu CueDesk.';
         if (eigener) { speicherStand = 'abgelehnt'; ablehnung = grund; }
-        else alert(`Das Bowlliard-Ergebnis von ${e.name} (${e.wert} Punkte) konnte nicht gespeichert werden: ${grund} Bitte notieren.`);
+        else alert(`${SPIELE[e.spiel]}: Das Ergebnis von ${e.name} (${ergebnisText(e)}) konnte nicht gespeichert werden: ${grund} Bitte notieren.`);
       }
       if (aktuell.abgemeldet && !offene.some((x) => x.sitzung === e.sitzung)) await trainingAbmelden(e.sitzung).catch(() => {});
     }
     merken();
-    if (schirm === 'bowlliard') zeichnen();
+    if (schirm === 'spiel') zeichnen();
   }
+  const ergebnisText = (e) => (e.spiel === 'x_ball' ? `${e.wert}-Ball, Stand ${mitVorzeichen(satzStand(e.daten))}` : `${e.wert} Punkte`);
   // Immer nur ein Lauf zugleich
   let kette = Promise.resolve();
   const senden = () => (kette = kette.then(offeneSenden, offeneSenden));
@@ -327,11 +375,12 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   window.addEventListener('online', () => { if (offene.length) void senden(); });
 
   async function speichern() {
-    const wert = endergebnis(frames);
-    if (!spieler?.sitzung || wert === null || speicherStand !== 'offen') return;
+    const e = ergebnis();
+    if (!spieler?.sitzung || !e || speicherStand !== 'offen') return;
     speicherStand = 'laeuft';
+    stand = standNach(stand, e);
     offeneSetzen([...offene, {
-      sitzung: spieler.sitzung, kennung, spiel: 'bowlliard', wert, daten: { frames },
+      ...e, sitzung: spieler.sitzung, kennung,
       gespieltAm: new Date().toISOString(), name: spieler.name
     }]);
     merken();
@@ -341,7 +390,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
   async function abmelden() {
     const sitzung = spieler?.sitzung;
-    spieler = null; frames = []; kennung = null; speicherStand = 'offen'; ablehnung = '';
+    spieler = null; frames = []; werte = []; stand = LEER; standGeladen = false; kennung = null; speicherStand = 'offen'; ablehnung = '';
     zeigen('wer');
     if (!sitzung) return;
     // Wartet noch ein Ergebnis, endet die Anmeldung erst nach dem Senden
@@ -353,10 +402,19 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   }
 
   // Ginge gerade etwas verloren? Dann nachfragen.
-  const ungesichert = () => schirm === 'bowlliard' && frames.length > 0 &&
-    (!lage(frames).fertig || (!!spieler?.sitzung && speicherStand === 'offen'));
-  const verlassenOk = async () => !ungesichert() ||
-    confirmModal('Der Durchgang ist noch nicht gespeichert und geht verloren.', { ok: 'Durchgang verwerfen', abbrechen: 'Weiterspielen', vorsicht: true });
+  // X-Ball geht bei angemeldeten Spielern nicht verloren: der Stand wird gespeichert.
+  const merktSich = () => schirm === 'spiel' && spiel === 'x_ball' && !!spieler?.sitzung;
+  const ungesichert = () => schirm === 'spiel' && !leer() && !merktSich() &&
+    (!fertig() || (!!spieler?.sitzung && speicherStand === 'offen'));
+  async function verlassenOk() {
+    // Hoechstens kurz warten; ohne Netz schickt das Tablet den Stand nach
+    if (merktSich()) {
+      await Promise.race([speichern(), new Promise((f) => setTimeout(f, 3000))]);
+      if (speicherStand === 'abgelehnt') alert(`Der Stand wurde nicht gespeichert: ${ablehnung} Bitte notieren: ${ergebnisText(ergebnis())}.`);
+    }
+    return !ungesichert() || verwerfenFragen();
+  }
+  const verwerfenFragen = () => confirmModal(spieler?.sitzung ? 'Der Durchgang ist noch nicht gespeichert und geht verloren.' : 'Der Durchgang geht verloren.', { ok: 'Durchgang verwerfen', abbrechen: 'Weiterspielen', vorsicht: true });
 
   // ---------- Anzeige ----------
   // Laufendes Turnier oder Liga-Spieltag: nur ein Hinweis, trainieren geht weiter
@@ -376,13 +434,14 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   function zeigen(neu) {
     if (gesperrt && ['wer', 'spieler', 'pin'].includes(neu)) neu = 'gesperrt';
     schirm = neu;
-    ['gesperrt', 'wer', 'spieler', 'pin', 'wahl', 'bowlliard'].forEach((s) => { $('s-' + s).hidden = s !== neu; });
+    ['gesperrt', 'wer', 'spieler', 'pin', 'wahl', 'spiel'].forEach((s) => { $('s-' + s).hidden = s !== neu; });
     ereignisZeigen();
     $('wer-name').textContent = spieler?.name ?? '';
     $('abmelden').hidden = !spieler;
     $('abmelden').textContent = spieler?.sitzung ? 'Abmelden' : 'Beenden';
-    $('hdr-title').textContent = neu === 'bowlliard' ? 'BOWLLIARD' : 'TRAINING';
-    if (neu === 'bowlliard') zeichnen();
+    $('hdr-title').textContent = neu === 'spiel' ? SPIELE[spiel].toUpperCase() : 'TRAINING';
+    if (neu === 'spiel') zeichnen();
+    if (neu === 'wahl') void wahlOeffnen();
     merken();
   }
 
@@ -460,7 +519,27 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     // Inzwischen auf "Zurueck" getippt: Anmeldung gleich wieder beenden
     if (schirm !== 'pin' || gewaehlt !== person) { void trainingAbmelden(antwort.sitzung).catch(() => {}); return; }
     spieler = { name: antwort.name, sitzung: antwort.sitzung };
+    stand = LEER; standGeladen = false;
     zeigen('wahl');
+  }
+
+  // Spielauswahl mit dem eigenen Stand. Ist CueDesk nicht erreichbar, geht
+  // Spielen trotzdem; beim naechsten Oeffnen wird neu geladen.
+  function wahlZeichnen(laedt = false) {
+    for (const s of Object.keys(SPIELE)) {
+      $('spiel-' + s).disabled = laedt;
+      $('spiel-' + s).querySelector('small').textContent = laedt ? 'Dein Stand wird geladen …' : standText(stand, s);
+    }
+    $('stand-fehlt').hidden = laedt || !spieler?.sitzung || standGeladen;
+  }
+  async function wahlOeffnen() {
+    const sitzung = spieler?.sitzung;
+    if (!sitzung || standGeladen) { wahlZeichnen(); return; }
+    wahlZeichnen(true);
+    const neu = await Promise.race([trainingStand(sitzung).catch(() => null), new Promise((f) => setTimeout(() => f(null), 4000))]);
+    if (spieler?.sitzung !== sitzung || schirm !== 'wahl') return;
+    if (neu) { stand = neu; standGeladen = true; merken(); }
+    wahlZeichnen();
   }
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'weg'].forEach((z) => {
     const k = document.createElement(z ? 'button' : 'span');
@@ -490,11 +569,20 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   }
   setInterval(() => void sperrePruefen(), 60000);
 
-  // Bowlliard
-  function neuerDurchgang() {
+  // Gaeste: der Stand gilt nur bis zum Abmelden
+  function gastStand() {
+    const e = ergebnis();
+    if (!spieler?.sitzung && e && fertig()) stand = standNach(stand, e);
+  }
+  function neuerDurchgang(neuesSpiel) {
     if (gesperrt) { void abmelden(); return; }
-    frames = []; beginn = Date.now(); kennung = neueKennung(); speicherStand = 'offen'; ablehnung = '';
-    zeigen('bowlliard');
+    gastStand();
+    spiel = neuesSpiel;
+    const x = weiter(stand.x_ball);
+    stufe = spiel === 'x_ball' ? x.klasse : stufenStand(stand.equal_offense).stufe;
+    satzStart = spiel === 'x_ball' ? x.start : 0;
+    frames = []; werte = []; beginn = Date.now(); kennung = neueKennung(); speicherStand = 'offen'; ablehnung = '';
+    zeigen('spiel');
   }
   // Je Aufnahme ein gleich breites Feld: zwei je Frame, im letzten drei
   const felder = (i) => (i === FRAMES - 1 ? 3 : 2);
@@ -506,9 +594,103 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     if (dran) z.className = 'dran';
     return z;
   };
+  const taste = (zahl, klein, violett, aus, tippen) => {
+    const k = document.createElement('button');
+    k.type = 'button';
+    k.textContent = String(zahl);
+    k.disabled = aus;
+    if (violett) k.className = 'alles';
+    if (klein) {
+      const s = document.createElement('small');
+      s.textContent = klein;
+      k.append(s);
+    }
+    k.addEventListener('click', () => { tippen(); merken(); zeichnen(); });
+    return k;
+  };
+  function tastenSetzen(tasten) {
+    $('tasten').hidden = tasten.length === 0;
+    $('tasten').classList.toggle('viele', tasten.length > 16);
+    $('tasten').style.setProperty('--spalten', String(tasten.length <= 12 ? 6 : tasten.length <= 16 ? 8 : 11));
+    $('tasten').replaceChildren(...tasten);
+  }
+  function legende(...teile) {
+    $('legende').replaceChildren(...teile.map(([fett, text]) => {
+      const s = document.createElement('span');
+      const b = document.createElement('b');
+      b.textContent = fett;
+      s.append(b, text);
+      return s;
+    }));
+  }
+  // Stufe bzw. Kugelzahl vor der ersten Eingabe
+  function stufenZeichnen(text, von, bis, waehlen) {
+    $('stufen').hidden = spiel === 'bowlliard' || !leer();
+    if ($('stufen').hidden) return;
+    const t = document.createElement('span');
+    t.textContent = text;
+    $('stufen').replaceChildren(t, ...Array.from({ length: bis - von + 1 }, (_, i) => {
+      const k = document.createElement('button');
+      k.type = 'button';
+      k.textContent = String(von + i);
+      k.setAttribute('aria-pressed', String(von + i === stufe));
+      k.addEventListener('click', () => { waehlen(von + i); merken(); zeichnen(); });
+      return k;
+    }));
+  }
+
   function zeichnen() {
-    const l = lage(frames);
     ereignisZeigen();
+    $('bogen').hidden = spiel !== 'bowlliard';
+    $('zeile').hidden = spiel === 'bowlliard';
+    $('regel').hidden = spiel === 'bowlliard';
+    if (spiel === 'bowlliard') { $('stufen').hidden = true; bowlliardZeichnen(); }
+    else if (spiel === 'equal_offense') equalOffenseZeichnen();
+    else xBallZeichnen();
+    endeZeichnen();
+  }
+
+  function equalOffenseZeichnen() {
+    const s = STUFEN[stufe - 1];
+    const serie = istSerie(stufe);
+    const summe = werte.reduce((a, b) => a + b, 0);
+    const nrn = Array.from({ length: VERSUCHE }, (_, i) => i);
+    stufenZeichnen('Stufe:', 1, STUFEN.length, (n) => { stufe = n; });
+    $('zeile').setAttribute('aria-label', 'Wertungsbogen Equal Offense');
+    $('z-kopf').replaceChildren(...nrn.map((i) => zelle('th', String(i + 1))), zelle('th', 'Summe'));
+    $('z-werte').replaceChildren(...nrn.map((i) => zelle('td', String(werte[i] ?? ''), i === werte.length)), zelle('td', String(summe)));
+    $('ansage').textContent = fertig() ? 'Endergebnis'
+      : `Versuch ${werte.length + 1} – ` + (serie ? 'wie viele Kugeln hast du versenkt?' : 'wie viele Kugeln liegen noch auf dem Tisch?');
+    $('regel').textContent = `Stufe ${stufe}: ` + (serie ? `14.1-Serie bis ${s.kugeln}, kein Fehler erlaubt`
+      : ['kein Fehler erlaubt', '1 Fehler je Versuch erlaubt', '2 Fehler je Versuch erlaubt'][s.aufnahmen - 1]) + ` · Ziel ${s.ziel} von ${s.kugeln * VERSUCHE}`;
+    tastenSetzen(fertig() ? [] : Array.from({ length: s.kugeln + 1 }, (_, n) => {
+      const punkte = serie ? n : s.kugeln - n;
+      return taste(n, punkte === s.kugeln ? 'alle' : '', punkte === s.kugeln, false, () => { werte = [...werte, punkte]; });
+    }));
+    legende(['Aufstieg', ': Ziel der Stufe zweimal erreicht'], ['Violett', ': alle Kugeln versenkt']);
+  }
+
+  function xBallZeichnen() {
+    const jetzt = satzStand(satz());
+    const [von, bis] = kugelnVonBis(stufe);
+    const vorher = weiter(stand.x_ball);
+    stufenZeichnen('Kugeln:', KLASSE_MIN, KLASSE_MAX, (n) => { stufe = n; satzStart = n === vorher.klasse ? vorher.start : 0; });
+    $('zeile').setAttribute('aria-label', 'Stand Progressive X-Ball');
+    const staende = Array.from({ length: 2 * SATZ + 1 }, (_, i) => i - SATZ);
+    $('z-kopf').replaceChildren(...staende.map((n) => zelle('th',
+      n === -SATZ ? (stufe > KLASSE_MIN ? `${stufe - 1}-Ball` : 'verloren') : n === SATZ ? (stufe < KLASSE_MAX ? `${stufe + 1}-Ball` : 'gewonnen') : '')));
+    $('z-werte').replaceChildren(...staende.map((n) => zelle('td', mitVorzeichen(n), n === jetzt)));
+    $('ansage').textContent = fertig() ? (jetzt > 0 ? 'Satz gewonnen' : 'Satz verloren')
+      : `${stufe}-Ball · Stand ${mitVorzeichen(jetzt)} – wie viele Kugeln liegen noch auf dem Tisch?`;
+    $('regel').textContent = `Kugeln ${von} bis ${bis}, die niedrigste zuerst, eine Aufnahme.` +
+      (werte.length ? ` Restkugeln bisher: ${werte.length > 15 ? '… ' : ''}${werte.slice(-15).join(' · ')}` : '');
+    tastenSetzen(fertig() || speicherStand !== 'offen' ? [] : Array.from({ length: stufe + 1 }, (_, n) =>
+      taste(n, n === 0 ? 'geschafft' : '', n === 0, false, () => { werte = [...werte, n]; })));
+    legende(['0', ` = geschafft (+1), auch wenn die ${bis} per Kombination fällt`], ['alles andere', ' = −1']);
+  }
+
+  function bowlliardZeichnen() {
+    const l = lage(frames);
     const staende = zwischenstaende(frames);
     const nrn = Array.from({ length: FRAMES }, (_, i) => i);
     const dran = (i) => !l.fertig && i === l.frame;
@@ -521,38 +703,38 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
     $('ansage').textContent = l.fertig ? 'Endergebnis'
       : `Frame ${l.frame + 1} · ${l.aufnahme + 1}. Aufnahme – wie viele Kugeln liegen noch auf dem Tisch?`;
-    $('tasten').hidden = l.fertig;
     // Taste n = "es liegen noch n Kugeln", wie bei 14.1; gezaehlt werden die gefallenen
-    $('tasten').replaceChildren(...(l.fertig ? [] : Array.from({ length: 11 }, (_, n) => {
+    tastenSetzen(l.fertig ? [] : Array.from({ length: 11 }, (_, n) => {
       const gefallen = l.rest - n;
-      const k = document.createElement('button');
-      k.type = 'button';
-      k.textContent = String(n);
-      k.disabled = n > l.rest;
-      if (n === 0) k.className = 'alles';
-      if (n === 0 || n === l.rest) {
-        const s = document.createElement('small');
-        s.textContent = n > 0 ? 'Fehler'
-          : zeichen([...(l.aufnahme ? frames[l.frame] : []), gefallen]).at(-1) === 'X' ? 'Strike' : 'Spare';
-        k.append(s);
-      }
-      k.addEventListener('click', () => { frames = eintragen(frames, gefallen); merken(); zeichnen(); });
-      return k;
-    })));
+      const klein = n === l.rest ? 'Fehler' : n > 0 ? ''
+        : zeichen([...(l.aufnahme ? frames[l.frame] : []), gefallen]).at(-1) === 'X' ? 'Strike' : 'Spare';
+      return taste(n, klein, n === 0, n > l.rest, () => { frames = eintragen(frames, gefallen); });
+    }));
+    legende(['X', ' = Strike'], ['/', ' = Spare'], ['-', ' = Fehler'], ['', 'Das perfekte Spiel: 12 Strikes in Folge = 300 Punkte']);
+  }
 
+  // Ergebnis und Knoepfe darunter, fuer alle Spiele gleich
+  function endeZeichnen() {
     const angemeldet = !!spieler?.sitzung;
-    $('ergebnis').hidden = !l.fertig;
-    $('punktzahl').textContent = String(endergebnis(frames) ?? '');
+    const ende = fertig();
+    $('ergebnis').hidden = !ende;
+    $('punktzahl').textContent = !ende ? '' : spiel === 'x_ball' ? mitVorzeichen(satzStand(satz())) : String(ergebnis().wert);
+    // Wie es weitergeht: naechste Kugelzahl bzw. Stufenwechsel
+    const danach = ende ? (speicherStand === 'offen' ? standNach(stand, ergebnis()) : stand) : LEER;
+    $('nochmal').textContent = spiel === 'x_ball' && ende ? `Weiter mit ${weiter(danach.x_ball).klasse}-Ball` : 'Neuer Durchgang';
+    const neueStufe = spiel === 'equal_offense' && ende ? stufenStand(danach.equal_offense).stufe : stufe;
+    const wechsel = neueStufe > stufe ? `Aufstieg in Stufe ${neueStufe}. ` : neueStufe < stufe ? `Zurück in Stufe ${neueStufe}. ` : '';
+    $('zur-wahl').textContent = angemeldet && spiel === 'x_ball' && !ende && !leer() ? 'Unterbrechen' : 'Spielauswahl';
     $('speichern').hidden = !angemeldet || !['offen', 'laeuft'].includes(speicherStand);
     $('speichern').disabled = speicherStand === 'laeuft';
     $('speichern').textContent = speicherStand === 'laeuft' ? 'Wird gespeichert …' : 'Ergebnis speichern';
     $('nochmal').hidden = angemeldet && ['offen', 'laeuft'].includes(speicherStand);
-    $('speicher-text').textContent = !angemeldet ? 'Als Gast gespielt, das Ergebnis wird nicht gespeichert.'
+    $('speicher-text').textContent = wechsel + (!angemeldet ? 'Als Gast gespielt, das Ergebnis wird nicht gespeichert.'
       : speicherStand === 'gespeichert' ? 'Gespeichert. In CueDesk steht es unter „Trainingsspiele“.'
       : speicherStand === 'spaeter' ? 'Keine Verbindung. Das Tablet schickt das Ergebnis nach, sobald CueDesk wieder erreichbar ist.'
       : speicherStand === 'abgelehnt' ? `Nicht gespeichert: ${ablehnung} Bitte das Ergebnis notieren.`
-      : 'Stimmt alles? Mit „Rückgängig“ lässt sich die letzte Aufnahme noch ändern.';
-    $('undo').disabled = frames.length === 0 || speicherStand !== 'offen';
+      : 'Stimmt alles? Mit „Rückgängig“ lässt sich die letzte Eingabe noch ändern.');
+    $('undo').disabled = leer() || speicherStand !== 'offen';
   }
 
   // ---------- Knoepfe ----------
@@ -561,11 +743,11 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   $('suche').addEventListener('input', listeZeichnen);
   document.querySelector('[data-zurueck]').addEventListener('click', () => zeigen('wer'));
   $('pin-zurueck').addEventListener('click', () => { gewaehlt = null; pinLeeren(''); zeigen('spieler'); });
-  $('spiel-bowlliard').addEventListener('click', neuerDurchgang);
-  $('undo').addEventListener('click', () => { frames = zurueck(frames); merken(); zeichnen(); });
+  for (const s of Object.keys(SPIELE)) $('spiel-' + s).addEventListener('click', () => neuerDurchgang(s));
+  $('undo').addEventListener('click', () => { if (spiel === 'bowlliard') frames = zurueck(frames); else werte = werte.slice(0, -1); merken(); zeichnen(); });
   $('speichern').addEventListener('click', () => void speichern());
-  $('nochmal').addEventListener('click', neuerDurchgang);
-  $('zur-wahl').addEventListener('click', async () => { if (await verlassenOk()) { frames = []; if (gesperrt) void abmelden(); else zeigen('wahl'); } });
+  $('nochmal').addEventListener('click', () => neuerDurchgang(spiel));
+  $('zur-wahl').addEventListener('click', async () => { if (await verlassenOk()) { gastStand(); frames = []; werte = []; if (gesperrt) void abmelden(); else zeigen('wahl'); } });
   $('abmelden').addEventListener('click', async () => { if (await verlassenOk()) await abmelden(); });
   // Ende der Meldung fuer "Live" noch abwarten, aber nicht haengen bleiben
   async function zurStartseite() {
@@ -591,7 +773,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   setInterval(uhr, 10000);
 
   // "spieler" und "pin" beginnen nach einem Neuladen von vorn
-  zeigen(spieler && ['wahl', 'bowlliard'].includes(schirm) ? schirm : 'wer');
+  zeigen(spieler && ['wahl', 'spiel'].includes(schirm) ? schirm : 'wer');
   void sperrePruefen();
   void ereignisPruefen();
 </script>

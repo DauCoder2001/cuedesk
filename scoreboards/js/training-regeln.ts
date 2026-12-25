@@ -108,6 +108,106 @@ export function zeichen(frame: number[]): string[] {
   });
 }
 
+// ---------- Equal Offense ----------
+//
+// 10 Versuche je Durchgang. Stufe 1 bis 3: 15 Kugeln mit 3, 2 bzw. 1 Aufnahme;
+// Stufe 4 und 5: 14.1-Serie bis 20 bzw. 30 ohne Fehler. Jede Kugel ein Punkt.
+// Aufstieg, wenn das Ziel der Stufe zweimal erreicht ist. Abstieg nur, wenn der
+// erste Durchgang nach dem Aufstieg unter dem Mindestwert bleibt.
+
+export const VERSUCHE = 10;
+
+export type Stufe = { kugeln: number; aufnahmen: number; mindest: number; ziel: number };
+export const STUFEN: Stufe[] = [
+  { kugeln: 15, aufnahmen: 3, mindest: 0, ziel: 120 },
+  { kugeln: 15, aufnahmen: 2, mindest: 80, ziel: 120 },
+  { kugeln: 15, aufnahmen: 1, mindest: 70, ziel: 120 },
+  { kugeln: 20, aufnahmen: 1, mindest: 130, ziel: 170 },
+  { kugeln: 30, aufnahmen: 1, mindest: 180, ziel: 280 }
+];
+
+// Stufe 4 und 5 bauen mitten im Versuch neu auf: dort zaehlen die versenkten
+// Kugeln, nicht die auf dem Tisch
+export const istSerie = (stufe: number) => STUFEN[stufe - 1].kugeln > 15;
+
+// Durchgaenge als [Stufe, Summe], der aelteste zuerst. Eine von Hand gewaehlte
+// andere Stufe gilt ab da, das Zaehlen beginnt dort neu.
+export type StufenStand = { stufe: number; ziele: number; probe: boolean };
+export function stufenStand(durchgaenge: [number, number][]): StufenStand {
+  let s: StufenStand = { stufe: 1, ziele: 0, probe: false };
+  for (const [stufe, summeWert] of durchgaenge) {
+    if (!STUFEN[stufe - 1]) continue;
+    if (stufe !== s.stufe) s = { stufe, ziele: 0, probe: false };
+    const { mindest, ziel } = STUFEN[stufe - 1];
+    if (s.probe && summeWert < mindest) {
+      s = { stufe: stufe - 1, ziele: 0, probe: false };
+      continue;
+    }
+    const ziele = s.ziele + (summeWert >= ziel ? 1 : 0);
+    s = ziele >= 2 && stufe < STUFEN.length ? { stufe: stufe + 1, ziele: 0, probe: true } : { stufe, ziele, probe: false };
+  }
+  return s;
+}
+
+// ---------- Progressive X-Ball ----------
+//
+// Gespielt wird mit 2 bis 15 Kugeln der Reihe nach in einer Aufnahme. Rack
+// geschafft (0 Restkugeln) +1, sonst -1. Bei +5 kommt eine Kugel dazu, bei -5
+// faellt eine weg. Ein unterbrochener Satz geht mit seinem Stand weiter.
+
+export const SATZ = 5;
+export const KLASSE_MIN = 2;
+export const KLASSE_MAX = 15;
+const KLASSE_START = 3;
+
+export type XBall = { klasse: number; start: number; racks: number[] };
+export const satzStand = (x: XBall) => x.racks.reduce((s, rest) => s + (rest === 0 ? 1 : -1), x.start);
+export const satzFertig = (x: XBall) => Math.abs(satzStand(x)) >= SATZ;
+
+// Womit es nach diesem (Teil-)Satz weitergeht
+export function weiter(x: XBall | null): { klasse: number; start: number } {
+  if (!x) return { klasse: KLASSE_START, start: 0 };
+  const stand = satzStand(x);
+  if (stand >= SATZ) return { klasse: Math.min(KLASSE_MAX, x.klasse + 1), start: 0 };
+  if (stand <= -SATZ) return { klasse: Math.max(KLASSE_MIN, x.klasse - 1), start: 0 };
+  return { klasse: x.klasse, start: stand };
+}
+
+// Bis 9 Kugeln zaehlt man von der 9 rueckwaerts (3-Ball: 7, 8, 9)
+export const kugelnVonBis = (klasse: number): [number, number] => (klasse <= 9 ? [10 - klasse, 9] : [1, klasse]);
+
+export const mitVorzeichen = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + String(Math.abs(n));
+
+// ---------- Eigener Stand (Spielauswahl) ----------
+
+export type EqualOffense = { stufe: number; versuche: number[] };
+export type Ergebnis =
+  | { spiel: 'bowlliard'; wert: number; daten: { frames: Frames } }
+  | { spiel: 'equal_offense'; wert: number; daten: EqualOffense }
+  | { spiel: 'x_ball'; wert: number; daten: XBall };
+
+export type Stand = { bowlliard: number | null; equal_offense: [number, number][]; x_ball: XBall | null };
+export const LEER: Stand = { bowlliard: null, equal_offense: [], x_ball: null };
+
+export function standNach(stand: Stand, e: Ergebnis): Stand {
+  if (e.spiel === 'bowlliard') return { ...stand, bowlliard: Math.max(stand.bowlliard ?? 0, e.wert) };
+  if (e.spiel === 'equal_offense') return { ...stand, equal_offense: [...stand.equal_offense, [e.daten.stufe, e.wert]] };
+  return { ...stand, x_ball: e.daten };
+}
+
+export function standText(stand: Stand, spiel: Ergebnis['spiel']): string {
+  if (spiel === 'bowlliard') return stand.bowlliard === null ? '10 Frames, höchstens 300 Punkte' : `bestes ${stand.bowlliard}`;
+  if (spiel === 'equal_offense') {
+    if (!stand.equal_offense.length) return '5 Stufen, je 10 Versuche';
+    const { stufe } = stufenStand(stand.equal_offense);
+    const werte = stand.equal_offense.filter(([s]) => s === stufe).map(([, w]) => w);
+    return `Stufe ${stufe}` + (werte.length ? ` · bestes ${Math.max(...werte)}` : ' · neu erreicht');
+  }
+  if (!stand.x_ball) return '2 bis 15 Kugeln, Satz bis +5 oder −5';
+  const { klasse, start } = weiter(stand.x_ball);
+  return satzFertig(stand.x_ball) ? `${klasse}-Ball` : `${klasse}-Ball · Stand ${mitVorzeichen(start)}, weiterspielen`;
+}
+
 // ---------- Nachsenden ----------
 //
 // Ist die Verbindung beim Speichern weg, bleibt das Ergebnis auf dem Tablet
@@ -116,12 +216,9 @@ export function zeichen(frame: number[]): string[] {
 
 export const SITZUNG_MS = 4 * 60 * 60 * 1000;
 
-export type Offen = {
+export type Offen = Ergebnis & {
   sitzung: string;
   kennung: string; // CueDesk zaehlt dieselbe Kennung nur einmal
-  spiel: 'bowlliard';
-  wert: number;
-  daten: { frames: Frames };
   gespieltAm: string;
   name: string;
   abgemeldet?: boolean; // Spieler ist schon weg: nach dem Senden abmelden

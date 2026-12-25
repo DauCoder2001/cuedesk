@@ -4,7 +4,7 @@ rollen: alle
 seiten: training
 reihenfolge: 62
 ---
-Am Tablet am Tisch gibt es neben **8/9/10-Ball** und **14.1 endlos** die Kachel **Training**. Zurzeit steht dort **Bowlliard** bereit; Equal Offense, Progressive X-Ball, One Pocket und Rotation folgen.
+Am Tablet am Tisch gibt es neben **8/9/10-Ball** und **14.1 endlos** die Kachel **Training**. Zurzeit stehen dort **Bowlliard**, **Equal Offense** und **Progressive X-Ball** bereit; One Pocket und Rotation folgen.
 
 ## Freischalten
 
@@ -27,6 +27,8 @@ Den Abschnitt gibt es nur, wenn der Verein die Trainingsspiele freigeschaltet ha
 - Nach 5 falschen Versuchen ist die PIN 15 Minuten gesperrt.
 - Nach dem Training **Abmelden** antippen, sonst spielt der Nächste unter deinem Namen. Nach 30 Minuten ohne Eingabe meldet das Tablet von selbst ab, nach 4 Stunden ist eine neue Anmeldung nötig.
 
+In der Spielauswahl steht neben jedem Spiel dein eigener Stand: Bestwert, Stufe oder Kugelzahl. Gäste sehen dort nur, was sie seit dem Antippen von **Gast** gespielt haben.
+
 ## Bowlliard
 
 Gespielt wird mit 10 Kugeln und gezählt wie beim Bowling, höchstens 300 Punkte.
@@ -42,6 +44,35 @@ Gespielt wird mit 10 Kugeln und gezählt wie beim Bowling, höchstens 300 Punkte
 
 Nach jeder Aufnahme tippst du an, **wie viele Kugeln noch auf dem Tisch liegen** – wie bei 14.1 endlos. Sind von 10 Kugeln 3 gefallen, ist das die **7**. Die violette **0** heißt: alles abgeräumt. Die Taste mit **Fehler** heißt: keine Kugel gefallen. Den Rest rechnet das Tablet. **Rückgängig** nimmt die letzte Aufnahme zurück. Nach dem 10. Frame übernimmt **Ergebnis speichern** das Ergebnis, danach lässt es sich nicht mehr ändern. Ist gerade keine Verbindung da, schickt das Tablet es nach, sobald CueDesk wieder erreichbar ist (bis zu 4 Stunden).
 
+## Equal Offense
+
+Ein Durchgang hat 10 Versuche, jede versenkte Kugel zählt einen Punkt. Der Anstoß zählt nicht, dabei gefallene Kugeln kommen zurück auf den Tisch. Danach geht es mit Ball in Hand und mit Ansage los.
+
+| Stufe | Kugeln je Versuch | Erlaubte Fehler | Mindestwert | Ziel |
+|---|---|---|---|---|
+| 1 | 15 | 2 | – | 120 |
+| 2 | 15 | 1 | 80 | 120 |
+| 3 | 15 | 0 | 70 | 120 |
+| 4 | 20 (14.1-Serie) | 0 | 130 | 170 |
+| 5 | 30 (14.1-Serie) | 0 | 180 | 280 |
+
+- **Eingabe**: am Ende jedes Versuchs antippen, wie viele Kugeln noch auf dem Tisch liegen. In Stufe 4 und 5 wird zwischendurch neu aufgebaut, dort tippst du an, wie viele Kugeln du **versenkt** hast.
+- **Aufstieg**: wenn du das Ziel der Stufe zweimal erreicht hast.
+- **Abstieg**: nur wenn der erste Durchgang nach dem Aufstieg unter dem Mindestwert bleibt. Später bleibt die Stufe, auch an einem schlechten Tag.
+- Die Stufe ist vorgewählt, vor dem ersten Versuch kannst du sie ändern. Ab dann zählt die gewählte Stufe.
+
+## Progressive X-Ball
+
+Gespielt wird allein mit 2 bis 15 Kugeln, der Reihe nach wie beim 9-Ball und ohne Ansage. Bis 9 Kugeln zählst du von der 9 rückwärts: Beim 3-Ball liegen die 7, die 8 und die 9 auf dem Tisch.
+
+1. Anstoßen, danach Ball in Hand auf dem ganzen Tisch. Fällt die Weiße oder verlässt eine Kugel den Tisch, wird der Anstoß wiederholt.
+2. Alles in einer Aufnahme abräumen. Die höchste Kugel per Kombination zählt auch als geschafft.
+3. Antippen, wie viele Kugeln noch liegen: **0** heißt geschafft und zählt **+1**, alles andere **−1**.
+
+Bei **+5** ist der Satz gewonnen und es kommt eine Kugel dazu, bei **−5** ist er verloren und es fällt eine weg. Weniger als 2 und mehr als 15 Kugeln gibt es nicht.
+
+**Unterbrechen** speichert den Stand mitten im Satz, ebenso **Abmelden** und das automatische Abmelden. Beim nächsten Mal geht es damit weiter, auch an einem anderen Tablet. Wählst du vor dem ersten Rack eine andere Kugelzahl, beginnt der Satz bei 0. Für Gäste geht ein unterbrochener Satz verloren.
+
 ## Wenn ein Turnier läuft
 
 Während eines Turniers oder Liga-Spieltags steht oben eine rote Leiste: Der Tisch wird vielleicht gebraucht. Sie erscheint nach höchstens einer Minute. Trainieren geht weiter, deinen Durchgang kannst du zu Ende spielen und speichern. **Training beenden** meldet dich ab und führt zurück zu den Kacheln; ist der Durchgang noch nicht gespeichert, fragt das Tablet vorher nach.
@@ -50,4 +81,4 @@ Vereins-Administrator und Turnierleiter sehen auf der Seite **Live**, an welchem
 
 ## Ergebnisse ansehen
 
-Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.
+Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Bei Equal Offense steht dort deine Stufe, verglichen werden nur Durchgänge derselben Stufe. Bei Progressive X-Ball stehen Kugelzahl, Stand und gewonnene Sätze; in der Liste siehst du je Rack, wie viele Kugeln liegen geblieben sind. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.

@@ -1,5 +1,13 @@
 # Änderungen an CueDesk
 
+## 0.24.0 – 25.12.2026
+
+- **Training, Equal Offense**: 10 Versuche je Durchgang in fünf Stufen. Angetippt wird, wie viele Kugeln noch auf dem Tisch liegen; in Stufe 4 und 5 (14.1-Serie bis 20 bzw. 30), wie viele versenkt sind. Wer das Ziel zweimal erreicht, steigt auf. Bleibt der erste Durchgang danach unter dem Mindestwert, geht es eine Stufe zurück.
+- **Training, Progressive X-Ball**: 2 bis 15 Kugeln, geschafft +1, sonst −1. Bei +5 kommt eine Kugel dazu, bei −5 fällt eine weg. **Unterbrechen** speichert den Stand, beim nächsten Mal geht es damit weiter, auch an einem anderen Tablet.
+- **Spielauswahl am Tablet**: Neben jedem Spiel steht der eigene Stand (Bestwert, Stufe, Kugelzahl). Stufe und Kugelzahl lassen sich vor der ersten Eingabe ändern.
+- **Reiter Trainingsspiele** und Auskunft zeigen beide Spiele mit ihren Einzelwerten.
+- Braucht eine Datenbank-Migration (Funktion `training_stand`, Prüfung der neuen Ergebnisse).
+
 ## 0.23.0 – 25.12.2026
 
 - **Training bei laufendem Turnier**: Läuft ein Turnier oder Liga-Spieltag, zeigt das Tablet im Training eine rote Leiste, dass der Tisch vielleicht gebraucht wird. **Training beenden** meldet ab und führt zurück zu den Kacheln. Trainieren bleibt möglich.

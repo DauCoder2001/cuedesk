@@ -22,7 +22,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { leisteZeigen } from './hinweisleiste';
 import { PROTOKOLL_ANZAHL, protokollErgaenzen, protokollLesen, protokollSchluessel } from './protokoll-offline';
-import type { Offen } from './training-regeln';
+import type { Offen, Stand } from './training-regeln';
 import { VERALTET_NACH_MS } from '../../src/live';
 import { trainingAn } from '../../src/vereinseinstellungen';
 import { spieltagGesamt } from '../../src/zuschauen';
@@ -385,6 +385,13 @@ export async function trainingAnmelden(
   const { data, error } = await geraetKonto.supabase.rpc('training_anmelden', { p_person: person, p_pin: pin });
   if (error || !data) return nichtDa;
   return data as { sitzung: string; name: string } | { fehler: string };
+}
+
+// Eigener Stand fuer die Spielauswahl; null = nicht erreichbar
+export async function trainingStand(sitzung: string): Promise<Stand | null> {
+  if (!geraetKonto) return null;
+  const { data, error } = await geraetKonto.supabase.rpc('training_stand', { p_sitzung: sitzung });
+  return error || !data ? null : (data as Stand);
 }
 
 // null = gespeichert; sonst Code und Text (Code leer: keine Verbindung)

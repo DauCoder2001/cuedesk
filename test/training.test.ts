@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { framesText, uebersicht } from '../src/training';
+import { ergebnisText, framesText, stufeJetzt, uebersicht, verlaufText, xBallJetzt } from '../src/training';
 import type { Trainingsspiel } from '../src/datenbank.types';
 
 const spiel = (wert: number, am: string, art: Trainingsspiel['spiel'] = 'bowlliard') =>
@@ -18,5 +18,26 @@ describe('Trainingsspiele', () => {
     expect(framesText({ frames: [[10], [4, 6], [8, 0], [10, 10, 10]] })).toBe('X · 4/ · 8- · XXX');
     expect(framesText(null)).toBe('');
     expect(framesText({ frames: 'x' })).toBe('');
+  });
+  test('Equal Offense und X-Ball als Text; Unlesbares bleibt leer', () => {
+    expect(verlaufText('equal_offense', { stufe: 2, versuche: [11, 8] })).toBe('Stufe 2: 11 · 8');
+    expect(verlaufText('equal_offense', {})).toBe('');
+    const x = { klasse: 5, start: -2, racks: [0, 3] };
+    expect(verlaufText('x_ball', x)).toBe('5-Ball ab −2: 0 · 3');
+    expect(ergebnisText('x_ball', 5, x)).toBe('−2 unterbrochen');
+    expect(ergebnisText('x_ball', 5, { ...x, start: 4, racks: [0] })).toBe('+5 gewonnen');
+    expect(ergebnisText('bowlliard', 228, {})).toBe('228');
+  });
+  test('aktuelle Stufe und Kugelzahl aus der Reihenfolge der Ergebnisse', () => {
+    const am = (tag: number) => ({ gespielt_am: `2026-12-${tag}`, erstellt_am: `2026-12-${tag}` });
+    const eo = (tag: number, stufe: number, wert: number) =>
+      ({ ...spiel(wert, '', 'equal_offense'), ...am(tag), daten: { stufe, versuche: [] } }) as Trainingsspiel;
+    expect(stufeJetzt([eo(27, 2, 100), eo(26, 1, 130), eo(25, 1, 120)])).toBe(2);
+    const xb = (tag: number, klasse: number, start: number, racks: number[], gewonnen: boolean | null) =>
+      ({ ...spiel(klasse, '', 'x_ball'), ...am(tag), gewonnen, daten: { klasse, start, racks } }) as Trainingsspiel;
+    expect(xBallJetzt([xb(27, 6, 0, [2], null), xb(26, 5, 4, [0], true), xb(25, 5, 0, [0, 0, 0, 0], null)])).toEqual({
+      klasse: 6, start: -1, saetze: 1, gewonnen: 1, hoechste: 5
+    });
+    expect(xBallJetzt([])).toEqual({ klasse: 3, start: 0, saetze: 0, gewonnen: 0, hoechste: null });
   });
 });

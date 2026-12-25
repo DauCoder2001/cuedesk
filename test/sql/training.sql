@@ -138,6 +138,37 @@ begin
   perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 200, %L)', 'falsch', gen_random_uuid(), 'bowlliard', jsonb_build_object('frames', v_frames)),
     'abgelaufen', 'falsche Sitzung');
 
+  -- Equal Offense: Stufe, 10 Versuche, Grenze je Stufe, Summe
+  r := public.training_speichern(v_sitzung, gen_random_uuid(), 'equal_offense', 96, '{"stufe": 2, "versuche": [11,8,15,6,9,10,7,12,8,10]}');
+  perform pg_temp.erwarte(r ->> 'stand' = 'gespeichert', 'Equal Offense gespeichert');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 10, %L)', v_sitzung, gen_random_uuid(), 'equal_offense', '{"stufe": 6, "versuche": [1,1,1,1,1,1,1,1,1,1]}'), 'zwischen 1 und 5', 'Stufe 6');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 9, %L)', v_sitzung, gen_random_uuid(), 'equal_offense', '{"stufe": 1, "versuche": [1,1,1,1,1,1,1,1,1]}'), 'genau 10 Versuche', 'neun Versuche');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 10, %L)', v_sitzung, gen_random_uuid(), 'equal_offense', '{"stufe": 1, "versuche": [1,1,1,1,1,1,1,1,1,"x"]}'), 'genau 10 Versuche', 'Text statt Zahl');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 25, %L)', v_sitzung, gen_random_uuid(), 'equal_offense', '{"stufe": 3, "versuche": [16,1,1,1,1,1,1,1,1,1]}'), 'höchstens 15', '16 Kugeln in Stufe 3');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 99, %L)', v_sitzung, gen_random_uuid(), 'equal_offense', '{"stufe": 1, "versuche": [1,1,1,1,1,1,1,1,1,1]}'), 'Summe passt nicht', 'falsche Summe');
+
+  -- Progressive X-Ball: unterbrochen, dann gewonnen; das Tablet bekommt den Stand
+  perform public.training_speichern(v_sitzung, gen_random_uuid(), 'x_ball', 5, '{"klasse": 5, "start": 0, "racks": [0,3,0,0]}', now() - interval '10 minutes');
+  r := public.training_stand(v_sitzung);
+  perform pg_temp.erwarte((r ->> 'bowlliard')::numeric = 228 and r -> 'equal_offense' = '[[2, 96]]' and r #>> '{x_ball,racks,1}' = '3', 'eigener Stand: ' || r::text);
+  perform pg_temp.erwarte((select gewonnen is null from public.trainingsspiele where person_id = v_p and spiel = 'x_ball'), 'unterbrochener Satz');
+  perform public.training_speichern(v_sitzung, gen_random_uuid(), 'x_ball', 5, '{"klasse": 5, "start": 2, "racks": [0,0,0]}');
+  perform pg_temp.erwarte((select count(*) = 1 from public.trainingsspiele where person_id = v_p and spiel = 'x_ball' and gewonnen), 'gewonnener Satz');
+  perform pg_temp.erwarte(public.training_stand(v_sitzung) #>> '{x_ball,start}' = '2', 'Stand vom letzten Eintrag');
+  perform public.training_speichern(v_sitzung, gen_random_uuid(), 'x_ball', 2, '{"klasse": 2, "start": -4, "racks": [2]}');
+  perform pg_temp.erwarte((select count(*) = 1 from public.trainingsspiele where person_id = v_p and spiel = 'x_ball' and not gewonnen), 'verlorener Satz');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 16, %L)', v_sitzung, gen_random_uuid(), 'x_ball', '{"klasse": 16, "start": 0, "racks": [0]}'), 'zwischen 2 und 15', '16 Kugeln');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 5, %L)', v_sitzung, gen_random_uuid(), 'x_ball', '{"klasse": 5, "start": 5, "racks": [0]}'), 'Stand zu Beginn', 'Start bei 5');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 5, %L)', v_sitzung, gen_random_uuid(), 'x_ball', '{"klasse": 5, "start": 0, "racks": []}'), 'fehlen die Racks', 'ohne Racks');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 5, %L)', v_sitzung, gen_random_uuid(), 'x_ball', '{"klasse": 5, "start": 4, "racks": [0,0]}'), 'Rack 2 passt nicht', 'nach dem Satzende weitergespielt');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 5, %L)', v_sitzung, gen_random_uuid(), 'x_ball', '{"klasse": 5, "start": 0, "racks": [6]}'), 'Rack 1 passt nicht', 'mehr Restkugeln als im Spiel');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 9, %L)', v_sitzung, gen_random_uuid(), 'x_ball', '{"klasse": 5, "start": 0, "racks": [0]}'), 'passt nicht zur Kugelzahl', 'falscher Wert');
+  perform pg_temp.erwarte_fehler(format('select public.training_stand(%L)', 'falsch'), 'abgelaufen', 'Stand ohne Anmeldung');
+  perform pg_temp.erwarte(not has_function_privilege('anon', 'public.training_stand(text)', 'execute')
+                      and not has_function_privilege('authenticated', 'public.training_zahlen(jsonb)', 'execute'), 'Rechte der neuen Funktionen');
+  -- Fuer die Zaehlungen unten bleibt nur das Bowlliard-Ergebnis
+  delete from public.trainingsspiele where person_id = v_p and spiel <> 'bowlliard';
+
   -- Andere Sitzung nach PIN-Wechsel ungueltig
   perform pg_temp.als('mitglied');
   perform public.trainings_pin_setzen(v_p, '3691');

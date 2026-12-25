@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { eintragen, endergebnis, lage, nachSenden, offeneLesen, SITZUNG_MS, zeichen, zurueck, zwischenstaende } from '../scoreboards/js/training-regeln';
+import {
+  eintragen, endergebnis, istSerie, kugelnVonBis, lage, LEER, nachSenden, offeneLesen, satzStand, SITZUNG_MS, standNach, standText, STUFEN, stufenStand,
+  weiter, zeichen, zurueck, zwischenstaende
+} from '../scoreboards/js/training-regeln';
 import type { Frames } from '../scoreboards/js/training-regeln';
 
 const spiel = (...aufnahmen: number[]) => aufnahmen.reduce<Frames>((f, n) => eintragen(f, n), []);
@@ -59,5 +62,57 @@ describe('Nachsenden', () => {
     expect(offeneLesen('kaputt')).toEqual([]);
     expect(offeneLesen(null)).toEqual([]);
     expect(offeneLesen('[{"kennung":"a","sitzung":"b"},{"x":1}]')).toHaveLength(1);
+  });
+});
+
+describe('Equal Offense', () => {
+  const stufe = (...d: [number, number][]) => stufenStand(d).stufe;
+  test('Aufstieg erst nach zweimal Ziel, nicht unbedingt hintereinander', () => {
+    expect(stufe()).toBe(1);
+    expect(stufe([1, 120])).toBe(1);
+    expect(stufe([1, 119], [1, 119], [1, 119])).toBe(1);
+    expect(stufe([1, 120], [1, 60], [1, 135])).toBe(2);
+  });
+  test('Abstieg nur im ersten Durchgang nach dem Aufstieg', () => {
+    const auf: [number, number][] = [[1, 120], [1, 120]];
+    expect(stufe(...auf, [2, 79])).toBe(1);
+    expect(stufe(...auf, [2, 80], [2, 10])).toBe(2);
+    expect(stufe(...auf, [2, 79], [1, 120])).toBe(1); // Zaehlen beginnt neu
+  });
+  test('von Hand gewaehlte Stufe gilt, ohne Probe-Durchgang; Stufe 5 ist das Ende', () => {
+    expect(stufe([3, 5])).toBe(3);
+    expect(stufe([4, 170], [4, 200])).toBe(5);
+    expect(stufe([5, 280], [5, 300], [5, 300])).toBe(5);
+    expect(STUFEN.map((s, i) => istSerie(i + 1))).toEqual([false, false, false, true, true]);
+  });
+});
+
+describe('Progressive X-Ball', () => {
+  const satz = (klasse: number, start: number, ...racks: number[]) => ({ klasse, start, racks });
+  test('0 Restkugeln +1, sonst -1; Klassenwechsel bei 5, Grenzen 2 und 15', () => {
+    expect(weiter(null)).toEqual({ klasse: 3, start: 0 });
+    expect(satzStand(satz(5, 2, 0, 3, 0))).toBe(3);
+    expect(weiter(satz(5, 2, 0, 3, 0))).toEqual({ klasse: 5, start: 3 });
+    expect(weiter(satz(5, 3, 0, 0))).toEqual({ klasse: 6, start: 0 });
+    expect(weiter(satz(5, -4, 5))).toEqual({ klasse: 4, start: 0 });
+    expect(weiter(satz(2, -4, 1))).toEqual({ klasse: 2, start: 0 });
+    expect(weiter(satz(15, 4, 0))).toEqual({ klasse: 15, start: 0 });
+  });
+  test('Kugeln bis 9 rueckwaerts gezaehlt', () => {
+    expect([2, 3, 9, 10, 15].map(kugelnVonBis)).toEqual([[8, 9], [7, 9], [1, 9], [1, 10], [1, 15]]);
+  });
+});
+
+describe('Eigener Stand', () => {
+  test('Text je Spiel, auch nach neuen Ergebnissen', () => {
+    expect(standText(LEER, 'bowlliard')).toMatch(/300/);
+    let s = standNach({ ...LEER, bowlliard: 122 }, { spiel: 'bowlliard', wert: 90, daten: { frames: [] } });
+    expect(standText(s, 'bowlliard')).toBe('bestes 122');
+    s = standNach(s, { spiel: 'equal_offense', wert: 120, daten: { stufe: 1, versuche: [] } });
+    expect(standText(s, 'equal_offense')).toBe('Stufe 1 · bestes 120');
+    s = standNach(s, { spiel: 'equal_offense', wert: 125, daten: { stufe: 1, versuche: [] } });
+    expect(standText(s, 'equal_offense')).toBe('Stufe 2 · neu erreicht');
+    s = standNach(s, { spiel: 'x_ball', wert: 5, daten: { klasse: 5, start: 0, racks: [1, 1] } });
+    expect(standText(s, 'x_ball')).toBe('5-Ball · Stand −2, weiterspielen');
   });
 });

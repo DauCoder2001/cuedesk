@@ -9,7 +9,7 @@ import { umbrechen } from './ausschreibung';
 import { rundeText } from './archiv';
 import { ART_TEXT, WEG_TEXT } from './einwilligung';
 import type { Einwilligung, TrainingsspielArt } from './datenbank.types';
-import { framesText, SPIEL_NAME } from './training';
+import { ergebnisText, SPIEL_NAME, verlaufText } from './training';
 
 type Wert = string | number | boolean | null;
 type Satz = Record<string, Wert | undefined>;
@@ -330,8 +330,9 @@ export function auskunftPdf(a: Auskunft): Uint8Array {
       training.map((x) => [
         datumText(x.gespielt_am, true),
         SPIEL_NAME[x.spiel] ?? x.spiel,
-        framesText(x.daten).replaceAll(' · ', ' '),
-        String(x.wert)
+        // Die Schrift im PDF kennt das lange Minuszeichen nicht
+        verlaufText(x.spiel, x.daten).replaceAll(' · ', ' ').replaceAll('−', '-'),
+        ergebnisText(x.spiel, Number(x.wert), x.daten).replaceAll('−', '-')
       ])
     );
   }
