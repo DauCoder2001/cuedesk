@@ -1,5 +1,14 @@
 # Änderungen an CueDesk
 
+## 0.25.0 – 25.12.2026
+
+- **Training, One Pocket**: allein 5 Racks auf eine feste Tasche, zu zweit bis 8 Kugeln in der eigenen Tasche. Ein Foul kostet einen Punkt, auch unter 0.
+- **Training, Rotation**: Jede Kugel zählt ihre Nummer, angetippt wird die gefallene Kugel. Allein 5 Racks, zu zweit bis 61 Punkte.
+- **Zu zweit** geht es gegen einen Gast oder gegen einen Vereinsspieler, der sich mit seiner eigenen Trainings-PIN anmeldet. Jeder angemeldete Spieler bekommt sein eigenes Ergebnis mit Sieg oder Niederlage. Drei Fouls in Folge verlieren die Partie.
+- **Alle Trainingsspiele im Design des 14.1-Boards**: große Namen und Punkte, Grün für den, der dran ist, und die farbigen Kugeln statt der Zahlentasten. Nur Equal Offense, Stufe 4 und 5, behält Zahlen, weil es nur 15 Kugeln gibt. **Rückgängig** heißt jetzt wie dort **Undo**.
+- **Reiter Trainingsspiele** und Auskunft zeigen beide Spiele, bei Partien zu zweit mit Gegner und Bilanz. Die Datenschutzerklärung nennt, dass der Gegner eine gemeinsame Partie sieht.
+- Braucht eine Datenbank-Migration (Funktion `training_partie_speichern`, Prüfung der neuen Ergebnisse).
+
 ## 0.24.0 – 25.12.2026
 
 - **Training, Equal Offense**: 10 Versuche je Durchgang in fünf Stufen. Angetippt wird, wie viele Kugeln noch auf dem Tisch liegen; in Stufe 4 und 5 (14.1-Serie bis 20 bzw. 30), wie viele versenkt sind. Wer das Ziel zweimal erreicht, steigt auf. Bleibt der erste Durchgang danach unter dem Mindestwert, geht es eine Stufe zurück.

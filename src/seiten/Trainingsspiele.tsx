@@ -3,7 +3,7 @@ import { supabase } from '../supabase';
 import { useSitzung } from '../sitzung';
 import { personName } from '../namen';
 import { gleitend } from '../statistik-141';
-import { equalOffense, ergebnisText, SPIEL_NAME, stufeJetzt, uebersicht, verlaufText, xBallJetzt } from '../training';
+import { bilanz, equalOffense, ergebnisText, gruppe, SPIEL_NAME, stufeJetzt, uebersicht, verlaufText, xBallJetzt } from '../training';
 import { mitVorzeichen } from '../../scoreboards/js/training-regeln';
 import type { Person, Trainingsspiel, TrainingsspielArt } from '../datenbank.types';
 
@@ -16,7 +16,9 @@ const LISTE_ZUERST = 20;
 const JE_ABRUF = 1000; // mehr Zeilen liefert die Datenbank nicht je Abruf
 const anzeigeName = (p: Person) => p.anzeigename || `${p.vorname} ${p.nachname}`.trim();
 // Kopf der Spalte mit den Einzelwerten
-const SPALTE: Partial<Record<TrainingsspielArt, { text: string; tipp: string }>> = {
+const SPALTE: Record<TrainingsspielArt, { text: string; tipp: string }> = {
+  one_pocket: { text: 'Racks', tipp: 'Kugeln in der Zieltasche je Rack' },
+  rotation: { text: 'Racks', tipp: 'Punkte je Rack' },
   bowlliard: { text: 'Frames', tipp: 'X = Strike, / = Spare, - = Fehler (keine Kugel gefallen)' },
   equal_offense: { text: 'Versuche', tipp: 'Versenkte Kugeln je Versuch' },
   x_ball: { text: 'Racks', tipp: 'Kugeln, die je Rack liegen geblieben sind; 0 = geschafft (+1), alles andere −1' }
@@ -32,7 +34,8 @@ export default function Trainingsspiele() {
   const [person, setPerson] = useState('');
   const [spiele, setSpiele] = useState<Trainingsspiel[]>([]);
   const [spielWahl, setSpielWahl] = useState<TrainingsspielArt | null>(null);
-  const [stufenWahl, setStufenWahl] = useState<number | null>(null);
+  const [namen, setNamen] = useState<Record<string, string>>({}); // fuer die Gegner
+  const [gruppenWahl, setGruppenWahl] = useState<string | null>(null);
   const [alleZeigen, setAlleZeigen] = useState(false);
   const [bereit, setBereit] = useState(false);
   const [laedt, setLaedt] = useState(false);
@@ -55,6 +58,7 @@ export default function Trainingsspiele() {
         .sort((a, b) => personName(a).localeCompare(personName(b), 'de'));
       setFehler(personenAntwort.error?.message ?? null);
       setPersonen(liste);
+      setNamen(Object.fromEntries((personenAntwort.data ?? []).map((p) => [p.id, anzeigeName(p)])));
       setPerson(ich || (alleSehen ? liste[0]?.id ?? '' : ''));
       setBereit(true);
     })();
@@ -65,7 +69,7 @@ export default function Trainingsspiele() {
 
   useEffect(() => {
     setSpiele([]);
-    setStufenWahl(null);
+    setGruppenWahl(null);
     setAlleZeigen(false);
     if (!person) return;
     let vorbei = false;
@@ -98,20 +102,18 @@ export default function Trainingsspiele() {
   const kacheln = useMemo(() => uebersicht(spiele), [spiele]);
   const xStand = useMemo(() => xBallJetzt(spiele), [spiele]);
   const stufe = useMemo(() => stufeJetzt(spiele), [spiele]);
-  // Equal Offense: nur Durchgaenge derselben Stufe lassen sich vergleichen
-  const stufen = useMemo(
-    () => [...new Set(spiele.flatMap((s) => (s.spiel === 'equal_offense' ? equalOffense(s.daten)?.stufe ?? [] : [])))].sort(),
-    [spiele]
-  );
 
   if (!verein) return <p className="hinweis">Kein Verein zugeordnet.</p>;
 
   const spiel = kacheln.some((k) => k.spiel === spielWahl) ? spielWahl : kacheln[0]?.spiel ?? null;
   const gewaehlt = personen.find((p) => p.id === person);
-  const gezeigteStufe = stufenWahl ?? (stufen.includes(stufe) ? stufe : stufen.at(-1) ?? null);
-  const liste = spiele.filter(
-    (s) => s.spiel === spiel && (spiel !== 'equal_offense' || equalOffense(s.daten)?.stufe === gezeigteStufe)
-  );
+  // Stufe bzw. allein/zu zweit: vorgewaehlt ist die aktuelle Stufe, sonst das zuletzt Gespielte
+  const vomSpiel = spiele.filter((s) => s.spiel === spiel);
+  const gruppen = [...new Set(vomSpiel.map(gruppe))].sort();
+  const vorgabe = gruppen.includes(`Stufe ${stufe}`) ? `Stufe ${stufe}` : vomSpiel[0] ? gruppe(vomSpiel[0]) : '';
+  const gezeigteGruppe = gruppenWahl !== null && gruppen.includes(gruppenWahl) ? gruppenWahl : vorgabe;
+  const zuZweit = gezeigteGruppe === 'Zu zweit';
+  const liste = vomSpiel.filter((s) => gruppe(s) === gezeigteGruppe);
   const inStufe = uebersicht(spiele.filter((s) => equalOffense(s.daten)?.stufe === stufe))[0];
   const sichtbar = alleZeigen ? liste : liste.slice(0, LISTE_ZUERST);
 
@@ -174,12 +176,21 @@ export default function Trainingsspiele() {
                         · insgesamt {k.anzahl} {k.anzahl === 1 ? 'Durchgang' : 'Durchgänge'}
                       </small>
                     </>
+                  ) : k.anzahl === 0 ? (
+                    <>
+                      <strong title="Gewonnene von allen Partien zu zweit">
+                        {bilanz(spiele, k.spiel).siege} von {bilanz(spiele, k.spiel).partien}
+                      </strong>
+                      <small>zu zweit gewonnen · allein noch nicht gespielt</small>
+                    </>
                   ) : (
                     <>
                       <strong title="Bestes Ergebnis">{zahl(k.bestes)}</strong>
                       <small>
-                        bestes · Ø {zahl(k.schnitt)} · zuletzt {zahl(k.letztes)} · {k.anzahl}{' '}
+                        bestes{bilanz(spiele, k.spiel).partien > 0 && ' allein'} · Ø {zahl(k.schnitt)} · zuletzt {zahl(k.letztes)} · {k.anzahl}{' '}
                         {k.anzahl === 1 ? 'Durchgang' : 'Durchgänge'}
+                        {bilanz(spiele, k.spiel).partien > 0 &&
+                          ` · zu zweit ${bilanz(spiele, k.spiel).siege} von ${bilanz(spiele, k.spiel).partien} gewonnen`}
                       </small>
                     </>
                   )}
@@ -201,6 +212,7 @@ export default function Trainingsspiele() {
                       title={`Entwicklung und Durchgänge von ${SPIEL_NAME[k.spiel]} anzeigen`}
                       onClick={() => {
                         setSpielWahl(k.spiel);
+                        setGruppenWahl(null);
                         setAlleZeigen(false);
                       }}
                     >
@@ -210,54 +222,54 @@ export default function Trainingsspiele() {
                 </div>
               )}
             </div>
-            {spiel === 'equal_offense' && stufen.length > 1 && (
+            {gruppen.length > 1 && (
               <div className="filterzeile">
-                {stufen.map((s) => (
+                {gruppen.map((g) => (
                   <button
-                    key={s}
+                    key={g}
                     type="button"
-                    className={gezeigteStufe === s ? 'chip aktiv' : 'chip'}
-                    title={`Nur Durchgänge in Stufe ${s} anzeigen`}
+                    className={gezeigteGruppe === g ? 'chip aktiv' : 'chip'}
+                    title={`Nur diese Durchgänge anzeigen: ${g}`}
                     onClick={() => {
-                      setStufenWahl(s);
+                      setGruppenWahl(g);
                       setAlleZeigen(false);
                     }}
                   >
-                    Stufe {s}
+                    {g}
                   </button>
                 ))}
               </div>
             )}
             <Verlauf spiele={[...liste].reverse()} />
             <p className="hinweis">
-              {spiel === 'x_ball' ? 'Punkte: Kugelzahl je Eintrag.' : 'Punkte: je Durchgang.'} Linie: gleitender
-              Durchschnitt über {GLEITEND_UEBER} {spiel === 'x_ball' ? 'Einträge' : 'Durchgänge'}.
+              {spiel === 'x_ball' ? 'Punkte: Kugelzahl je Eintrag.' : zuZweit ? 'Punkte: eigene je Partie.' : 'Punkte: je Durchgang.'} Linie: gleitender
+              Durchschnitt über {GLEITEND_UEBER} {spiel === 'x_ball' ? 'Einträge' : zuZweit ? 'Partien' : 'Durchgänge'}.
             </p>
           </section>
 
           <section className="block">
-            <h2>Durchgänge</h2>
+            <h2>{zuZweit ? 'Partien' : 'Durchgänge'}</h2>
             <table className="tabelle kompakt">
               <thead>
                 <tr>
                   <th>Datum</th>
-                  <th title={SPALTE[spiel]?.tipp}>{SPALTE[spiel]?.text ?? 'Verlauf'}</th>
-                  <th className="rechts">{spiel === 'x_ball' ? 'Stand' : 'Punkte'}</th>
+                  {zuZweit ? <th>Gegner</th> : <th title={SPALTE[spiel].tipp}>{SPALTE[spiel].text}</th>}
+                  <th className="rechts">{zuZweit ? 'Ergebnis' : spiel === 'x_ball' ? 'Stand' : 'Punkte'}</th>
                 </tr>
               </thead>
               <tbody>
                 {sichtbar.map((s) => (
                   <tr key={s.id}>
                     <td>{datumZeit(s.gespielt_am)}</td>
-                    <td>{verlaufText(s.spiel, s.daten)}</td>
-                    <td className="rechts">{ergebnisText(s.spiel, Number(s.wert), s.daten)}</td>
+                    <td>{verlaufText(s.spiel, s.daten, { name: s.gegner_id && (namen[s.gegner_id] ?? null), gast: s.gegner_gast })}</td>
+                    <td className="rechts">{ergebnisText(s.spiel, Number(s.wert), s.daten, s.gewonnen)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {liste.length > sichtbar.length && (
               <button type="button" title="Auch die älteren Durchgänge anzeigen" onClick={() => setAlleZeigen(true)}>
-                Alle {liste.length} Durchgänge zeigen
+                Alle {liste.length} {zuZweit ? 'Partien' : 'Durchgänge'} zeigen
               </button>
             )}
           </section>
@@ -277,7 +289,7 @@ function Verlauf({ spiele }: { spiele: Trainingsspiel[] }) {
   const max = Math.max(1, ...punkte);
   const x = (i: number) =>
     punkte.length === 1 ? (links + breite) / 2 : links + 8 + (i * (breite - links - 16)) / (punkte.length - 1);
-  const y = (w: number) => oben + (hoehe - oben - unten) * (1 - w / max);
+  const y = (w: number) => oben + (hoehe - oben - unten) * (1 - Math.max(0, w) / max);
   const pfad = gleitend(punkte, GLEITEND_UEBER)
     .map((w, i) => (w === null ? null : `${x(i).toFixed(1)} ${y(w).toFixed(1)}`))
     .filter(Boolean)

@@ -17,6 +17,7 @@ declare
   v_gast    uuid;
   r         jsonb;
   v_sitzung text;
+  v_sitzung_q text;
   v_kennung uuid := gen_random_uuid();
   v_frames  jsonb := '[[10],[10],[10],[4,6],[10],[10],[8,0],[3,7],[10],[10,10,10]]';
   v_anzahl  int;
@@ -134,7 +135,7 @@ begin
   perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 100, %L)', v_sitzung, gen_random_uuid(), 'bowlliard',
     jsonb_build_object('frames', jsonb_set(v_frames, '{0}', '[11]'))), 'ungültige Werte', 'Bowlliard, 11 Kugeln');
   perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 40, %L)', v_sitzung, gen_random_uuid(), 'rotation', '{}'),
-    'noch nicht', 'Rotation noch nicht');
+    'genau 5 Racks', 'Rotation ohne Racks');
   perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 200, %L)', 'falsch', gen_random_uuid(), 'bowlliard', jsonb_build_object('frames', v_frames)),
     'abgelaufen', 'falsche Sitzung');
 
@@ -166,6 +167,38 @@ begin
   perform pg_temp.erwarte_fehler(format('select public.training_stand(%L)', 'falsch'), 'abgelaufen', 'Stand ohne Anmeldung');
   perform pg_temp.erwarte(not has_function_privilege('anon', 'public.training_stand(text)', 'execute')
                       and not has_function_privilege('authenticated', 'public.training_zahlen(jsonb)', 'execute'), 'Rechte der neuen Funktionen');
+
+  -- One Pocket und Rotation allein
+  perform public.training_speichern(v_sitzung, gen_random_uuid(), 'one_pocket', 35, '{"racks": [6,9,0,15,5]}');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 16, %L)', v_sitzung, gen_random_uuid(), 'one_pocket', '{"racks": [16,0,0,0,0]}'), 'genau 5 Racks', '16 Kugeln im Rack');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 9, %L)', v_sitzung, gen_random_uuid(), 'one_pocket', '{"racks": [1,1,1,1,1]}'), 'Summe passt nicht', 'One Pocket, falsche Summe');
+  perform public.training_speichern(v_sitzung, gen_random_uuid(), 'rotation', 27, '{"racks": [[1,2,9],[],[15],[],[]]}');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 2, %L)', v_sitzung, gen_random_uuid(), 'rotation', '{"racks": [[1,1],[],[],[],[]]}'), 'Rack 1 enthält', 'Kugel doppelt');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 0, %L)', v_sitzung, gen_random_uuid(), 'rotation', '{"racks": [[],[],[0],[],[]]}'), 'Rack 3 enthält', 'Kugel 0');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 5, %L)', v_sitzung, gen_random_uuid(), 'rotation', '{"racks": [[1],[],[],[],[]]}'), 'Summe passt nicht', 'Rotation, falsche Summe');
+
+  -- Zu zweit: P gegen Q (eigene Anmeldung), beide bekommen ihre Zeile
+  v_sitzung_q := encode(extensions.gen_random_bytes(32), 'hex');
+  insert into public.trainings_sitzung (schluessel, person_id, verein_id, geraet_id, ablauf)
+  values (encode(extensions.digest(v_sitzung_q, 'sha256'), 'hex'), v_q, v_verein, v_geraet, now() + interval '1 hour');
+  r := public.training_partie_speichern(v_sitzung, v_sitzung_q, gen_random_uuid(), gen_random_uuid(), 'one_pocket', '{"eigene": -1, "gegner": 8, "gewonnen": false, "ende": "punkte", "anstoss": true}');
+  perform pg_temp.erwarte(r ->> 'stand' = 'gespeichert', 'Partie gespeichert');
+  perform pg_temp.erwarte((select wert = -1 and not gewonnen and gegner_id = v_q and not gegner_gast from public.trainingsspiele where person_id = v_p and art = 'zu_zweit'), 'Zeile fuer P');
+  perform pg_temp.erwarte((select wert = 8 and gewonnen and gegner_id = v_p and daten = '{"eigene": 8, "gegner": -1, "ende": "punkte", "anstoss": false}' from public.trainingsspiele where person_id = v_q and art = 'zu_zweit'), 'Zeile fuer Q gespiegelt');
+  -- Gegen einen Gast: eine Zeile ohne Namen
+  perform public.training_partie_speichern(v_sitzung, null, gen_random_uuid(), null, 'rotation', '{"eigene": 61, "gegner": 12, "gewonnen": true, "ende": "punkte", "anstoss": false}');
+  perform pg_temp.erwarte((select gegner_gast and gegner_id is null and gewonnen from public.trainingsspiele where person_id = v_p and spiel = 'rotation' and art = 'zu_zweit'), 'Gast ohne Namen');
+  r := public.training_stand(v_sitzung);
+  perform pg_temp.erwarte(r -> 'one_pocket' = '{"bestes": 35, "partien": 1, "siege": 0}' and r -> 'rotation' = '{"bestes": 27, "partien": 1, "siege": 1}', 'Bilanz: ' || r::text);
+  perform pg_temp.erwarte_fehler(format('select public.training_partie_speichern(%L, %L, %L, %L, %L, %L)', v_sitzung, v_sitzung, gen_random_uuid(), gen_random_uuid(), 'rotation', '{"eigene": 61, "gegner": 0, "gewonnen": true, "ende": "punkte", "anstoss": true}'), 'dieselbe Person', 'gegen sich selbst');
+  perform pg_temp.erwarte_fehler(format('select public.training_partie_speichern(%L, %L, %L, %L, %L, %L)', v_sitzung, 'falsch', gen_random_uuid(), gen_random_uuid(), 'rotation', '{"eigene": 61, "gegner": 0, "gewonnen": true, "ende": "punkte", "anstoss": true}'), 'Gegners ist abgelaufen', 'Gegner nicht angemeldet');
+  perform pg_temp.erwarte_fehler(format('select public.training_partie_speichern(%L, null, %L, null, %L, %L)', v_sitzung, gen_random_uuid(), 'rotation', '{"eigene": 40, "gegner": 20, "gewonnen": true, "ende": "punkte", "anstoss": true}'), 'Rotation: Der Spielstand', 'Sieg ohne 61');
+  perform pg_temp.erwarte_fehler(format('select public.training_partie_speichern(%L, null, %L, null, %L, %L)', v_sitzung, gen_random_uuid(), 'one_pocket', '{"eigene": 8, "gegner": 3, "gewonnen": false, "ende": "punkte", "anstoss": true}'), 'One Pocket: Der Spielstand', 'Sieger vertauscht');
+  perform pg_temp.erwarte_fehler(format('select public.training_partie_speichern(%L, null, %L, null, %L, %L)', v_sitzung, gen_random_uuid(), 'one_pocket', '{"eigene": 8}'), 'unvollständig', 'unvollstaendige Partie');
+  perform pg_temp.erwarte_fehler(format('select public.training_partie_speichern(%L, null, %L, null, %L, %L)', v_sitzung, gen_random_uuid(), 'bowlliard', '{}'), 'nicht zu zweit', 'Bowlliard zu zweit');
+  perform pg_temp.erwarte(not has_function_privilege('anon', 'public.training_partie_speichern(text, text, uuid, uuid, text, jsonb, timestamptz)', 'execute'), 'Partie nur angemeldet');
+  delete from public.trainingsspiele where person_id = v_q;
+
   -- Fuer die Zaehlungen unten bleibt nur das Bowlliard-Ergebnis
   delete from public.trainingsspiele where person_id = v_p and spiel <> 'bowlliard';
 

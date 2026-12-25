@@ -39,7 +39,7 @@ export type Auskunft = {
   aufnahmen_141: unknown[];
   // seit 0.21.0
   trainings_pin_festgelegt?: string | null;
-  trainingsspiele?: { spiel: TrainingsspielArt; gespielt_am: string; wert: number; daten: unknown }[];
+  trainingsspiele?: { spiel: TrainingsspielArt; gespielt_am: string; wert: number; daten: unknown; gewonnen?: boolean | null; gegner?: string | null; gegner_gast?: boolean }[];
   rating: { stichtag: string; disziplin: string; wert: number; racks: number; quelle: string }[];
   aenderungen: { zeitpunkt: string; tabelle: string; aktion: string; vorher: Satz | null; nachher: Satz | null }[];
   aenderungen_durch_konto: Record<string, number>;
@@ -331,8 +331,8 @@ export function auskunftPdf(a: Auskunft): Uint8Array {
         datumText(x.gespielt_am, true),
         SPIEL_NAME[x.spiel] ?? x.spiel,
         // Die Schrift im PDF kennt das lange Minuszeichen nicht
-        verlaufText(x.spiel, x.daten).replaceAll(' · ', ' ').replaceAll('−', '-'),
-        ergebnisText(x.spiel, Number(x.wert), x.daten).replaceAll('−', '-')
+        verlaufText(x.spiel, x.daten, { name: x.gegner ?? null, gast: x.gegner_gast === true }).replaceAll(' · ', ' ').replaceAll('−', '-'),
+        ergebnisText(x.spiel, Number(x.wert), x.daten, x.gewonnen).replaceAll('−', '-')
       ])
     );
   }

@@ -3,7 +3,7 @@
 // scoreboards/js/training-regeln.ts.
 import type { Trainingsspiel, TrainingsspielArt } from './datenbank.types';
 import { mitVorzeichen, satzFertig, satzStand, stufenStand, weiter, zeichen } from '../scoreboards/js/training-regeln';
-import type { EqualOffense, XBall } from '../scoreboards/js/training-regeln';
+import type { EqualOffense, Partie, XBall } from '../scoreboards/js/training-regeln';
 
 export const SPIEL_NAME: Record<TrainingsspielArt, string> = {
   bowlliard: 'Bowlliard',
@@ -15,11 +15,14 @@ export const SPIEL_NAME: Record<TrainingsspielArt, string> = {
 
 export type Uebersicht = { spiel: TrainingsspielArt; anzahl: number; bestes: number; schnitt: number; letztes: number };
 
-// Je gespieltem Spiel eine Zeile, in der Reihenfolge von SPIEL_NAME
+// Je gespieltem Spiel eine Zeile, in der Reihenfolge von SPIEL_NAME. Partien zu
+// zweit zaehlen hier nicht (siehe bilanz); gab es nur solche, ist anzahl 0.
 export function uebersicht(spiele: Trainingsspiel[]): Uebersicht[] {
   return (Object.keys(SPIEL_NAME) as TrainingsspielArt[]).flatMap((spiel) => {
-    const eigene = spiele.filter((s) => s.spiel === spiel).sort((a, b) => a.gespielt_am.localeCompare(b.gespielt_am));
-    if (eigene.length === 0) return [];
+    const alle = spiele.filter((s) => s.spiel === spiel);
+    if (alle.length === 0) return [];
+    const eigene = alle.filter((s) => s.art !== 'zu_zweit').sort((a, b) => a.gespielt_am.localeCompare(b.gespielt_am));
+    if (eigene.length === 0) return [{ spiel, anzahl: 0, bestes: 0, schnitt: 0, letztes: 0 }];
     const werte = eigene.map((s) => Number(s.wert));
     return [
       {
@@ -52,8 +55,37 @@ export function xBall(daten: unknown): XBall | null {
     : null;
 }
 
+export function partieDaten(daten: unknown): Pick<Partie, 'eigene' | 'gegner' | 'ende'> | null {
+  const d = daten as Partial<Partie> | null;
+  return d && typeof d.eigene === 'number' && typeof d.gegner === 'number'
+    ? { eigene: d.eigene, gegner: d.gegner, ende: d.ende === 'fouls' ? 'fouls' : 'punkte' }
+    : null;
+}
+
+// Gewonnene und gespielte Partien zu zweit
+export function bilanz(spiele: Trainingsspiel[], spiel: TrainingsspielArt) {
+  const partien = spiele.filter((s) => s.spiel === spiel && s.art === 'zu_zweit');
+  return { partien: partien.length, siege: partien.filter((s) => s.gewonnen).length };
+}
+
+// Nur Gleiches laesst sich vergleichen: Equal Offense je Stufe, One Pocket und
+// Rotation allein oder zu zweit. Leer: keine Unterteilung.
+export function gruppe(s: Pick<Trainingsspiel, 'spiel' | 'art' | 'daten'>): string {
+  if (s.spiel === 'equal_offense') return `Stufe ${equalOffense(s.daten)?.stufe ?? '?'}`;
+  if (s.spiel === 'one_pocket' || s.spiel === 'rotation') return s.art === 'zu_zweit' ? 'Zu zweit' : 'Allein';
+  return '';
+}
+
+export type Gegner = { name: string | null; gast: boolean };
+
 // Einzelwerte eines Durchgangs fuer Liste und Auskunft
-export function verlaufText(spiel: TrainingsspielArt, daten: unknown): string {
+export function verlaufText(spiel: TrainingsspielArt, daten: unknown, gegner?: Gegner): string {
+  if (partieDaten(daten)) return `gegen ${gegner?.gast ? 'Gast' : gegner?.name || 'nicht mehr vorhandenen Spieler'}`;
+  if (spiel === 'one_pocket' || spiel === 'rotation') {
+    const racks = (daten as { racks?: unknown } | null)?.racks;
+    if (!Array.isArray(racks)) return '';
+    return racks.map((r) => (zahlen(r) ? r.reduce((a, b) => a + b, 0) : String(r))).join(' · ');
+  }
   if (spiel === 'bowlliard') return framesText(daten);
   const e = spiel === 'equal_offense' ? equalOffense(daten) : null;
   if (e) return `Stufe ${e.stufe}: ${e.versuche.join(' · ')}`;
@@ -62,7 +94,12 @@ export function verlaufText(spiel: TrainingsspielArt, daten: unknown): string {
   return '';
 }
 
-export function ergebnisText(spiel: TrainingsspielArt, wert: number, daten: unknown): string {
+export function ergebnisText(spiel: TrainingsspielArt, wert: number, daten: unknown, gewonnen: boolean | null = null): string {
+  const p = partieDaten(daten);
+  if (p) {
+    const punkte = (n: number) => (n < 0 ? `−${-n}` : String(n));
+    return `${punkte(p.eigene)} : ${punkte(p.gegner)} ${gewonnen ? 'gewonnen' : 'verloren'}${p.ende === 'fouls' ? ' (3 Fouls)' : ''}`;
+  }
   const x = spiel === 'x_ball' ? xBall(daten) : null;
   if (!x) return wert.toLocaleString('de-DE', { maximumFractionDigits: 1 });
   const stand = satzStand(x);

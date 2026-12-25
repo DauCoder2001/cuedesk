@@ -4,7 +4,7 @@ rollen: alle
 seiten: training
 reihenfolge: 62
 ---
-Am Tablet am Tisch gibt es neben **8/9/10-Ball** und **14.1 endlos** die Kachel **Training**. Zurzeit stehen dort **Bowlliard**, **Equal Offense** und **Progressive X-Ball** bereit; One Pocket und Rotation folgen.
+Am Tablet am Tisch gibt es neben **8/9/10-Ball** und **14.1 endlos** die Kachel **Training**. Dort gibt es **Bowlliard**, **Equal Offense**, **Progressive X-Ball**, **One Pocket** und **Rotation**; die beiden letzten auch zu zweit.
 
 ## Freischalten
 
@@ -42,7 +42,7 @@ Gespielt wird mit 10 Kugeln und gezählt wie beim Bowling, höchstens 300 Punkte
 - **Fehler (-)**: in dieser Aufnahme ist keine Kugel gefallen.
 - **10. Frame**: nach einem Strike gibt es zwei Zusatz-Aufnahmen, nach einem Spare eine.
 
-Nach jeder Aufnahme tippst du an, **wie viele Kugeln noch auf dem Tisch liegen** – wie bei 14.1 endlos. Sind von 10 Kugeln 3 gefallen, ist das die **7**. Die violette **0** heißt: alles abgeräumt. Die Taste mit **Fehler** heißt: keine Kugel gefallen. Den Rest rechnet das Tablet. **Rückgängig** nimmt die letzte Aufnahme zurück. Nach dem 10. Frame übernimmt **Ergebnis speichern** das Ergebnis, danach lässt es sich nicht mehr ändern. Ist gerade keine Verbindung da, schickt das Tablet es nach, sobald CueDesk wieder erreichbar ist (bis zu 4 Stunden).
+Nach jeder Aufnahme tippst du die Kugel an, die zeigt, **wie viele Kugeln noch auf dem Tisch liegen** – wie bei 14.1 endlos. Sind von 10 Kugeln 3 gefallen, ist das die **7**. Die magentafarbene **0** heißt: alles abgeräumt. Die Kugel mit **Fehler** heißt: keine Kugel gefallen. Den Rest rechnet das Tablet. **Undo** nimmt die letzte Aufnahme zurück. Nach dem 10. Frame übernimmt **Ergebnis speichern** das Ergebnis, danach lässt es sich nicht mehr ändern. Ist gerade keine Verbindung da, schickt das Tablet es nach, sobald CueDesk wieder erreichbar ist (bis zu 4 Stunden).
 
 ## Equal Offense
 
@@ -56,7 +56,7 @@ Ein Durchgang hat 10 Versuche, jede versenkte Kugel zählt einen Punkt. Der Anst
 | 4 | 20 (14.1-Serie) | 0 | 130 | 170 |
 | 5 | 30 (14.1-Serie) | 0 | 180 | 280 |
 
-- **Eingabe**: am Ende jedes Versuchs antippen, wie viele Kugeln noch auf dem Tisch liegen. In Stufe 4 und 5 wird zwischendurch neu aufgebaut, dort tippst du an, wie viele Kugeln du **versenkt** hast.
+- **Eingabe**: am Ende jedes Versuchs antippen, wie viele Kugeln noch auf dem Tisch liegen. In Stufe 4 und 5 wird zwischendurch neu aufgebaut, dort tippst du auf Zahlentasten an, wie viele Kugeln du **versenkt** hast.
 - **Aufstieg**: wenn du das Ziel der Stufe zweimal erreicht hast.
 - **Abstieg**: nur wenn der erste Durchgang nach dem Aufstieg unter dem Mindestwert bleibt. Später bleibt die Stufe, auch an einem schlechten Tag.
 - Die Stufe ist vorgewählt, vor dem ersten Versuch kannst du sie ändern. Ab dann zählt die gewählte Stufe.
@@ -73,6 +73,35 @@ Bei **+5** ist der Satz gewonnen und es kommt eine Kugel dazu, bei **−5** ist 
 
 **Unterbrechen** speichert den Stand mitten im Satz, ebenso **Abmelden** und das automatische Abmelden. Beim nächsten Mal geht es damit weiter, auch an einem anderen Tablet. Wählst du vor dem ersten Rack eine andere Kugelzahl, beginnt der Satz bei 0. Für Gäste geht ein unterbrochener Satz verloren.
 
+## One Pocket
+
+**Allein** spielst du 5 Racks mit je 15 Kugeln. Vor dem Anstoß legst du eine Ecktasche am Fußende als Ziel fest. Nur Kugeln in dieser Tasche zählen, alle anderen kommen zurück auf den Tisch. Nach dem ersten Fehler wird neu aufgebaut. Du tippst je Rack an, wie viele Kugeln noch liegen. Ein guter Richtwert sind 7,5 Kugeln je Rack.
+
+**Zu zweit** hat jeder eine Ecktasche am Fußende. Wer zuerst **8 Kugeln** in der eigenen Tasche hat, gewinnt. Es gibt keine Reihenfolge und keine Ansage.
+
+- Nach jeder Kugel antippen, in **wessen Tasche** sie gefallen ist. Kugeln in den vier anderen Taschen kommen zurück und werden nicht eingegeben.
+- Fällt nur beim Gegner eine Kugel, zählt sie für ihn und deine Aufnahme ist zu Ende: zuerst seine Tasche antippen, dann **Verschossen**.
+- **Foul −1** zieht einen Punkt ab, auch unter 0. Dann schuldest du Kugeln.
+
+## Rotation
+
+Alle 15 Kugeln liegen auf dem Tisch: vorn die 1, in der Mitte die 15, hinten außen die 2 und die 3. Die niedrigste Kugel muss immer zuerst getroffen werden. Jede versenkte Kugel zählt ihre Nummer, angesagt wird nicht.
+
+Hier tippst du die **gefallene Kugel** an, nicht die Restkugeln. Sie verblasst dann.
+
+- **Allein**: 5 Racks mit je einer Aufnahme, höchstens 120 Punkte je Rack. Nach **Verschossen** oder **Foul** baust du neu auf.
+- **Zu zweit**: Wer zuerst **61 Punkte** hat, gewinnt. Bei 60 zu 60 gewinnt, wer die letzte Kugel versenkt hat. Ein Foul kostet nur die Aufnahme; dabei gefallene Kugeln kommen zurück und werden nicht angetippt.
+
+## Zu zweit spielen
+
+1. **One Pocket** oder **Rotation** wählen, dann **Zu zweit**.
+2. Gegner wählen: ein **Vereinsspieler** meldet sich mit seiner eigenen Trainings-PIN an, ein **Gast** spielt ohne Anmeldung.
+3. Antippen, wer anstößt.
+
+Grün ist, wer dran ist. **Verschossen** und **Sicherheit** beenden die Aufnahme. Wer drei Fouls in Folge begeht, verliert die Partie. **Neue Partie** spielt mit demselben Gegner weiter.
+
+Mit **Ergebnis speichern** bekommt jeder angemeldete Spieler sein eigenes Ergebnis mit Sieg oder Niederlage und dem Namen des Gegners. Ein Gast steht dort nur als „Gast“, spielen zwei Gäste, wird nichts gespeichert. **Abmelden** meldet beide ab.
+
 ## Wenn ein Turnier läuft
 
 Während eines Turniers oder Liga-Spieltags steht oben eine rote Leiste: Der Tisch wird vielleicht gebraucht. Sie erscheint nach höchstens einer Minute. Trainieren geht weiter, deinen Durchgang kannst du zu Ende spielen und speichern. **Training beenden** meldet dich ab und führt zurück zu den Kacheln; ist der Durchgang noch nicht gespeichert, fragt das Tablet vorher nach.
@@ -81,4 +110,4 @@ Vereins-Administrator und Turnierleiter sehen auf der Seite **Live**, an welchem
 
 ## Ergebnisse ansehen
 
-Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Bei Equal Offense steht dort deine Stufe, verglichen werden nur Durchgänge derselben Stufe. Bei Progressive X-Ball stehen Kugelzahl, Stand und gewonnene Sätze; in der Liste siehst du je Rack, wie viele Kugeln liegen geblieben sind. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.
+Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Bei Equal Offense steht dort deine Stufe, verglichen werden nur Durchgänge derselben Stufe. Bei Progressive X-Ball stehen Kugelzahl, Stand und gewonnene Sätze; in der Liste siehst du je Rack, wie viele Kugeln liegen geblieben sind. Bei One Pocket und Rotation wechselst du zwischen **Allein** und **Zu zweit**; zu zweit stehen dort Gegner, Spielstand und deine Bilanz. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.

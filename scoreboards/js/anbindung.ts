@@ -397,6 +397,18 @@ export async function trainingStand(sitzung: string): Promise<Stand | null> {
 // null = gespeichert; sonst Code und Text (Code leer: keine Verbindung)
 export async function trainingSpeichern(e: Offen): Promise<{ code: string; text: string } | null> {
   if (!geraetKonto) return { code: '', text: 'Keine Verbindung zu CueDesk.' };
+  if ('art' in e) {
+    const { error } = await geraetKonto.supabase.rpc('training_partie_speichern', {
+      p_sitzung: e.sitzung,
+      p_gegner_sitzung: e.gegnerSitzung ?? null,
+      p_kennung: e.kennung,
+      p_gegner_kennung: e.gegnerKennung ?? null,
+      p_spiel: e.spiel,
+      p_daten: e.daten,
+      p_gespielt_am: e.gespieltAm
+    });
+    return error ? { code: error.code ?? '', text: error.message } : null;
+  }
   const { error } = await geraetKonto.supabase.rpc('training_speichern', {
     p_sitzung: e.sitzung,
     p_kennung: e.kennung,

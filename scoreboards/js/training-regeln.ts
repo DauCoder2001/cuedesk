@@ -178,18 +178,122 @@ export const kugelnVonBis = (klasse: number): [number, number] => (klasse <= 9 ?
 
 export const mitVorzeichen = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + String(Math.abs(n));
 
+// ---------- One Pocket und Rotation, allein ----------
+//
+// Je 5 Racks mit einer Aufnahme. One Pocket: Kugeln in der Zieltasche, alle
+// anderen kommen zurueck. Rotation: die Nummern der versenkten Kugeln.
+
+export const RACKS = 5;
+export const RACK_KUGELN = 15;
+
+// Eingaben am Board: Nummer einer versenkten Kugel (Rotation), Kugel in der
+// Tasche des Spielers 0 bzw. 1 (One Pocket zu zweit) oder Ende der Aufnahme
+export type Zug = number | 'tasche0' | 'tasche1' | 'verschossen' | 'sicherheit' | 'foul';
+
+export function rotationRacks(zuege: Zug[]): { racks: number[][]; offen: number[] } {
+  const racks: number[][] = [];
+  let offen: number[] = [];
+  for (const z of zuege) {
+    if (typeof z === 'number') offen.push(z);
+    if (typeof z !== 'number' || offen.length === RACK_KUGELN) {
+      racks.push(offen);
+      offen = [];
+    }
+  }
+  return { racks, offen };
+}
+
+// ---------- One Pocket und Rotation, zu zweit ----------
+//
+// One Pocket bis 8 Kugeln in der eigenen Tasche, ein Foul kostet einen Punkt
+// (auch unter 0). Rotation bis 61 Punkte, ein Foul kostet nur die Aufnahme.
+// In beiden verliert, wer drei Fouls in Folge begeht; eine Aufnahme ohne Foul
+// oder ein eigener Punkt beendet die Folge. Rotation 60:60 bei leerem Tisch:
+// Es gewinnt, wer die letzte Kugel versenkt hat.
+
+export type Zweierspiel = 'one_pocket' | 'rotation';
+export const ZIEL: Record<Zweierspiel, number> = { one_pocket: 8, rotation: 61 };
+const FOULS_VERLOREN = 3;
+
+export type PartieStand = {
+  punkte: [number, number];
+  fouls: [number, number]; // in Folge
+  dran: 0 | 1;
+  weg: number[]; // Rotation: Kugeln, die nicht mehr auf dem Tisch liegen
+  sieger: 0 | 1 | null;
+  ende: 'punkte' | 'fouls' | null;
+};
+
+export function partieStand(spiel: Zweierspiel, anstoss: 0 | 1, zuege: Zug[]): PartieStand {
+  const s: PartieStand = { punkte: [0, 0], fouls: [0, 0], dran: anstoss, weg: [], sieger: null, ende: null };
+  const gewinnt = (wer: 0 | 1, ende: 'punkte' | 'fouls') => {
+    s.sieger = wer;
+    s.ende = ende;
+  };
+  for (const z of zuege) {
+    if (s.sieger !== null) break;
+    const ich = s.dran;
+    const er = ich === 0 ? 1 : 0;
+    if (typeof z === 'number') {
+      if (s.weg.includes(z)) continue;
+      s.weg.push(z);
+      s.punkte[ich] += z;
+      s.fouls[ich] = 0;
+      if (s.punkte[ich] >= ZIEL[spiel] || s.weg.length === RACK_KUGELN) gewinnt(ich, 'punkte');
+    } else if (z === 'tasche0' || z === 'tasche1') {
+      const wer = z === 'tasche0' ? 0 : 1;
+      s.punkte[wer] += 1;
+      if (wer === ich) s.fouls[ich] = 0;
+      if (s.punkte[wer] >= ZIEL[spiel]) gewinnt(wer, 'punkte');
+    } else {
+      if (z === 'foul') {
+        if (spiel === 'one_pocket') s.punkte[ich] -= 1;
+        s.fouls[ich] += 1;
+        if (s.fouls[ich] === FOULS_VERLOREN) {
+          gewinnt(er, 'fouls');
+          break;
+        }
+      } else {
+        s.fouls[ich] = 0;
+      }
+      s.dran = er;
+    }
+  }
+  return s;
+}
+
+// Ergebnis aus Sicht eines Spielers
+export type Partie = { eigene: number; gegner: number; gewonnen: boolean; ende: 'punkte' | 'fouls'; anstoss: boolean };
+export function partieAus(s: PartieStand, ich: 0 | 1, anstoss: 0 | 1): Partie | null {
+  if (s.sieger === null || s.ende === null) return null;
+  return { eigene: s.punkte[ich], gegner: s.punkte[ich === 0 ? 1 : 0], gewonnen: s.sieger === ich, ende: s.ende, anstoss: anstoss === ich };
+}
+
 // ---------- Eigener Stand (Spielauswahl) ----------
 
 export type EqualOffense = { stufe: number; versuche: number[] };
 export type Ergebnis =
   | { spiel: 'bowlliard'; wert: number; daten: { frames: Frames } }
   | { spiel: 'equal_offense'; wert: number; daten: EqualOffense }
-  | { spiel: 'x_ball'; wert: number; daten: XBall };
+  | { spiel: 'x_ball'; wert: number; daten: XBall }
+  | { spiel: 'one_pocket'; wert: number; daten: { racks: number[] } }
+  | { spiel: 'rotation'; wert: number; daten: { racks: number[][] } }
+  | { spiel: Zweierspiel; art: 'zu_zweit'; wert: number; daten: Partie };
 
-export type Stand = { bowlliard: number | null; equal_offense: [number, number][]; x_ball: XBall | null };
-export const LEER: Stand = { bowlliard: null, equal_offense: [], x_ball: null };
+export type Bilanz = { bestes: number | null; partien: number; siege: number };
+export type Stand = { bowlliard: number | null; equal_offense: [number, number][]; x_ball: XBall | null } & Record<Zweierspiel, Bilanz>;
+const OHNE: Bilanz = { bestes: null, partien: 0, siege: 0 };
+export const LEER: Stand = { bowlliard: null, equal_offense: [], x_ball: null, one_pocket: OHNE, rotation: OHNE };
 
 export function standNach(stand: Stand, e: Ergebnis): Stand {
+  if ('art' in e) {
+    const b = stand[e.spiel];
+    return { ...stand, [e.spiel]: { ...b, partien: b.partien + 1, siege: b.siege + (e.daten.gewonnen ? 1 : 0) } };
+  }
+  if (e.spiel === 'one_pocket' || e.spiel === 'rotation') {
+    const b = stand[e.spiel];
+    return { ...stand, [e.spiel]: { ...b, bestes: Math.max(b.bestes ?? 0, e.wert) } };
+  }
   if (e.spiel === 'bowlliard') return { ...stand, bowlliard: Math.max(stand.bowlliard ?? 0, e.wert) };
   if (e.spiel === 'equal_offense') return { ...stand, equal_offense: [...stand.equal_offense, [e.daten.stufe, e.wert]] };
   return { ...stand, x_ball: e.daten };
@@ -202,6 +306,11 @@ export function standText(stand: Stand, spiel: Ergebnis['spiel']): string {
     const { stufe } = stufenStand(stand.equal_offense);
     const werte = stand.equal_offense.filter(([s]) => s === stufe).map(([, w]) => w);
     return `Stufe ${stufe}` + (werte.length ? ` · bestes ${Math.max(...werte)}` : ' · neu erreicht');
+  }
+  if (spiel === 'one_pocket' || spiel === 'rotation') {
+    const b = stand[spiel];
+    const teile = [b.bestes === null ? '' : `bestes ${b.bestes}`, b.partien ? `zu zweit ${b.siege} von ${b.partien} gewonnen` : ''].filter(Boolean);
+    return teile.join(' · ') || `allein oder zu zweit bis ${ZIEL[spiel]}`;
   }
   if (!stand.x_ball) return '2 bis 15 Kugeln, Satz bis +5 oder −5';
   const { klasse, start } = weiter(stand.x_ball);
@@ -221,8 +330,16 @@ export type Offen = Ergebnis & {
   kennung: string; // CueDesk zaehlt dieselbe Kennung nur einmal
   gespieltAm: string;
   name: string;
-  abgemeldet?: boolean; // Spieler ist schon weg: nach dem Senden abmelden
+  // Zu zweit: der angemeldete Gegner; fehlt er, war es ein Gast
+  gegnerSitzung?: string;
+  gegnerKennung?: string;
+  gegnerName?: string;
+  // Anmeldungen, die nach dem Senden enden; true (bis 0.24.0): die eigene
+  abgemeldet?: boolean | string[];
 };
+
+export const sitzungen = (e: Offen): string[] => [e.sitzung, ...(e.gegnerSitzung ? [e.gegnerSitzung] : [])];
+export const endenDanach = (e: Offen): string[] => (e.abgemeldet === true ? [e.sitzung] : e.abgemeldet || []);
 
 // Antwort der Datenbank deuten: P0001 ist eine bewusste Ablehnung (Anmeldung
 // abgelaufen, Werte ungueltig), alles andere gilt als Stoerung.

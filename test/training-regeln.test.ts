@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
-  eintragen, endergebnis, istSerie, kugelnVonBis, lage, LEER, nachSenden, offeneLesen, satzStand, SITZUNG_MS, standNach, standText, STUFEN, stufenStand,
+  eintragen, endenDanach, endergebnis, partieAus, partieStand, rotationRacks, sitzungen, istSerie, kugelnVonBis, lage, LEER, nachSenden, offeneLesen, satzStand, SITZUNG_MS, standNach, standText, STUFEN, stufenStand,
   weiter, zeichen, zurueck, zwischenstaende
 } from '../scoreboards/js/training-regeln';
-import type { Frames } from '../scoreboards/js/training-regeln';
+import type { Frames, Offen, Zug } from '../scoreboards/js/training-regeln';
 
 const spiel = (...aufnahmen: number[]) => aufnahmen.reduce<Frames>((f, n) => eintragen(f, n), []);
 
@@ -114,5 +114,50 @@ describe('Eigener Stand', () => {
     expect(standText(s, 'equal_offense')).toBe('Stufe 2 · neu erreicht');
     s = standNach(s, { spiel: 'x_ball', wert: 5, daten: { klasse: 5, start: 0, racks: [1, 1] } });
     expect(standText(s, 'x_ball')).toBe('5-Ball · Stand −2, weiterspielen');
+  });
+});
+
+describe('Rotation allein', () => {
+  test('Fehler und Foul beenden das Rack, das volle Rack endet von selbst', () => {
+    const alle: Zug[] = Array.from({ length: 15 }, (_, i) => i + 1);
+    expect(rotationRacks([1, 2, 9, 'verschossen', 'foul', 1])).toEqual({ racks: [[1, 2, 9], []], offen: [1] });
+    expect(rotationRacks(alle).racks).toHaveLength(1);
+    expect(rotationRacks(alle).offen).toEqual([]);
+  });
+});
+
+describe('Partien zu zweit', () => {
+  test('One Pocket: Punkte in beide Taschen, Foul auch unter 0, Sieg bei 8', () => {
+    const s = partieStand('one_pocket', 0, ['foul', 'tasche1', 'tasche0', 'verschossen']);
+    expect(s).toMatchObject({ punkte: [0, 1], fouls: [1, 0], dran: 0, sieger: null });
+    const acht = Array<Zug>(8).fill('tasche1');
+    expect(partieStand('one_pocket', 0, [...acht, 'tasche0'])).toMatchObject({ punkte: [0, 8], sieger: 1, ende: 'punkte' });
+  });
+  test('drei Fouls in Folge verlieren; ein eigener Punkt oder eine Aufnahme ohne Foul beendet die Folge', () => {
+    expect(partieStand('rotation', 0, ['foul', 'verschossen', 'foul', 'verschossen', 'foul'])).toMatchObject({ sieger: 1, ende: 'fouls', punkte: [0, 0] });
+    expect(partieStand('rotation', 0, ['foul', 'verschossen', 'foul', 'verschossen', 1, 'foul'])).toMatchObject({ sieger: null, fouls: [1, 0] });
+    expect(partieStand('rotation', 0, ['foul', 'verschossen', 'foul', 'verschossen', 'sicherheit', 'verschossen', 'foul']).sieger).toBeNull();
+  });
+  test('Rotation: 61 gewinnt, doppelte Kugel zaehlt nicht, bei 60:60 die letzte Kugel', () => {
+    expect(partieStand('rotation', 1, [15, 15, 14, 13, 12, 7])).toMatchObject({ punkte: [0, 61], sieger: 1 });
+    const gleich = partieStand('rotation', 0, [15, 14, 13, 12, 6, 'verschossen', 1, 2, 3, 4, 5, 7, 8, 9, 10, 11]);
+    expect(gleich).toMatchObject({ punkte: [60, 60], sieger: 1, ende: 'punkte' });
+  });
+  test('Ergebnis aus Sicht beider Spieler, nichts vor dem Ende', () => {
+    const s = partieStand('rotation', 0, [15, 14, 13, 12, 7]);
+    expect(partieAus(s, 0, 0)).toEqual({ eigene: 61, gegner: 0, gewonnen: true, ende: 'punkte', anstoss: true });
+    expect(partieAus(s, 1, 0)).toEqual({ eigene: 0, gegner: 61, gewonnen: false, ende: 'punkte', anstoss: false });
+    expect(partieAus(partieStand('rotation', 0, [15]), 0, 0)).toBeNull();
+  });
+  test('Bilanz in der Spielauswahl; wartende Anmeldungen auch aus aelterem Speicher', () => {
+    expect(standText(LEER, 'one_pocket')).toBe('allein oder zu zweit bis 8');
+    let s = standNach(LEER, { spiel: 'one_pocket', wert: 35, daten: { racks: [6, 9, 0, 15, 5] } });
+    s = standNach(s, { spiel: 'one_pocket', art: 'zu_zweit', wert: 8, daten: { eigene: 8, gegner: 5, gewonnen: true, ende: 'punkte', anstoss: true } });
+    expect(standText(s, 'one_pocket')).toBe('bestes 35 · zu zweit 1 von 1 gewonnen');
+    const e = { sitzung: 'a', gegnerSitzung: 'b' } as Offen;
+    expect(sitzungen(e)).toEqual(['a', 'b']);
+    expect(endenDanach(e)).toEqual([]);
+    expect(endenDanach({ ...e, abgemeldet: true })).toEqual(['a']);
+    expect(endenDanach({ ...e, abgemeldet: ['b'] })).toEqual(['b']);
   });
 });

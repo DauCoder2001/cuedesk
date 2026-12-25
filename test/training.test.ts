@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ergebnisText, framesText, stufeJetzt, uebersicht, verlaufText, xBallJetzt } from '../src/training';
+import { bilanz, ergebnisText, framesText, gruppe, stufeJetzt, uebersicht, verlaufText, xBallJetzt } from '../src/training';
 import type { Trainingsspiel } from '../src/datenbank.types';
 
 const spiel = (wert: number, am: string, art: Trainingsspiel['spiel'] = 'bowlliard') =>
@@ -27,6 +27,19 @@ describe('Trainingsspiele', () => {
     expect(ergebnisText('x_ball', 5, x)).toBe('−2 unterbrochen');
     expect(ergebnisText('x_ball', 5, { ...x, start: 4, racks: [0] })).toBe('+5 gewonnen');
     expect(ergebnisText('bowlliard', 228, {})).toBe('228');
+  });
+  test('One Pocket und Rotation: Racks, Gegner und Bilanz', () => {
+    expect(verlaufText('one_pocket', { racks: [6, 9, 0, 15, 5] })).toBe('6 · 9 · 0 · 15 · 5');
+    expect(verlaufText('rotation', { racks: [[1, 2, 9], [], [15]] })).toBe('12 · 0 · 15');
+    const p = { eigene: -1, gegner: 8, ende: 'punkte', anstoss: true };
+    expect(verlaufText('one_pocket', p, { name: 'Tim', gast: false })).toBe('gegen Tim');
+    expect(verlaufText('one_pocket', p, { name: null, gast: true })).toBe('gegen Gast');
+    expect(ergebnisText('one_pocket', -1, p, false)).toBe('−1 : 8 verloren');
+    expect(ergebnisText('rotation', 20, { eigene: 20, gegner: 30, ende: 'fouls' }, true)).toBe('20 : 30 gewonnen (3 Fouls)');
+    const zweit = (gewonnen: boolean) => ({ ...spiel(8, '2026-12-25', 'one_pocket'), art: 'zu_zweit', gewonnen }) as Trainingsspiel;
+    expect(bilanz([zweit(true), zweit(false), spiel(35, '2026-12-25', 'one_pocket')], 'one_pocket')).toEqual({ partien: 2, siege: 1 });
+    expect(uebersicht([zweit(true)])).toEqual([{ spiel: 'one_pocket', anzahl: 0, bestes: 0, schnitt: 0, letztes: 0 }]);
+    expect([gruppe(zweit(true)), gruppe(spiel(1, '', 'rotation')), gruppe(spiel(1, ''))]).toEqual(['Zu zweit', 'Allein', '']);
   });
   test('aktuelle Stufe und Kugelzahl aus der Reihenfolge der Ergebnisse', () => {
     const am = (tag: number) => ({ gespielt_am: `2026-12-${tag}`, erstellt_am: `2026-12-${tag}` });
