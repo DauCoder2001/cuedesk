@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { STANDARD_EINSTELLUNGEN, ratingAn, turnierartFehler, vereinsEinstellungen, vereinsKuerzel } from '../src/vereinseinstellungen';
+import { STANDARD_EINSTELLUNGEN, trainingAn, ratingAn, turnierartFehler, vereinsEinstellungen, vereinsKuerzel } from '../src/vereinseinstellungen';
 import { saisonAus, saisonListe } from '../src/mannschaften';
 
 describe('Vereinseinstellungen', () => {
@@ -42,6 +42,14 @@ describe('Vereinseinstellungen', () => {
     expect(STANDARD_EINSTELLUNGEN.chat).toBe(false);
     expect(vereinsEinstellungen({ chat: true }).chat).toBe(true);
     expect(vereinsEinstellungen({ chat: 'ja' }).chat).toBe(false);
+  });
+
+  test('Training nur, wenn ausdruecklich freigeschaltet', () => {
+    expect(STANDARD_EINSTELLUNGEN.training).toBe(false);
+    expect(vereinsEinstellungen({ training: true }).training).toBe(true);
+    expect(vereinsEinstellungen({ training: 'ja' }).training).toBe(false);
+    expect(trainingAn(null)).toBe(false);
+    expect(trainingAn({ einstellungen: { training: true } })).toBe(true);
   });
 
   test('Vereins-Rating ist an, solange es nicht ausdruecklich aus ist', () => {

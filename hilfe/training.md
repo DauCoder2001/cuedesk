@@ -6,13 +6,19 @@ reihenfolge: 62
 ---
 Am Tablet am Tisch gibt es neben **8/9/10-Ball** und **14.1 endlos** die Kachel **Training**. Zurzeit steht dort **Bowlliard** bereit; Equal Offense, Progressive X-Ball, One Pocket und Rotation folgen.
 
+## Freischalten
+
+Zu Beginn sind die Trainingsspiele gesperrt. Der Vereins-Administrator schaltet sie auf der Seite **System** unter **Trainingsspiele** frei und klickt oben auf **Speichern**. Danach erscheinen die Kachel am Tablet (nach höchstens einer Minute), der Reiter **Trainingsspiele** und der Abschnitt **Trainings-PIN** unter **Mein Konto**.
+
+Beim Sperren verschwindet das alles wieder, auch für Gäste. Gelöscht wird nichts: PINs und Ergebnisse sind nach dem Freischalten wieder da. Wer gerade spielt, kann seinen Durchgang noch speichern.
+
 ## Trainings-PIN festlegen
 
 1. In CueDesk oben rechts auf deinen Namen klicken, dann zu **Trainings-PIN** gehen.
 2. Vier Ziffern bei **PIN** und noch einmal darunter eintragen. Vier gleiche Ziffern, 1234 und 4321 gehen nicht.
 3. **PIN speichern**.
 
-Den Abschnitt gibt es nur, wenn dein Konto mit einem Spieler verknüpft ist; das macht der Vereins-Administrator unter **Konten und Rollen**. Hast du die PIN vergessen, legst du einfach eine neue fest. Der Vereins-Administrator kann sie auf der Seite **Spieler** auch zurücksetzen, sehen kann sie niemand.
+Den Abschnitt gibt es nur, wenn der Verein die Trainingsspiele freigeschaltet hat und dein Konto mit einem Spieler verknüpft ist; das Verknüpfen macht der Vereins-Administrator unter **Konten und Rollen**. Hast du die PIN vergessen, legst du einfach eine neue fest. Der Vereins-Administrator kann sie auf der Seite **Spieler** auch zurücksetzen, sehen kann sie niemand.
 
 ## Am Tablet anmelden
 

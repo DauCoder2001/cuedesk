@@ -6,6 +6,7 @@ import { useUngespeichert } from '../ungespeichert';
 import { PASSWORT_MINDESTLAENGE, passwortFehler } from '../passwort';
 import AuskunftKnoepfe from './AuskunftKnoepfe';
 import TrainingsPin from './TrainingsPin';
+import { trainingAn } from '../vereinseinstellungen';
 import { EinwilligungSelbst } from './Einwilligungen';
 import { NAMENSANZEIGE_AKTIV, NAMENSANZEIGE_FASSUNG, NAMENSANZEIGE_TEXT } from '../einwilligung';
 import { ANWENDUNGSADRESSE } from '../adresse';
@@ -33,6 +34,9 @@ export default function Konto() {
   useUngespeichert('konto-name', nameGeaendert, 'Der neue Name', () => nameSpeichern());
   // Mit dem Konto verknuepfte Spieler, je Verein einer: fuer "Meine Daten"
   const [eigeneSpieler, setEigeneSpieler] = useState<{ person_id: string; verein_id: string }[]>([]);
+  // Davon die in Vereinen mit freigeschalteten Trainingsspielen: fuer die Trainings-PIN
+  const [mitTraining, setMitTraining] = useState<string[]>([]);
+  const trainingSpieler = eigeneSpieler.filter((s) => mitTraining.includes(s.verein_id));
   const [codeGeschickt, setCodeGeschickt] = useState(false);
   const [code, setCode] = useState('');
   const [neu, setNeu] = useState('');
@@ -76,6 +80,21 @@ export default function Konto() {
       vorbei = true;
     };
   }, [benutzer]);
+
+  useEffect(() => {
+    if (eigeneSpieler.length === 0) return;
+    let vorbei = false;
+    void supabase
+      .from('vereine')
+      .select('id, einstellungen')
+      .in('id', eigeneSpieler.map((s) => s.verein_id))
+      .then(({ data }) => {
+        if (!vorbei) setMitTraining((data ?? []).filter((v) => trainingAn(v)).map((v) => v.id));
+      });
+    return () => {
+      vorbei = true;
+    };
+  }, [eigeneSpieler]);
 
   // Nach dem Schicken steht der Cursor gleich im Code-Feld
   const codeFeld = useRef<HTMLInputElement>(null);
@@ -347,14 +366,14 @@ export default function Konto() {
         )}
       </section>
 
-      {eigeneSpieler.length > 0 && (
+      {trainingSpieler.length > 0 && (
         <section className="block">
           <h2>Trainings-PIN</h2>
           <p className="hinweis">
             Mit dieser PIN meldest du dich am Tablet unter „Training“ an, damit deine Trainingsspiele gespeichert werden.
             Sie gilt nur dort, nicht für die Anmeldung bei CueDesk. Nach 5 falschen Versuchen ist sie 15 Minuten gesperrt.
           </p>
-          {eigeneSpieler.map((s) => (
+          {trainingSpieler.map((s) => (
             <TrainingsPin key={s.person_id} personId={s.person_id} verein={vereine.find((v) => v.id === s.verein_id)?.name ?? 'Verein'} />
           ))}
         </section>

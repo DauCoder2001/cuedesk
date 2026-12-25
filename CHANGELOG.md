@@ -1,5 +1,12 @@
 # Änderungen an CueDesk
 
+## 0.22.0 – 25.12.2026
+
+- **System, Trainingsspiele freischalten**: Der Vereins-Administrator schaltet die Trainingsspiele frei oder sperrt sie. **Zu Beginn sind sie gesperrt**, auch in Vereinen, die sie schon gesehen haben.
+- Gesperrt gibt es keine Kachel **Training** am Tablet (auch nicht für Gäste), keinen Reiter **Trainingsspiele** und keine **Trainings-PIN** unter Mein Konto. PINs und Ergebnisse bleiben erhalten, ein laufender Durchgang lässt sich noch speichern.
+- Die Offline-Fassung der Scoreboards bleibt, wie sie ist.
+- Braucht eine Datenbank-Migration: Auch die Datenbank lehnt Spielerliste und Anmeldung ab, solange gesperrt ist.
+
 ## 0.21.2 – 25.12.2026
 
 - **Bowlliard**: Die Legende steht jetzt am unteren Rand, mit mehr Abstand zu den Knöpfen.

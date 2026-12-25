@@ -94,6 +94,7 @@ type Formular = {
   mannschaftRang: string; // leer: erste der Saison
   saisonbeginn: number;
   chat: boolean;
+  training: boolean;
   rating: boolean;
 };
 
@@ -152,6 +153,7 @@ function ausEinstellungen(
     mannschaftRang: e.liga.mannschaftRang === null ? '' : String(e.liga.mannschaftRang),
     saisonbeginn: e.saisonbeginn,
     chat: e.chat,
+    training: e.training,
     rating: e.rating
   };
 }
@@ -326,6 +328,7 @@ export default function System() {
       liga: { liga: f.liga, mannschaftRang: zahl(f.mannschaftRang) },
       saisonbeginn: f.saisonbeginn,
       chat: f.chat,
+      training: f.training,
       rating: f.rating
     };
     setArbeitet(true);
@@ -712,6 +715,21 @@ export default function System() {
             <small>
               Mitglieder können während eines Turniers auf der Seite „Zuschauen“ schreiben. Beiträge werden 1 Tag nach
               Turnierende gelöscht. Beim Anlegen eines Turniers lässt sich der Chat abwählen.
+            </small>
+          </span>
+        </label>
+      </section>
+
+      <section className="block">
+        <h2>Trainingsspiele</h2>
+        <label className="ankreuz">
+          <input type="checkbox" checked={f.training} onChange={(e) => setze({ training: e.target.checked })} />
+          <span>
+            Trainingsspiele freischalten
+            <small>
+              Am Tablet erscheint die Kachel „Training“. Vereinsspieler melden sich dort mit ihrer Trainings-PIN an, ihre
+              Ergebnisse werden gespeichert. Gäste spielen ohne Speichern. Beim Sperren bleiben PINs und Ergebnisse
+              erhalten.
             </small>
           </span>
         </label>

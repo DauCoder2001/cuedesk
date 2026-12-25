@@ -50,6 +50,26 @@ begin
   r := public.training_anmelden(v_p, '2580');
   perform pg_temp.erwarte(r ->> 'fehler' like 'Nur an einem Tablet%', 'Anmelden nur am Tablet');
 
+  -- Ohne Freischaltung (Standard) weder Spielerliste noch Anmeldung
+  perform set_config('request.jwt.claims', json_build_object('sub', v_geraet_konto, 'role', 'authenticated')::text, true);
+  perform pg_temp.erwarte_fehler('select * from public.training_spieler()', 'nicht freigeschaltet', 'Liste ohne Freischaltung');
+  r := public.training_anmelden(v_p, '2580');
+  perform pg_temp.erwarte(r ->> 'fehler' like '%nicht freigeschaltet%', 'Anmelden ohne Freischaltung: ' || r::text);
+  update public.vereine set einstellungen = einstellungen || '{"training": "ja"}' where id = v_verein;
+  r := public.training_anmelden(v_p, '2580');
+  perform pg_temp.erwarte(r ->> 'fehler' like '%nicht freigeschaltet%', 'nur true schaltet frei: ' || r::text);
+  -- Der Vereins-Administrator schaltet frei, ein Turnierleiter kann es nicht
+  perform pg_temp.als('leiter');
+  execute 'set local role authenticated';
+  update public.vereine set einstellungen = einstellungen || '{"training": true}' where id = v_verein;
+  execute 'reset role';
+  perform pg_temp.erwarte(not public.training_freigeschaltet(v_verein), 'Turnierleiter kann nicht freischalten');
+  perform pg_temp.als('admin');
+  execute 'set local role authenticated';
+  update public.vereine set einstellungen = einstellungen || '{"training": true}' where id = v_verein;
+  execute 'reset role';
+  perform pg_temp.erwarte(public.training_freigeschaltet(v_verein), 'Vereins-Admin schaltet frei');
+
   -- Am Tablet: Auswahl nur mit Mitgliedern, Hinweis auf PIN
   perform set_config('request.jwt.claims', json_build_object('sub', v_geraet_konto, 'role', 'authenticated')::text, true);
   perform pg_temp.erwarte((select hat_pin from public.training_spieler() where id = v_p), 'P mit PIN in der Auswahl');
@@ -76,6 +96,8 @@ begin
   perform pg_temp.erwarte(v_sitzung is not null and r ->> 'name' = 'Paula Probe', 'Anmeldung: ' || r::text);
   perform pg_temp.erwarte((select schluessel from public.trainings_sitzung where person_id = v_p) <> v_sitzung, 'Sitzung nur als Hash');
 
+  -- Nach dem Sperren laesst sich ein laufender Durchgang noch speichern
+  update public.vereine set einstellungen = einstellungen || '{"training": false}' where id = v_verein;
   -- Speichern
   r := public.training_speichern(v_sitzung, v_kennung, 'bowlliard', 228, jsonb_build_object('frames', v_frames));
   perform pg_temp.erwarte(r ->> 'stand' = 'gespeichert', 'Bowlliard gespeichert');

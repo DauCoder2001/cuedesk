@@ -14,7 +14,7 @@ Unter **Tische und Geräte** bei **Tische** Nummer und optional eine **Bezeichnu
 
 1. Auf dem Tablet die CueDesk-Adresse mit dem Zusatz `?geraet` öffnen. Es zeigt einen sechsstelligen Code, der 15 Minuten gilt.
 2. Am PC unter **Gerät koppeln** den Code und einen Namen für das Gerät eintragen (z. B. „Tablet Tisch 1“) und den Tisch wählen.
-3. **Koppeln** klicken. Das Tablet zeigt kurz darauf den Tisch und die Knöpfe **8/9/10-Ball**, **14.1 endlos** und **Training**.
+3. **Koppeln** klicken. Das Tablet zeigt kurz darauf den Tisch und die Knöpfe **8/9/10-Ball** und **14.1 endlos**, dazu **Training**, wenn der Verein die Trainingsspiele freigeschaltet hat.
 
 ### Tablet mit CueDesk-Icon auf dem Home-Bildschirm (iPad)
 
@@ -25,7 +25,7 @@ So startet das Tablet über ein eigenes Icon im Vollbild, ohne Adressleiste. Die
 3. **Teilen** antippen, dann **Zum Home-Bildschirm** und **Hinzufügen**.
 4. Safari schließen und CueDesk über das neue Icon öffnen. Dort erscheint ein neuer Code.
 5. Am PC unter **Tische und Geräte** Code, Name und Tisch eintragen und **Koppeln** klicken.
-6. Am iPad erscheinen der Tisch und die Knöpfe **8/9/10-Ball**, **14.1 endlos** und **Training**.
+6. Am iPad erscheinen der Tisch und die Knöpfe **8/9/10-Ball** und **14.1 endlos**, dazu **Training**, wenn der Verein die Trainingsspiele freigeschaltet hat.
 
 War das Tablet vorher schon in Safari gekoppelt, steht es unter **Geräte** zweimal; den alten Eintrag mit **Trennen** entfernen.
 
@@ -59,7 +59,7 @@ Nach der Rückfrage fährt das Gerät innerhalb von 30 Sekunden herunter. Der Be
 - Ein Tablet an einen anderen Tisch umziehen: in der Geräteliste den Tisch ändern, oder direkt am Tablet unter **Tisch wechseln**.
 - Läuft an einem Tisch eine 14.1-Turnierpartie, lässt sich der Tisch nicht im 8/9/10-Ball-Board öffnen; es bietet **Zum 14.1-Board** an. Ist der Spielstand einer Partie am Tisch verloren gegangen, steht sie in der Spielauswahl oben unter „Läuft an diesem Tisch, der Spielstand fehlt“ und kann mit **neu beginnen** wieder bei 0:0 starten.
 - Nach **Ergebnis bestätigen** zeigen beide Boards wieder die Spielauswahl, auch wenn an diesem Board keine Partie mehr offen ist; darunter stehen die Spiele, die am anderen Board warten, und **Frei spielen**.
-- **Training** öffnet die Trainingsspiele. Sie erscheinen nicht auf der Seite **Live** und nicht am Fernseher. Mehr dazu im Thema **Trainingsspiele am Tablet**.
+- **Training** öffnet die Trainingsspiele. Die Kachel gibt es nur, wenn der Vereins-Administrator sie auf der Seite **System** freigeschaltet hat; nach dem Umschalten dauert es am Tablet bis zu einer Minute. Sie erscheinen nicht auf der Seite **Live** und nicht am Fernseher. Mehr dazu im Thema **Trainingsspiele am Tablet**.
 - **Trennen** löst die Kopplung; das Gerät zeigt danach wieder einen Code.
 
 ## Ohne Internet

@@ -19,7 +19,7 @@ import Mannschaften from './seiten/Mannschaften';
 import System from './seiten/System';
 import Konsole from './seiten/Konsole';
 import Konto from './seiten/Konto';
-import { ratingAn, vereinsKuerzel } from './vereinseinstellungen';
+import { ratingAn, trainingAn, vereinsKuerzel } from './vereinseinstellungen';
 import { useWechsel } from './ungespeichert';
 import { VERTRAG_FASSUNG } from './vertraege';
 import Vertragszustimmung from './seiten/Vertragszustimmung';
@@ -250,7 +250,7 @@ export default function App() {
     {
       wert: 'training',
       name: 'Trainingsspiele',
-      sichtbar: true,
+      sichtbar: trainingAn(verein),
       tipp: 'Ergebnisse der Trainingsspiele am Tablet, zum Beispiel Bowlliard: Bestwerte, Entwicklung und alle Durchgänge. Jeder sieht nur sich selbst, Vereins-Administrator und Sportwart sehen alle Spieler.'
     },
     {
@@ -430,7 +430,7 @@ export default function App() {
         {angezeigt === 'archiv' && <Archiv />}
         {angezeigt === 'statistikPool' && <StatistikPool />}
         {angezeigt === 'statistik141' && <Statistik141 />}
-        {angezeigt === 'training' && <Trainingsspiele />}
+        {angezeigt === 'training' && trainingAn(verein) && <Trainingsspiele />}
         {angezeigt === 'benutzer' && <BenutzerRollen key={kontoStart ?? ''} start={kontoStart} />}
         {angezeigt === 'tische' && <TischeGeraete />}
         {angezeigt === 'system' && <System />}

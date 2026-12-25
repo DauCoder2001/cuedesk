@@ -24,6 +24,7 @@ import { leisteZeigen } from './hinweisleiste';
 import { PROTOKOLL_ANZAHL, protokollErgaenzen, protokollLesen, protokollSchluessel } from './protokoll-offline';
 import type { Offen } from './training-regeln';
 import { VERALTET_NACH_MS } from '../../src/live';
+import { trainingAn } from '../../src/vereinseinstellungen';
 import { spieltagGesamt } from '../../src/zuschauen';
 import type { SpieltagGesamt } from '../../src/zuschauen';
 import type { Partie, Turnier } from '../../src/datenbank.types';
@@ -331,6 +332,18 @@ async function nichtGekoppelt(ergebnis: string): Promise<string | null> {
 
 export function trainingMitAnmeldung(): boolean {
   return betriebsart === 'angebunden' && geraetKonto !== null;
+}
+
+// Hat der Verein die Trainingsspiele gesperrt (Seite "System")? Offline gibt es
+// keinen Verein, dort ist Training immer moeglich. null: nicht feststellbar.
+export async function trainingGesperrt(): Promise<boolean | null> {
+  if (!verbindung) return false;
+  const { data, error } = await verbindung.supabase
+    .from('vereine')
+    .select('einstellungen')
+    .eq('id', verbindung.vereinId)
+    .maybeSingle();
+  return error || !data ? null : !trainingAn(data);
 }
 
 export type TrainingsSpieler = { id: string; name: string; hat_pin: boolean };

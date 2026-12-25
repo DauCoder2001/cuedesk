@@ -118,6 +118,11 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 </div>
 
 <main>
+  <div class="schirm" id="s-gesperrt" hidden>
+    <h1>Training ist in diesem Verein nicht freigeschaltet</h1>
+    <p class="klein">Freischalten kann es der Vereins-Administrator in CueDesk auf der Seite „System“. Über 🏠 geht es zurück zur Spielauswahl.</p>
+  </div>
+
   <div class="schirm" id="s-wer" hidden>
     <h1>Wer trainiert?</h1>
     <div class="reihe">
@@ -219,7 +224,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 </div>
 
 <script type="module">
-  import { starten, startseite, trainingAbmelden, trainingAnmelden, trainingMitAnmeldung, trainingSpeichern, trainingSpieler } from "./js/anbindung.ts";
+  import { starten, startseite, trainingAbmelden, trainingAnmelden, trainingGesperrt, trainingMitAnmeldung, trainingSpeichern, trainingSpieler } from "./js/anbindung.ts";
   import { eintragen, endergebnis, FRAMES, lage, nachSenden, offeneLesen, zeichen, zurueck, zwischenstaende } from "./js/training-regeln.ts";
   import { neueKennung } from "./js/kennung.ts";
   import { startIdleAction } from "./js/idle-timeout.js";
@@ -329,9 +334,11 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     confirmModal('Der Durchgang ist noch nicht gespeichert und geht verloren.', { ok: 'Durchgang verwerfen', abbrechen: 'Weiterspielen', vorsicht: true });
 
   // ---------- Anzeige ----------
+  let gesperrt = false; // vom Verein gesperrt (Seite "System")
   function zeigen(neu) {
+    if (gesperrt && ['wer', 'spieler', 'pin'].includes(neu)) neu = 'gesperrt';
     schirm = neu;
-    ['wer', 'spieler', 'pin', 'wahl', 'bowlliard'].forEach((s) => { $('s-' + s).hidden = s !== neu; });
+    ['gesperrt', 'wer', 'spieler', 'pin', 'wahl', 'bowlliard'].forEach((s) => { $('s-' + s).hidden = s !== neu; });
     $('wer-name').textContent = spieler?.name ?? '';
     $('abmelden').hidden = !spieler;
     $('abmelden').textContent = spieler?.sitzung ? 'Abmelden' : 'Beenden';
@@ -432,8 +439,21 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     else if (e.key === 'Backspace') void pinTaste('weg');
   });
 
+  // Freigeschaltet oder gesperrt? Beim Oeffnen und danach jede Minute. Ein
+  // laufender Durchgang geht zu Ende und laesst sich noch speichern.
+  async function sperrePruefen() {
+    const stand = await Promise.race([trainingGesperrt().catch(() => null), new Promise((f) => setTimeout(() => f(null), 4000))]);
+    if (stand === null || stand === gesperrt) return; // Netz weg: Stand behalten
+    gesperrt = stand;
+    if (gesperrt && ['wer', 'spieler', 'pin'].includes(schirm)) zeigen('gesperrt');
+    else if (gesperrt && schirm === 'wahl') void abmelden();
+    else if (!gesperrt && schirm === 'gesperrt') zeigen('wer');
+  }
+  setInterval(() => void sperrePruefen(), 60000);
+
   // Bowlliard
   function neuerDurchgang() {
+    if (gesperrt) { void abmelden(); return; }
     frames = []; kennung = neueKennung(); speicherStand = 'offen'; ablehnung = '';
     zeigen('bowlliard');
   }
@@ -505,7 +525,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   $('undo').addEventListener('click', () => { frames = zurueck(frames); merken(); zeichnen(); });
   $('speichern').addEventListener('click', () => void speichern());
   $('nochmal').addEventListener('click', neuerDurchgang);
-  $('zur-wahl').addEventListener('click', async () => { if (await verlassenOk()) { frames = []; zeigen('wahl'); } });
+  $('zur-wahl').addEventListener('click', async () => { if (await verlassenOk()) { frames = []; if (gesperrt) void abmelden(); else zeigen('wahl'); } });
   $('abmelden').addEventListener('click', async () => { if (await verlassenOk()) await abmelden(); });
   $('home-btn').addEventListener('click', async () => {
     if (!(await verlassenOk())) return;
@@ -531,6 +551,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
   // "spieler" und "pin" beginnen nach einem Neuladen von vorn
   zeigen(spieler && ['wahl', 'bowlliard'].includes(schirm) ? schirm : 'wer');
+  void sperrePruefen();
 </script>
 </body>
 </html>

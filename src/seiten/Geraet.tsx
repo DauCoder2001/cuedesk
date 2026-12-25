@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabase';
 import { OHNE_TISCH_TEXT } from '../live';
+import { trainingAn } from '../vereinseinstellungen';
 import type { Geraet as GeraetZeile, Tisch, Verein } from '../datenbank.types';
 
 const TV_VORLAUF = 5; // Sekunden bis zur TV-Ansicht
@@ -200,13 +201,15 @@ export default function Geraet() {
                 >
                   14.1 endlos
                 </a>
-                <a
-                  className="spielknopf training"
-                  title="Trainingsspiele, zum Beispiel Bowlliard. Vereinsspieler melden sich mit ihrer Trainings-PIN an, Gäste spielen ohne Speichern."
-                  href={`${import.meta.env.BASE_URL}scoreboards/Training.html?table=${tisch.nummer}`}
-                >
-                  Training
-                </a>
+                {trainingAn(verein) && (
+                  <a
+                    className="spielknopf training"
+                    title="Trainingsspiele, zum Beispiel Bowlliard. Vereinsspieler melden sich mit ihrer Trainings-PIN an, Gäste spielen ohne Speichern."
+                    href={`${import.meta.env.BASE_URL}scoreboards/Training.html?table=${tisch.nummer}`}
+                  >
+                    Training
+                  </a>
+                )}
               </div>
             ) : (
               <>
