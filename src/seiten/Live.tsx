@@ -2,11 +2,11 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { supabase } from '../supabase';
 import { useSitzung } from '../sitzung';
 import { ratingAn } from '../vereinseinstellungen';
-import { KEIN_LIVE_TEXT, dauerText, einzelspielAusStand, kachel, liveAktiv, nichtGespeichert, tischstandEntferntText } from '../live';
+import { KEIN_LIVE_TEXT, dauerText, einzelspielAusStand, kachel, liveAktiv, nichtGespeichert, tischstandEntferntText, trainingSeit } from '../live';
 import { schutzwortPruefen } from '../schutzwort';
 import { datumText } from '../auskunft';
 import type { Kachel, PoolDisziplin } from '../live';
-import type { Geraet, Tisch } from '../datenbank.types';
+import type { Geraet, GeraetTraining, Tisch } from '../datenbank.types';
 import { Modal } from '../modal';
 
 // Live-Tische: eine Kachel je aktivem Tisch, aktualisiert sich bei jedem
@@ -33,6 +33,7 @@ export default function Live() {
   const [tische, setTische] = useState<Tisch[]>([]);
   const [staende, setStaende] = useState<Record<string, Stand>>({});
   const [geraete, setGeraete] = useState<Geraet[]>([]);
+  const [training, setTraining] = useState<GeraetTraining[]>([]); // laufende Trainings-Durchgaenge
   const [frage, setFrage] = useState<Tisch | null>(null); // Tisch, dessen Tablet neu laden soll
   const [wort, setWort] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
@@ -74,6 +75,12 @@ export default function Live() {
       const turnier = (turnierAntwort.data ?? []).find((t) => t.modus !== 'liga' && t.disziplin !== 'multi-ball');
       setTurnierDisziplin(turnier ? DISZIPLIN_TEXT[turnier.disziplin] ?? null : null);
     };
+
+    const trainingLaden = async () => {
+      const { data } = await supabase.from('geraete_training').select('*').eq('verein_id', verein.id);
+      if (!vorbei && data) setTraining(data);
+    };
+    void trainingLaden();
 
     (async () => {
       const [tischAntwort, geraetAntwort] = await Promise.all([
@@ -132,6 +139,7 @@ export default function Live() {
     // Die Geraete oefter nachsehen: so ist zu sehen, ob ein Tablet die Bitte
     // ums Neuladen schon erledigt hat.
     const geraeteUhr = window.setInterval(async () => {
+      void trainingLaden();
       const { data } = await supabase.from('geraete').select('*').eq('verein_id', verein.id).eq('aktiv', true);
       if (!vorbei && data) setGeraete(data);
     }, 15000);
@@ -173,6 +181,9 @@ export default function Live() {
             // Liegengeblieben, aber nie gespeichert: Die Turnierleitung soll es merken
             const offen = darfLeiten && stand ? nichtGespeichert(stand.zustand, stand.aktualisiert) : null;
             if (offen) k = offen;
+            // Kein Spiel, aber ein Trainingsspiel (sehen nur die, die auch die Geraete sehen)
+            const trainiertSeit = trainingSeit(amTisch.map((g) => g.id), training);
+            if (k.art === 'frei' && trainiertSeit !== null) k = { art: 'frei', bereit: false, training: trainiertSeit };
             return (
             <Tischkachel
               key={tisch.id}
@@ -444,9 +455,21 @@ export function Tischkachel({
         {rahmen}
         <div className="livekopf">
           <span>{titel}</span>
-          <span>{k.bereit ? 'bereit' : 'frei'}</span>
+          {k.training ? (
+            <span className="marke trainingsmarke" title="An diesem Tisch läuft gerade ein Trainingsspiel. Der Tisch ist also nicht frei.">
+              Training
+            </span>
+          ) : (
+            <span>{k.bereit ? 'bereit' : 'frei'}</span>
+          )}
         </div>
-        <div className="livefrei">{k.bereit ? 'Tablet bereit, noch kein Spiel' : 'Kein Spiel'}</div>
+        <div className="livefrei">
+          {k.training
+            ? `Hier wird trainiert, seit ${new Date(k.training).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`
+            : k.bereit
+              ? 'Tablet bereit, noch kein Spiel'
+              : 'Kein Spiel'}
+        </div>
         {knopf && <div className="livefuss rechts">{knopf}</div>}
       </div>
     );

@@ -55,6 +55,7 @@ Bis zur Auslosung lassen sich Name, Modus und Race über **Ändern** noch anpass
 
 - An jedem Tablet unter **8/9/10-Ball** das Scoreboard öffnen. Es bietet die offenen Spiele des Turniers an; ein Tipp startet das Spiel am Tisch.
 - Jeder Punkt erscheint sofort in CueDesk, auf den Fernsehern und auf der Seite **Zuschauen**.
+- Wird an einem Tisch gerade trainiert, steht auf der Seite **Live** dort **Training**. Das Tablet zeigt eine rote Leiste, dass ein Turnier läuft; **Training beenden** führt zurück zu den Kacheln.
 - Ist ein Spiel zu Ende, trägt das Tablet das Ergebnis ein und gibt den Tisch frei.
 - Vor der Auslosung steht unter **Auslosen und starten** die **geschätzte Dauer**: Partien mal Minuten je Partie geteilt durch die aktiven Tische. Ein anderes Race als 3 wird umgerechnet, Duelle und KO-Runde zählen mit.
 - **Turnierbaum** im Kopf (Doppel-KO ab der Auslosung, Gruppen mit KO-Runde ab dem Start der KO-Runde) öffnet den Baum als Fenster: Runde für Runde, wer woher kommt (z. B. „Sieger G1-2“), Ergebnis und Sieger (fett), Ausgeschiedene grau, laufende Spiele gelb mit Tisch und Stand. Beim Doppel-KO stehen Gewinnerrunde und Verliererrunde links, die Endrunde rechts; ab 17 Spielern stehen die drei Teile untereinander. Das Fenster ist nur zum Ansehen und bleibt aktuell, solange es offen ist; was der Fernseher zeigt, ändert sich dadurch nicht. Den Knopf gibt es auch nach dem Abschließen.

@@ -494,6 +494,7 @@ h2 small.hinweis { font-weight: 400; font-size: 14px; margin-left: 6px; }
 .marke.quelle-andere-disziplin { background: #dbeafe; color: #1d4f91; }
 .marke.quelle-startwert, .marke.quelle-vereinsschnitt { background: #eceff1; color: #4a5560; }
 .marke.quelle-von-hand { background: #ece4fb; color: #5a3d99; }
+.marke.trainingsmarke { background: #ece4fb; color: #534ab7; border-color: transparent; }
 .marke.quelle-gast { background: #fde7d6; color: #8a4b14; }
 /* Saison-Ueberblick (Auswertung und Archiv) */
 .ueberblickzweier { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 16px; }

@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.23.0 – 25.12.2026
+
+- **Training bei laufendem Turnier**: Läuft ein Turnier oder Liga-Spieltag, zeigt das Tablet im Training eine rote Leiste, dass der Tisch vielleicht gebraucht wird. **Training beenden** meldet ab und führt zurück zu den Kacheln. Trainieren bleibt möglich.
+- **Live**: Am Tisch steht **Training** mit der Uhrzeit des Beginns, solange ein Durchgang läuft. Das sehen Vereins-Administrator und Turnierleiter, ein Name steht nicht dabei.
+- Braucht eine Datenbank-Migration (Tabelle `geraete_training`).
+
 ## 0.22.0 – 25.12.2026
 
 - **System, Trainingsspiele freischalten**: Der Vereins-Administrator schaltet die Trainingsspiele frei oder sperrt sie. **Zu Beginn sind sie gesperrt**, auch in Vereinen, die sie schon gesehen haben.

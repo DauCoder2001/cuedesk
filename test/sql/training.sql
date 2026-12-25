@@ -96,6 +96,28 @@ begin
   perform pg_temp.erwarte(v_sitzung is not null and r ->> 'name' = 'Paula Probe', 'Anmeldung: ' || r::text);
   perform pg_temp.erwarte((select schluessel from public.trainings_sitzung where person_id = v_p) <> v_sitzung, 'Sitzung nur als Hash');
 
+  -- Seite "Live": Das Tablet meldet den Durchgang, die Leitung sieht ihn
+  perform public.geraet_training(10);
+  perform public.geraet_training(11);
+  perform pg_temp.erwarte((select seit = now() - interval '10 minutes' from public.geraete_training where geraet_id = v_geraet), 'Beginn bleibt bei Folgemeldung');
+  perform pg_temp.als('leiter');
+  execute 'set local role authenticated';
+  select count(*) into v_anzahl from public.geraete_training where geraet_id = v_geraet;
+  execute 'reset role';
+  perform pg_temp.erwarte(v_anzahl = 1, 'Turnierleiter sieht laufendes Training');
+  perform pg_temp.als('mitglied');
+  perform public.geraet_training(null);
+  execute 'set local role authenticated';
+  select count(*) into v_anzahl from public.geraete_training where geraet_id = v_geraet;
+  execute 'reset role';
+  perform pg_temp.erwarte(v_anzahl = 0, 'Mitglied sieht es nicht');
+  perform pg_temp.erwarte(exists (select 1 from public.geraete_training where geraet_id = v_geraet), 'Mitglied beendet es nicht');
+  perform pg_temp.erwarte(not has_table_privilege('authenticated', 'public.geraete_training', 'insert,update,delete')
+                      and not has_table_privilege('anon', 'public.geraete_training', 'select'), 'Meldung nur ueber die Funktion');
+  perform set_config('request.jwt.claims', json_build_object('sub', v_geraet_konto, 'role', 'authenticated')::text, true);
+  perform public.geraet_training(null);
+  perform pg_temp.erwarte(not exists (select 1 from public.geraete_training where geraet_id = v_geraet), 'Meldung beendet');
+
   -- Nach dem Sperren laesst sich ein laufender Durchgang noch speichern
   update public.vereine set einstellungen = einstellungen || '{"training": false}' where id = v_verein;
   -- Speichern

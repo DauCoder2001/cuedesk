@@ -346,6 +346,27 @@ export async function trainingGesperrt(): Promise<boolean | null> {
   return error || !data ? null : !trainingAn(data);
 }
 
+// Laeuft gerade ein Turnier oder Liga-Spieltag? Wie bei der Spielauswahl der
+// anderen Boards zaehlt nur, was heute oder gestern angesetzt ist.
+export async function trainingEreignis(): Promise<'turnier' | 'liga' | null> {
+  if (!verbindung) return null;
+  const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const { data, error } = await verbindung.supabase
+    .from('turniere')
+    .select('modus')
+    .eq('verein_id', verbindung.vereinId)
+    .eq('status', 'laeuft')
+    .gte('datum', gestern);
+  if (error) throw new Error(error.message);
+  if (!data.length) return null;
+  return data.every((t) => t.modus === 'liga') ? 'liga' : 'turnier';
+}
+
+// Fuer die Seite "Live": seit wie vielen Minuten der Durchgang laeuft, null = zu Ende
+export async function trainingMelden(minuten: number | null): Promise<void> {
+  if (geraetKonto) await geraetKonto.supabase.rpc('geraet_training', { p_minuten: minuten });
+}
+
 export type TrainingsSpieler = { id: string; name: string; hat_pin: boolean };
 
 export async function trainingSpieler(): Promise<TrainingsSpieler[]> {

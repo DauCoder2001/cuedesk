@@ -238,6 +238,14 @@ export type Geraet = {
   erstellt_am: string;
 };
 
+// Laufender Trainings-Durchgang am Tablet, fuer die Seite "Live"
+export type GeraetTraining = {
+  geraet_id: string;
+  verein_id: string;
+  seit: string;
+  gemeldet_am: string;
+};
+
 export type Aenderung = {
   id: number;
   zeitpunkt: string;
@@ -499,6 +507,7 @@ export type Database = {
       rating_einstellungen: Tabelle<RatingEinstellungen, Partial<RatingEinstellungen> & Pick<RatingEinstellungen, 'verein_id'>>;
       rating_stand: Tabelle<RatingStand, RatingStand>;
       trainingsspiele: Tabelle<Trainingsspiel, never, never>;
+      geraete_training: Tabelle<GeraetTraining, never, never>;
       mannschaften: Tabelle<Mannschaft, Partial<Mannschaft> & Pick<Mannschaft, 'verein_id' | 'name' | 'saison'>>;
       system_protokoll: Tabelle<SystemProtokoll, never, never>;
       support_freigaben: Tabelle<SupportFreigabe, never, never>;
@@ -518,6 +527,7 @@ export type Database = {
       geraet_verein: { Args: Record<string, never>; Returns: string };
       kopplung_anfordern: { Args: Record<string, never>; Returns: string };
       geraet_meldet_sich: { Args: Record<string, never>; Returns: undefined };
+      geraet_training: { Args: { p_minuten: number | null }; Returns: undefined };
       geraet_neu_geladen: { Args: Record<string, never>; Returns: undefined };
       geraet_tisch_setzen: { Args: { p_tisch: string | null }; Returns: undefined };
       agent_abfragen: { Args: { p_schluessel: string }; Returns: boolean };

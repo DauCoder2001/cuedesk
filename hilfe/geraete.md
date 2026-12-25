@@ -59,7 +59,7 @@ Nach der Rückfrage fährt das Gerät innerhalb von 30 Sekunden herunter. Der Be
 - Ein Tablet an einen anderen Tisch umziehen: in der Geräteliste den Tisch ändern, oder direkt am Tablet unter **Tisch wechseln**.
 - Läuft an einem Tisch eine 14.1-Turnierpartie, lässt sich der Tisch nicht im 8/9/10-Ball-Board öffnen; es bietet **Zum 14.1-Board** an. Ist der Spielstand einer Partie am Tisch verloren gegangen, steht sie in der Spielauswahl oben unter „Läuft an diesem Tisch, der Spielstand fehlt“ und kann mit **neu beginnen** wieder bei 0:0 starten.
 - Nach **Ergebnis bestätigen** zeigen beide Boards wieder die Spielauswahl, auch wenn an diesem Board keine Partie mehr offen ist; darunter stehen die Spiele, die am anderen Board warten, und **Frei spielen**.
-- **Training** öffnet die Trainingsspiele. Die Kachel gibt es nur, wenn der Vereins-Administrator sie auf der Seite **System** freigeschaltet hat; nach dem Umschalten dauert es am Tablet bis zu einer Minute. Sie erscheinen nicht auf der Seite **Live** und nicht am Fernseher. Mehr dazu im Thema **Trainingsspiele am Tablet**.
+- **Training** öffnet die Trainingsspiele. Die Kachel gibt es nur, wenn der Vereins-Administrator sie auf der Seite **System** freigeschaltet hat; nach dem Umschalten dauert es am Tablet bis zu einer Minute. Auf der Seite **Live** steht am Tisch **Training**, solange ein Durchgang läuft (ohne Namen, nur für Vereins-Administrator und Turnierleiter); am Fernseher erscheint nichts. Läuft ein Turnier oder Liga-Spieltag, zeigt das Tablet im Training eine rote Leiste: Der Tisch wird vielleicht gebraucht. Mehr dazu im Thema **Trainingsspiele am Tablet**.
 - **Trennen** löst die Kopplung; das Gerät zeigt danach wieder einen Code.
 
 ## Ohne Internet

@@ -19,11 +19,26 @@ export function liveAktiv(turniere: { status: string; einstellungen: unknown }[]
   );
 }
 
+// Seit wann wird an einem Tisch trainiert (ms)? null: gerade nicht. Das Tablet
+// meldet sich jede Minute; bleibt das aus, gilt die Meldung nicht mehr.
+export const TRAINING_GILT_MS = 150 * 1000;
+export function trainingSeit(
+  geraete: string[],
+  meldungen: { geraet_id: string; seit: string; gemeldet_am: string }[],
+  jetzt = Date.now()
+): number | null {
+  const zeiten = meldungen
+    .filter((m) => geraete.includes(m.geraet_id) && jetzt - Date.parse(m.gemeldet_am) < TRAINING_GILT_MS)
+    .map((m) => Date.parse(m.seit));
+  return zeiten.length ? Math.min(...zeiten) : null;
+}
+
 export const KEIN_LIVE_TEXT = 'Gerade keine Live-Übertragung. Spielstände erscheinen hier, sobald ein Turnier mit Live-Übertragung läuft.';
 
 export type Kachel =
   // "bereit": am Tisch steht ein Tablet, gespielt wird aber noch nicht
-  | { art: 'frei'; bereit: boolean }
+  // "training": hier laeuft ein Trainingsspiel, Beginn in ms
+  | { art: 'frei'; bereit: boolean; training?: number }
   | {
       art: 'pool' | '14.1';
       laeuft: boolean; // false = Spiel ist zu Ende

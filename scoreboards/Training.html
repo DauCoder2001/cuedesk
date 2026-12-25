@@ -41,6 +41,10 @@ button:disabled { opacity: .35; cursor: default; }
 #wer-name { font-size: 2.6vmin; max-width: 26vmin; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #clock { font-size: 3vmin; }
 
+/* Hinweis bei laufendem Turnier */
+#ereignis { flex: none; background: #a32d2d; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 2vmin; padding: 1.2vmin 2vmin; font-size: 2.6vmin; line-height: 1.35; }
+#ereignis button { background: #fff; color: #a32d2d; font-weight: bold; padding: 1vmin 2vmin; white-space: nowrap; }
+
 main { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 3vmin 4vmin calc(4vmin + env(safe-area-inset-bottom)); }
 .schirm { max-width: 130vmin; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2.5vmin; }
 h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
@@ -115,6 +119,11 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     <button id="abmelden" class="hdr-btn" type="button" title="Training beenden, damit der Nächste ans Tablet kann" hidden>Abmelden</button>
     <div id="clock"></div>
   </div>
+</div>
+
+<div id="ereignis" hidden>
+  <span id="ereignis-text" role="status"></span>
+  <button id="ereignis-ende" type="button" title="Abmelden und zurück zu den Kacheln, damit am Tisch gespielt werden kann">Training beenden</button>
 </div>
 
 <main>
@@ -216,6 +225,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       <ul>
         <li>Nach jeder Aufnahme die Zahl antippen, <b>wie viele Kugeln noch auf dem Tisch liegen</b> – wie bei 14.1 endlos. Beispiel: von 10 Kugeln sind 3 gefallen, also die <b>7</b>.</li>
         <li>Die violette <b>0</b> heißt: alles abgeräumt (Strike oder Spare). Die Taste mit <b>Fehler</b> heißt: keine Kugel gefallen.</li>
+        <li>Die <b>rote Leiste</b> oben heißt: Ein Turnier oder Liga-Spieltag läuft, der Tisch wird vielleicht gebraucht. <b>Training beenden</b> meldet dich ab und führt zurück zu den Kacheln.</li>
         <li><b>Rückgängig</b> nimmt die letzte Aufnahme zurück, auch nach dem letzten Frame, solange nicht gespeichert ist.</li>
         <li>Ist die Verbindung beim Speichern weg, schickt das Tablet das Ergebnis nach, sobald sie wieder da ist (bis zu 4 Stunden).</li>
       </ul>
@@ -224,7 +234,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 </div>
 
 <script type="module">
-  import { starten, startseite, trainingAbmelden, trainingAnmelden, trainingGesperrt, trainingMitAnmeldung, trainingSpeichern, trainingSpieler } from "./js/anbindung.ts";
+  import { starten, startseite, trainingAbmelden, trainingAnmelden, trainingEreignis, trainingGesperrt, trainingMelden, trainingMitAnmeldung, trainingSpeichern, trainingSpieler } from "./js/anbindung.ts";
   import { eintragen, endergebnis, FRAMES, lage, nachSenden, offeneLesen, zeichen, zurueck, zwischenstaende } from "./js/training-regeln.ts";
   import { neueKennung } from "./js/kennung.ts";
   import { startIdleAction } from "./js/idle-timeout.js";
@@ -248,17 +258,32 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   let kennung = null;        // Kennung dieses Durchgangs
   let speicherStand = 'offen'; // offen | laeuft | gespeichert | spaeter | abgelehnt
   let ablehnung = '';
+  let beginn = Date.now();   // Beginn dieses Durchgangs
+
+  // Seite "Live": melden, dass hier trainiert wird - beim Beginnen, beim Ende
+  // und dazwischen jede Minute. Der Reihe nach, damit "zu Ende" zuletzt ankommt.
+  const trainiert = () => schirm === 'bowlliard' && !lage(frames).fertig;
+  let gemeldet = false;
+  let meldeKette = Promise.resolve();
+  function melden() {
+    gemeldet = trainiert();
+    const minuten = gemeldet ? Math.max(0, Math.round((Date.now() - beginn) / 60000)) : null;
+    meldeKette = meldeKette.then(() => trainingMelden(minuten)).catch(() => {});
+  }
+  setInterval(() => { if (trainiert()) melden(); }, 60000);
 
   function merken() {
+    if (trainiert() !== gemeldet) melden();
     try {
       if (!spieler) sessionStorage.removeItem(STAND);
-      else sessionStorage.setItem(STAND, JSON.stringify({ spieler, schirm, frames, kennung, speicherStand, ablehnung }));
+      else sessionStorage.setItem(STAND, JSON.stringify({ spieler, schirm, frames, kennung, speicherStand, ablehnung, beginn }));
     } catch { /* Speicher gesperrt: Stand lebt nur auf der Seite */ }
   }
   try {
     const alt = JSON.parse(sessionStorage.getItem(STAND) ?? 'null');
     if (alt?.spieler && Array.isArray(alt.frames)) {
       ({ spieler, schirm, frames, kennung, speicherStand, ablehnung } = alt);
+      beginn = alt.beginn ?? beginn;
       if (speicherStand === 'laeuft') speicherStand = 'spaeter'; // liegt in der Nachsende-Liste
     }
   } catch { /* unlesbar: von vorn */ }
@@ -334,11 +359,25 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     confirmModal('Der Durchgang ist noch nicht gespeichert und geht verloren.', { ok: 'Durchgang verwerfen', abbrechen: 'Weiterspielen', vorsicht: true });
 
   // ---------- Anzeige ----------
+  // Laufendes Turnier oder Liga-Spieltag: nur ein Hinweis, trainieren geht weiter
+  let ereignis = null; // 'turnier' | 'liga' | null
+  function ereignisZeigen() {
+    $('ereignis').hidden = !ereignis || schirm === 'gesperrt';
+    $('ereignis-text').textContent = (ereignis === 'liga' ? 'Ein Liga-Spieltag läuft' : 'Ein Turnier läuft') +
+      ', der Tisch wird vielleicht gebraucht.' + (trainiert() ? ' Deinen Durchgang kannst du zu Ende spielen.' : '');
+  }
+  async function ereignisPruefen() {
+    try { ereignis = await trainingEreignis(); } catch { return; /* Netz weg: Stand behalten */ }
+    ereignisZeigen();
+  }
+  setInterval(() => void ereignisPruefen(), 60000);
+
   let gesperrt = false; // vom Verein gesperrt (Seite "System")
   function zeigen(neu) {
     if (gesperrt && ['wer', 'spieler', 'pin'].includes(neu)) neu = 'gesperrt';
     schirm = neu;
     ['gesperrt', 'wer', 'spieler', 'pin', 'wahl', 'bowlliard'].forEach((s) => { $('s-' + s).hidden = s !== neu; });
+    ereignisZeigen();
     $('wer-name').textContent = spieler?.name ?? '';
     $('abmelden').hidden = !spieler;
     $('abmelden').textContent = spieler?.sitzung ? 'Abmelden' : 'Beenden';
@@ -454,7 +493,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   // Bowlliard
   function neuerDurchgang() {
     if (gesperrt) { void abmelden(); return; }
-    frames = []; kennung = neueKennung(); speicherStand = 'offen'; ablehnung = '';
+    frames = []; beginn = Date.now(); kennung = neueKennung(); speicherStand = 'offen'; ablehnung = '';
     zeigen('bowlliard');
   }
   // Je Aufnahme ein gleich breites Feld: zwei je Frame, im letzten drei
@@ -469,6 +508,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   };
   function zeichnen() {
     const l = lage(frames);
+    ereignisZeigen();
     const staende = zwischenstaende(frames);
     const nrn = Array.from({ length: FRAMES }, (_, i) => i);
     const dran = (i) => !l.fertig && i === l.frame;
@@ -527,22 +567,23 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   $('nochmal').addEventListener('click', neuerDurchgang);
   $('zur-wahl').addEventListener('click', async () => { if (await verlassenOk()) { frames = []; if (gesperrt) void abmelden(); else zeigen('wahl'); } });
   $('abmelden').addEventListener('click', async () => { if (await verlassenOk()) await abmelden(); });
-  $('home-btn').addEventListener('click', async () => {
-    if (!(await verlassenOk())) return;
+  // Ende der Meldung fuer "Live" noch abwarten, aber nicht haengen bleiben
+  async function zurStartseite() {
     await abmelden();
+    await Promise.race([meldeKette, new Promise((f) => setTimeout(f, 2000))]);
     window.location.href = startseite();
-  });
+  }
+  for (const id of ['home-btn', 'ereignis-ende']) {
+    $(id).addEventListener('click', async () => { if (await verlassenOk()) await zurStartseite(); });
+  }
   $('helpBtn').addEventListener('click', () => { $('help-overlay').hidden = false; });
   $('helpCloseBtn').addEventListener('click', () => { $('help-overlay').hidden = true; });
   $('help-overlay').addEventListener('click', (e) => { if (e.target === $('help-overlay')) $('help-overlay').hidden = true; });
 
   // Vergessenes Abmelden: ein fertiges Ergebnis noch speichern, dann abmelden
   startIdleAction(async () => {
-    if (spieler) {
-      await speichern();
-      await abmelden();
-    }
-    window.location.href = startseite();
+    if (spieler) await speichern();
+    await zurStartseite();
   }, LEERLAUF_MS);
 
   const uhr = () => { $('clock').textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
@@ -552,6 +593,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   // "spieler" und "pin" beginnen nach einem Neuladen von vorn
   zeigen(spieler && ['wahl', 'bowlliard'].includes(schirm) ? schirm : 'wer');
   void sperrePruefen();
+  void ereignisPruefen();
 </script>
 </body>
 </html>

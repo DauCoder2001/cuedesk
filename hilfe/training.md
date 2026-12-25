@@ -42,6 +42,12 @@ Gespielt wird mit 10 Kugeln und gezählt wie beim Bowling, höchstens 300 Punkte
 
 Nach jeder Aufnahme tippst du an, **wie viele Kugeln noch auf dem Tisch liegen** – wie bei 14.1 endlos. Sind von 10 Kugeln 3 gefallen, ist das die **7**. Die violette **0** heißt: alles abgeräumt. Die Taste mit **Fehler** heißt: keine Kugel gefallen. Den Rest rechnet das Tablet. **Rückgängig** nimmt die letzte Aufnahme zurück. Nach dem 10. Frame übernimmt **Ergebnis speichern** das Ergebnis, danach lässt es sich nicht mehr ändern. Ist gerade keine Verbindung da, schickt das Tablet es nach, sobald CueDesk wieder erreichbar ist (bis zu 4 Stunden).
 
+## Wenn ein Turnier läuft
+
+Während eines Turniers oder Liga-Spieltags steht oben eine rote Leiste: Der Tisch wird vielleicht gebraucht. Sie erscheint nach höchstens einer Minute. Trainieren geht weiter, deinen Durchgang kannst du zu Ende spielen und speichern. **Training beenden** meldet dich ab und führt zurück zu den Kacheln; ist der Durchgang noch nicht gespeichert, fragt das Tablet vorher nach.
+
+Vereins-Administrator und Turnierleiter sehen auf der Seite **Live**, an welchem Tisch trainiert wird und seit wann, aber nicht, wer.
+
 ## Ergebnisse ansehen
 
 Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.

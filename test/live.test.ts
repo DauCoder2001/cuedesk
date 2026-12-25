@@ -8,8 +8,21 @@ import {
   liveAktiv,
   nichtGespeichert,
   tischstandEntferntAm,
-  tischstandEntferntText
+  tischstandEntferntText,
+  trainingSeit
 } from '../src/live';
+
+describe('Training am Tisch', () => {
+  const jetzt = Date.parse('2026-12-25T15:30:00Z');
+  const m = (geraet_id: string, seit: string, gemeldet: string) => ({ geraet_id, seit: `2026-12-25T${seit}Z`, gemeldet_am: `2026-12-25T${gemeldet}Z` });
+  test('nur frische Meldungen der Tablets an diesem Tisch', () => {
+    const meldungen = [m('a', '15:20:00', '15:29:30'), m('b', '15:00:00', '15:27:00'), m('c', '15:10:00', '15:29:59')];
+    expect(trainingSeit(['a'], meldungen, jetzt)).toBe(Date.parse('2026-12-25T15:20:00Z'));
+    expect(trainingSeit(['b'], meldungen, jetzt)).toBeNull();
+    expect(trainingSeit(['a', 'c'], meldungen, jetzt)).toBe(Date.parse('2026-12-25T15:10:00Z'));
+    expect(trainingSeit([], meldungen, jetzt)).toBeNull();
+  });
+});
 
 const jetzt = Date.parse('2026-09-22T20:00:00Z');
 const frisch = '2026-09-22T19:59:00Z';
