@@ -200,6 +200,13 @@ export default function Geraet() {
                 >
                   14.1 endlos
                 </a>
+                <a
+                  className="spielknopf training"
+                  title="Trainingsspiele, zum Beispiel Bowlliard. Vereinsspieler melden sich mit ihrer Trainings-PIN an, Gäste spielen ohne Speichern."
+                  href={`${import.meta.env.BASE_URL}scoreboards/Training.html?table=${tisch.nummer}`}
+                >
+                  Training
+                </a>
               </div>
             ) : (
               <>

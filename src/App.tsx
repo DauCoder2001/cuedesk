@@ -12,6 +12,7 @@ import Ranglisten from './seiten/Ranglisten';
 import Archiv from './seiten/Archiv';
 import StatistikPool from './seiten/StatistikPool';
 import Statistik141 from './seiten/Statistik141';
+import Trainingsspiele from './seiten/Trainingsspiele';
 import Live from './seiten/Live';
 import Turniere from './seiten/Turniere';
 import Mannschaften from './seiten/Mannschaften';
@@ -39,6 +40,7 @@ type Bereich =
   | 'archiv'
   | 'statistikPool'
   | 'statistik141'
+  | 'training'
   | 'benutzer'
   | 'tische'
   | 'system'
@@ -246,6 +248,12 @@ export default function App() {
       tipp: 'Serien, Quoten und Entwicklung aus dem Aufnahme-Protokoll der 14.1-Partien. Mitglieder sehen nur sich selbst.'
     },
     {
+      wert: 'training',
+      name: 'Trainingsspiele',
+      sichtbar: true,
+      tipp: 'Ergebnisse der Trainingsspiele am Tablet, zum Beispiel Bowlliard: Bestwerte, Entwicklung und alle Durchgänge. Jeder sieht nur sich selbst, Vereins-Administrator und Sportwart sehen alle Spieler.'
+    },
+    {
       wert: 'benutzer',
       name: 'Konten und Rollen',
       sichtbar: darf('vereinsadmin', 'sportwart'),
@@ -422,6 +430,7 @@ export default function App() {
         {angezeigt === 'archiv' && <Archiv />}
         {angezeigt === 'statistikPool' && <StatistikPool />}
         {angezeigt === 'statistik141' && <Statistik141 />}
+        {angezeigt === 'training' && <Trainingsspiele />}
         {angezeigt === 'benutzer' && <BenutzerRollen key={kontoStart ?? ''} start={kontoStart} />}
         {angezeigt === 'tische' && <TischeGeraete />}
         {angezeigt === 'system' && <System />}

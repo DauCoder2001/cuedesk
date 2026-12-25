@@ -17,7 +17,8 @@ type Entwurf = Omit<Person, 'id' | 'erstellt_am' | 'geaendert_am'> & { id: strin
 type EntwurfIntern = Omit<PersonIntern, 'person_id' | 'verein_id'>;
 // Konto, das mit dem Spieler verknuepft ist, mit seinen Rollen in diesem Verein
 type KontoKurz = { id: string; email: string; rollen: string[] };
-type Bindung = { partien: number; teilnahmen: number; aufnahmen: number; konten: KontoKurz[] };
+// training: zaehlt nicht als Ergebnis, geht beim Loeschen aber mit verloren
+type Bindung = { partien: number; teilnahmen: number; aufnahmen: number; training: number; konten: KontoKurz[] };
 // Rueckfrage beim Wechsel auf Gast/Ausgetreten, wenn das Konto noch Rollen hat
 type KontoFrage = { konto: KontoKurz; name: string; status: PersonenStatus; antwort: (wahl: 'behalten' | 'entziehen' | null) => void };
 
@@ -54,6 +55,20 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
   const [intern, setIntern] = useState<EntwurfIntern>(LEER_INTERN);
   // Was am offenen Spieler haengt: entscheidet zwischen Loeschen und Anonymisieren
   const [bindung, setBindung] = useState<Bindung | null>(null);
+  const [pinGesetzt, setPinGesetzt] = useState(false);
+  // Hat der offene Spieler eine Trainings-PIN? Nur fuer "PIN zurücksetzen"
+  const offeneId = entwurf?.id;
+  useEffect(() => {
+    setPinGesetzt(false);
+    if (!offeneId || !darfAnonymisieren) return;
+    let vorbei = false;
+    void supabase.rpc('trainings_pin_gesetzt', { p_person: offeneId }).then(({ data }) => {
+      if (!vorbei) setPinGesetzt(data?.gesetzt ?? false);
+    });
+    return () => {
+      vorbei = true;
+    };
+  }, [offeneId, darfAnonymisieren]);
   // Anonymisierte Spieler tragen einen Platzhalter und bleiben unveraenderlich
   const bearbeitbar = darfAendern && !entwurf?.anonymisiert_am;
   const [meldung, setMeldung] = useState<string | null>(null);
@@ -239,10 +254,11 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
 
   // Partien, Turnierteilnahmen, 14.1-Aufnahmen und verknuepfte Konten eines Spielers
   async function bindungLaden(id: string): Promise<Bindung> {
-    const [partienAntwort, teilnahmeAntwort, aufnahmeAntwort, kontoAntwort] = await Promise.all([
+    const [partienAntwort, teilnahmeAntwort, aufnahmeAntwort, trainingAntwort, kontoAntwort] = await Promise.all([
       supabase.from('partien').select('id', { count: 'exact', head: true }).or(`spieler_a.eq.${id},spieler_b.eq.${id},partner_a.eq.${id},partner_b.eq.${id}`),
       supabase.from('turnier_teilnehmer').select('person_id', { count: 'exact', head: true }).eq('person_id', id),
       supabase.from('aufnahmen_141').select('partie_id', { count: 'exact', head: true }).eq('spieler', id),
+      supabase.from('trainingsspiele').select('id', { count: 'exact', head: true }).eq('person_id', id),
       supabase.from('benutzer_personen').select('benutzer_id').eq('person_id', id)
     ]);
     const kontoIds = (kontoAntwort.data ?? []).map((z) => z.benutzer_id);
@@ -263,7 +279,7 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
     return {
       partien: partienAntwort.count ?? 0,
       teilnahmen: teilnahmeAntwort.count ?? 0,
-      aufnahmen: aufnahmeAntwort.count ?? 0,
+      aufnahmen: aufnahmeAntwort.count ?? 0, training: trainingAntwort.count ?? 0,
       konten
     };
   }
@@ -291,7 +307,7 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
     setFehler(null);
     setMeldung(null);
 
-    const { partien, teilnahmen, aufnahmen } = await bindungLaden(id);
+    const { partien, teilnahmen, aufnahmen, training } = await bindungLaden(id);
 
     if (partien + teilnahmen + aufnahmen > 0) {
       const teile = [
@@ -324,7 +340,9 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
       return;
     }
 
-    if (!(await fragen(`${name} endgültig löschen?`, 'Löschen'))) return;
+    const mitTraining =
+      training > 0 ? ` Dabei ${training === 1 ? 'geht auch 1 Trainingsspiel' : `gehen auch ${training} Trainingsspiele`} verloren.` : '';
+    if (!(await fragen(`${name} endgültig löschen?${mitTraining}`, 'Löschen'))) return;
     const { error } = await supabase.from('personen').delete().eq('id', id);
     if (error) return setFehler(error.message);
     setEntwurf(null);
@@ -344,12 +362,13 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
     const bleibt = [
       b.partien > 0 ? `${b.partien} ${b.partien === 1 ? 'Partie' : 'Partien'}` : null,
       b.teilnahmen > 0 ? `${b.teilnahmen} ${b.teilnahmen === 1 ? 'Turnierteilnahme' : 'Turnierteilnahmen'}` : null,
-      b.aufnahmen > 0 ? 'das 14.1-Protokoll (ohne Namen)' : null
+      b.aufnahmen > 0 ? 'das 14.1-Protokoll (ohne Namen)' : null,
+      b.training > 0 ? 'die Trainingsspiele (ohne Namen)' : null
     ].filter(Boolean);
     const frage =
       `${name} anonymisieren? Das lässt sich nicht rückgängig machen.\n\n` +
       '• Der Name wird zu „Ehemaliger Spieler …“.\n' +
-      '• Gelöscht werden Kürzel, Anzeigename, Ein- und Austritt, Pass- und DBU-Nummer, Notiz, Turnier-Anmeldungen und Einladungen, dazu die Einträge im Änderungsprotokoll, die den Namen enthalten.\n' +
+      '• Gelöscht werden Kürzel, Anzeigename, Ein- und Austritt, Pass- und DBU-Nummer, Notiz, Trainings-PIN, Turnier-Anmeldungen und Einladungen, dazu die Einträge im Änderungsprotokoll, die den Namen enthalten.\n' +
       (b.konten.length > 0
         ? `• Die Verknüpfung mit dem Konto ${b.konten.map((k) => k.email).join(', ')} wird gelöst, seine Rollen in diesem Verein enden. Hat es in keinem anderen Verein eine Rolle, wird es gelöscht.\n`
         : '') +
@@ -367,6 +386,23 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
     setBindung(null);
     setMeldung(`${name} ist jetzt „${platzhalter}“. Die Ergebnisse bleiben erhalten.`);
     await laden(verein.id);
+  }
+
+  // Vergessene Trainings-PIN: loeschen, der Spieler legt selbst eine neue fest
+  async function pinZuruecksetzen() {
+    if (!entwurf?.id) return;
+    const id = entwurf.id;
+    const name = personName(entwurf as unknown as Person);
+    setFehler(null);
+    setMeldung(null);
+    const frage =
+      `Trainings-PIN von ${name} zurücksetzen? Am Tablet geht Training dann nur noch als Gast, ` +
+      'bis der Spieler unter „Mein Konto“ eine neue PIN festlegt. Die Ergebnisse bleiben erhalten.';
+    if (!(await fragen(frage, 'Zurücksetzen'))) return;
+    const { error } = await supabase.rpc('trainings_pin_loeschen', { p_person: id });
+    if (error) return setFehler(error.message);
+    setPinGesetzt(false);
+    setMeldung(`Die Trainings-PIN von ${name} ist zurückgesetzt.`);
   }
 
   if (!verein) {
@@ -621,6 +657,14 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
 
             {darfAendern && entwurf.id && !entwurf.anonymisiert_am && (
               <AuskunftKnoepfe personId={entwurf.id} beschriftung="Auskunft über alle gespeicherten Daten (Art. 15/20 DSGVO):" />
+            )}
+
+            {pinGesetzt && !entwurf.anonymisiert_am && (
+              <div className="knopfpaar">
+                <button type="button" title="Löscht eine vergessene Trainings-PIN. Eine neue legt der Spieler selbst unter „Mein Konto“ fest." onClick={() => void pinZuruecksetzen()}>
+                  Trainings-PIN zurücksetzen
+                </button>
+              </div>
             )}
 
             {/* Bruecke zu "Konten und Rollen": wer mit diesem Spieler angemeldet ist */}

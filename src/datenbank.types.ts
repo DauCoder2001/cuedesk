@@ -355,6 +355,27 @@ export type LiveStand = {
   aktualisiert: string;
 };
 
+export type TrainingsspielArt = 'bowlliard' | 'equal_offense' | 'x_ball' | 'one_pocket' | 'rotation';
+
+// Durchgang eines Trainingsspiels vom Tablet; geschrieben nur ueber
+// training_speichern (siehe scoreboards/js/anbindung.ts)
+export type Trainingsspiel = {
+  id: string;
+  kennung: string;
+  verein_id: string;
+  person_id: string;
+  spiel: TrainingsspielArt;
+  art: 'allein' | 'zu_zweit';
+  gegner_id: string | null;
+  gegner_gast: boolean;
+  gewonnen: boolean | null;
+  wert: number;
+  daten: unknown; // Bowlliard: { frames: number[][] }
+  tisch_id: string | null;
+  gespielt_am: string;
+  erstellt_am: string;
+};
+
 export type Partie141 = {
   partie_id: string;
   verein_id: string;
@@ -477,6 +498,7 @@ export type Database = {
       aufnahmen_141: Tabelle<Aufnahme141, Omit<Aufnahme141, 'id'>>;
       rating_einstellungen: Tabelle<RatingEinstellungen, Partial<RatingEinstellungen> & Pick<RatingEinstellungen, 'verein_id'>>;
       rating_stand: Tabelle<RatingStand, RatingStand>;
+      trainingsspiele: Tabelle<Trainingsspiel, never, never>;
       mannschaften: Tabelle<Mannschaft, Partial<Mannschaft> & Pick<Mannschaft, 'verein_id' | 'name' | 'saison'>>;
       system_protokoll: Tabelle<SystemProtokoll, never, never>;
       support_freigaben: Tabelle<SupportFreigabe, never, never>;
@@ -529,6 +551,9 @@ export type Database = {
       demo_zuruecksetzen: { Args: { p_verein: string }; Returns: undefined };
       vereinsadmin_entziehen: { Args: { p_verein: string; p_benutzer: string }; Returns: undefined };
       turnier_anmelden: { Args: { p_turnier: string; p_an: boolean }; Returns: undefined };
+      trainings_pin_setzen: { Args: { p_person: string; p_pin: string }; Returns: undefined };
+      trainings_pin_loeschen: { Args: { p_person: string }; Returns: undefined };
+      trainings_pin_gesetzt: { Args: { p_person: string }; Returns: { gesetzt: boolean; geaendert_am: string | null } | null };
       person_anonymisieren: { Args: { p_person: string }; Returns: string };
       person_auskunft: { Args: { p_person: string }; Returns: unknown }; // Aufbau siehe src/auskunft.ts
       einwilligung_setzen: {

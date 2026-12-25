@@ -5,6 +5,7 @@ import { Pflichthinweis, usePflicht } from '../pflicht';
 import { useUngespeichert } from '../ungespeichert';
 import { PASSWORT_MINDESTLAENGE, passwortFehler } from '../passwort';
 import AuskunftKnoepfe from './AuskunftKnoepfe';
+import TrainingsPin from './TrainingsPin';
 import { EinwilligungSelbst } from './Einwilligungen';
 import { NAMENSANZEIGE_AKTIV, NAMENSANZEIGE_FASSUNG, NAMENSANZEIGE_TEXT } from '../einwilligung';
 import { ANWENDUNGSADRESSE } from '../adresse';
@@ -345,6 +346,19 @@ export default function Konto() {
           </>
         )}
       </section>
+
+      {eigeneSpieler.length > 0 && (
+        <section className="block">
+          <h2>Trainings-PIN</h2>
+          <p className="hinweis">
+            Mit dieser PIN meldest du dich am Tablet unter „Training“ an, damit deine Trainingsspiele gespeichert werden.
+            Sie gilt nur dort, nicht für die Anmeldung bei CueDesk. Nach 5 falschen Versuchen ist sie 15 Minuten gesperrt.
+          </p>
+          {eigeneSpieler.map((s) => (
+            <TrainingsPin key={s.person_id} personId={s.person_id} verein={vereine.find((v) => v.id === s.verein_id)?.name ?? 'Verein'} />
+          ))}
+        </section>
+      )}
 
       {NAMENSANZEIGE_AKTIV && eigeneSpieler.length > 0 && (
         <section className="block">

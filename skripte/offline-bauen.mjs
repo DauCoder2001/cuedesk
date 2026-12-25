@@ -27,7 +27,8 @@ const SEITEN = [
   ['index.html', 'index.html'],
   ['Pool_Scoreboard.html', 'index_pool.html'],
   ['14.1_Scoreboard.html', 'index141.html'],
-  ['14.1_Log.html', '14.1_Log.html']
+  ['14.1_Log.html', '14.1_Log.html'],
+  ['Training.html', 'index_training.html']
 ];
 
 // Weitere Dateien: [Quelle relativ zur Wurzel, Name im Ziel]

@@ -1,0 +1,139 @@
+-- Trainingsspiele: Trainings-PIN, Anmeldung am Tablet, Speichern, wer was
+-- lesen darf, Anonymisieren und Zusammenfuehren.
+\set ON_ERROR_STOP 1
+begin;
+\ir _vorbereitung.sql
+
+do $$
+declare
+  v_verein  uuid := pg_temp.id('verein');
+  v_mitgl   uuid := pg_temp.id('konto_mitglied');
+  v_leiter  uuid := pg_temp.id('konto_leiter');
+  v_admin   uuid := pg_temp.id('konto_admin');
+  v_geraet_konto uuid := gen_random_uuid();
+  v_geraet  uuid;
+  v_p       uuid;
+  v_q       uuid;
+  v_gast    uuid;
+  r         jsonb;
+  v_sitzung text;
+  v_kennung uuid := gen_random_uuid();
+  v_frames  jsonb := '[[10],[10],[10],[4,6],[10],[10],[8,0],[3,7],[10],[10,10,10]]';
+  v_anzahl  int;
+  i         int;
+begin
+  -- Spieler P gehoert dem Probekonto "mitglied"; Q ist ein Doppel von P; dazu ein Gast
+  insert into public.personen (verein_id, vorname, nachname, status) values (v_verein, 'Paula', 'Probe', 'mitglied') returning id into v_p;
+  insert into public.personen (verein_id, vorname, nachname, status) values (v_verein, 'Paula', 'Doppelt', 'mitglied') returning id into v_q;
+  insert into public.personen (verein_id, vorname, nachname, status) values (v_verein, 'Gerd', 'Gast', 'gast') returning id into v_gast;
+  insert into public.benutzer_personen (benutzer_id, person_id, verein_id) values (v_mitgl, v_p, v_verein);
+
+  -- Ein Tablet des Probevereins
+  insert into auth.users (id, email, aud, role)
+  values (v_geraet_konto, 'probe-geraet-' || substr(md5(random()::text), 1, 8) || '@example.invalid', 'authenticated', 'authenticated');
+  insert into public.geraete (verein_id, auth_id, name) values (v_verein, v_geraet_konto, 'Probe-Tablet') returning id into v_geraet;
+
+  -- PIN festlegen: nur der Spieler selbst, nur 4 Ziffern, keine leichte
+  perform pg_temp.als('leiter');
+  perform pg_temp.erwarte_fehler(format('select public.trainings_pin_setzen(%L, %L)', v_p, '2580'),
+    'nur der Spieler selbst', 'Turnierleiter setzt fremde PIN');
+  perform pg_temp.als('mitglied');
+  perform pg_temp.erwarte_fehler(format('select public.trainings_pin_setzen(%L, %L)', v_p, '258'), 'genau 4 Ziffern', 'drei Ziffern');
+  perform pg_temp.erwarte_fehler(format('select public.trainings_pin_setzen(%L, %L)', v_p, '25a0'), 'genau 4 Ziffern', 'Buchstabe');
+  perform pg_temp.erwarte_fehler(format('select public.trainings_pin_setzen(%L, %L)', v_p, '7777'), 'zu leicht', 'gleiche Ziffern');
+  perform pg_temp.erwarte_fehler(format('select public.trainings_pin_setzen(%L, %L)', v_p, '1234'), 'zu leicht', '1234');
+  perform public.trainings_pin_setzen(v_p, '2580');
+  perform pg_temp.erwarte((public.trainings_pin_gesetzt(v_p) ->> 'gesetzt')::boolean, 'PIN gesetzt');
+  perform pg_temp.erwarte((select pin_hash from public.trainings_pin where person_id = v_p) <> '2580', 'PIN nur als Hash');
+
+  -- Mitglied am eigenen Konto ist kein Tablet
+  r := public.training_anmelden(v_p, '2580');
+  perform pg_temp.erwarte(r ->> 'fehler' like 'Nur an einem Tablet%', 'Anmelden nur am Tablet');
+
+  -- Am Tablet: Auswahl nur mit Mitgliedern, Hinweis auf PIN
+  perform set_config('request.jwt.claims', json_build_object('sub', v_geraet_konto, 'role', 'authenticated')::text, true);
+  perform pg_temp.erwarte((select hat_pin from public.training_spieler() where id = v_p), 'P mit PIN in der Auswahl');
+  perform pg_temp.erwarte(not (select hat_pin from public.training_spieler() where id = v_q), 'Q ohne PIN in der Auswahl');
+  perform pg_temp.erwarte(not exists (select 1 from public.training_spieler() where id = v_gast), 'Gast nicht in der Auswahl');
+
+  -- Falsche PIN: Zaehler, nach 5 Fehlversuchen gesperrt, auch mit richtiger PIN
+  r := public.training_anmelden(v_p, '0000');
+  perform pg_temp.erwarte(r ->> 'fehler' like '%Noch 4 Versuche%', 'erster Fehlversuch: ' || r::text);
+  for i in 2..4 loop
+    r := public.training_anmelden(v_p, '0000');
+  end loop;
+  r := public.training_anmelden(v_p, '0000');
+  perform pg_temp.erwarte(r ->> 'fehler' like '%15 Minuten gesperrt%', 'fuenfter Fehlversuch sperrt: ' || r::text);
+  r := public.training_anmelden(v_p, '2580');
+  perform pg_temp.erwarte(r ->> 'fehler' like '%gesperrt bis%', 'gesperrt trotz richtiger PIN: ' || r::text);
+  update public.trainings_pin set gesperrt_bis = now() - interval '1 second' where person_id = v_p;
+
+  r := public.training_anmelden(v_q, '2580');
+  perform pg_temp.erwarte(r ->> 'fehler' like '%noch keine Trainings-PIN%', 'Q ohne PIN');
+
+  r := public.training_anmelden(v_p, '2580');
+  v_sitzung := r ->> 'sitzung';
+  perform pg_temp.erwarte(v_sitzung is not null and r ->> 'name' = 'Paula Probe', 'Anmeldung: ' || r::text);
+  perform pg_temp.erwarte((select schluessel from public.trainings_sitzung where person_id = v_p) <> v_sitzung, 'Sitzung nur als Hash');
+
+  -- Speichern
+  r := public.training_speichern(v_sitzung, v_kennung, 'bowlliard', 228, jsonb_build_object('frames', v_frames));
+  perform pg_temp.erwarte(r ->> 'stand' = 'gespeichert', 'Bowlliard gespeichert');
+  r := public.training_speichern(v_sitzung, v_kennung, 'bowlliard', 228, jsonb_build_object('frames', v_frames));
+  perform pg_temp.erwarte(r ->> 'stand' = 'schon_gespeichert', 'doppelt gesendet zaehlt einmal');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 301, %L)', v_sitzung, gen_random_uuid(), 'bowlliard', jsonb_build_object('frames', v_frames)),
+    'zwischen 0 und 300', 'Bowlliard ueber 300');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 100, %L)', v_sitzung, gen_random_uuid(), 'bowlliard', '{"frames":[]}'),
+    'genau 10 Frames', 'Bowlliard ohne Frames');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 100, %L)', v_sitzung, gen_random_uuid(), 'bowlliard', '{}'),
+    'genau 10 Frames', 'Bowlliard, Frames fehlen ganz');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 100, %L)', v_sitzung, gen_random_uuid(), 'bowlliard',
+    jsonb_build_object('frames', jsonb_set(v_frames, '{0}', '[11]'))), 'ungültige Werte', 'Bowlliard, 11 Kugeln');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 40, %L)', v_sitzung, gen_random_uuid(), 'rotation', '{}'),
+    'noch nicht', 'Rotation noch nicht');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 200, %L)', 'falsch', gen_random_uuid(), 'bowlliard', jsonb_build_object('frames', v_frames)),
+    'abgelaufen', 'falsche Sitzung');
+
+  -- Andere Sitzung nach PIN-Wechsel ungueltig
+  perform pg_temp.als('mitglied');
+  perform public.trainings_pin_setzen(v_p, '3691');
+  perform pg_temp.erwarte(not exists (select 1 from public.trainings_sitzung where person_id = v_p), 'PIN-Wechsel beendet Sitzungen');
+
+  -- Lesen: der Spieler selbst und Vereins-Admin ja, Turnierleiter nein, PIN niemand
+  perform pg_temp.als('mitglied');
+  execute 'set local role authenticated';
+  select count(*) into v_anzahl from public.trainingsspiele where person_id = v_p;
+  execute 'reset role';
+  perform pg_temp.erwarte(v_anzahl = 1, 'Spieler sieht eigenes Ergebnis');
+  perform pg_temp.als('leiter');
+  execute 'set local role authenticated';
+  select count(*) into v_anzahl from public.trainingsspiele where person_id = v_p;
+  execute 'reset role';
+  perform pg_temp.erwarte(v_anzahl = 0, 'Turnierleiter sieht es nicht');
+  perform pg_temp.als('admin');
+  execute 'set local role authenticated';
+  select count(*) into v_anzahl from public.trainingsspiele where person_id = v_p;
+  execute 'reset role';
+  perform pg_temp.erwarte(v_anzahl = 1, 'Vereins-Admin sieht es');
+  perform pg_temp.erwarte(not has_table_privilege('authenticated', 'public.trainings_pin', 'select')
+                      and not has_table_privilege('authenticated', 'public.trainings_sitzung', 'select')
+                      and not has_table_privilege('anon', 'public.trainings_pin', 'select'), 'PIN und Sitzungen nicht lesbar');
+
+  -- Auskunft und Export enthalten die Trainingsspiele
+  perform pg_temp.erwarte(jsonb_array_length(public.person_auskunft(v_p) -> 'trainingsspiele') = 1, 'Auskunft');
+  perform pg_temp.erwarte(jsonb_array_length(public.verein_export(v_verein) -> 'daten' -> 'trainingsspiele') = 1, 'Export');
+
+  -- Zusammenfuehren: Ergebnisse von Q gehen auf P ueber
+  insert into public.trainingsspiele (kennung, verein_id, person_id, spiel, wert, daten)
+  values (gen_random_uuid(), v_verein, v_q, 'bowlliard', 150, jsonb_build_object('frames', v_frames));
+  perform public.personen_zusammenfuehren(v_p, v_q);
+  perform pg_temp.erwarte((select count(*) from public.trainingsspiele where person_id = v_p) = 2, 'Zusammenfuehren haengt um');
+
+  -- Anonymisieren: PIN weg, Ergebnisse bleiben
+  perform public.person_anonymisieren(v_p);
+  perform pg_temp.erwarte(not exists (select 1 from public.trainings_pin where person_id = v_p), 'PIN nach Anonymisieren weg');
+  perform pg_temp.erwarte((select count(*) from public.trainingsspiele where person_id = v_p) = 2, 'Ergebnisse bleiben');
+end $$;
+
+\echo 'training: ok'
+rollback;

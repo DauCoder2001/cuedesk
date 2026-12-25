@@ -8,7 +8,8 @@ import type { PdfDokument } from './pdf';
 import { umbrechen } from './ausschreibung';
 import { rundeText } from './archiv';
 import { ART_TEXT, WEG_TEXT } from './einwilligung';
-import type { Einwilligung } from './datenbank.types';
+import type { Einwilligung, TrainingsspielArt } from './datenbank.types';
+import { framesText, SPIEL_NAME } from './training';
 
 type Wert = string | number | boolean | null;
 type Satz = Record<string, Wert | undefined>;
@@ -36,6 +37,9 @@ export type Auskunft = {
     status: string;
   }[];
   aufnahmen_141: unknown[];
+  // seit 0.21.0
+  trainings_pin_festgelegt?: string | null;
+  trainingsspiele?: { spiel: TrainingsspielArt; gespielt_am: string; wert: number; daten: unknown }[];
   rating: { stichtag: string; disziplin: string; wert: number; racks: number; quelle: string }[];
   aenderungen: { zeitpunkt: string; tabelle: string; aktion: string; vorher: Satz | null; nachher: Satz | null }[];
   aenderungen_durch_konto: Record<string, number>;
@@ -238,12 +242,15 @@ export function auskunftPdf(a: Auskunft): Uint8Array {
 
   ueberschrift(dok, 'Überblick', 11);
   const aktuell = aktuellesRating(a.rating);
+  const training = a.trainingsspiele ?? [];
   tabelle(dok, [{ text: 'Bereich' }, { text: 'Anzahl oder Wert', align: 'rechts' }], [
     ['Partien', String(a.partien.length)],
     ['Turnierteilnahmen', String(a.turniere.length)],
     ['Turnier-Anmeldungen', String(a.anmeldungen.length)],
     ['Mannschaften', String(a.mannschaften.length)],
     ['14.1-Aufnahmen im Protokoll', String(a.aufnahmen_141.length)],
+    ['Trainingsspiele', String(training.length)],
+    ['Trainings-PIN', a.trainings_pin_festgelegt ? `festgelegt am ${datumText(a.trainings_pin_festgelegt)}` : 'nicht festgelegt'],
     ...aktuell.map((r) => [`Rating ${DISZIPLIN[r.disziplin] ?? r.disziplin} (Stand ${datumText(r.stichtag)})`, String(r.wert)])
   ]);
 
@@ -311,6 +318,20 @@ export function auskunftPdf(a: Auskunft): Uint8Array {
         `${x.eigene ?? '–'} : ${x.gegner_ergebnis ?? '–'}`,
         x.vorgabe_eigen || x.vorgabe_gegner ? `${x.vorgabe_eigen} : ${x.vorgabe_gegner}` : '–',
         x.status
+      ])
+    );
+  }
+
+  if (training.length > 0) {
+    ueberschrift(dok, 'Trainingsspiele', 11);
+    tabelle(
+      dok,
+      [{ text: 'Zeitpunkt' }, { text: 'Spiel' }, { text: 'Verlauf' }, { text: 'Ergebnis', align: 'rechts' }],
+      training.map((x) => [
+        datumText(x.gespielt_am, true),
+        SPIEL_NAME[x.spiel] ?? x.spiel,
+        framesText(x.daten).replaceAll(' · ', ' '),
+        String(x.wert)
       ])
     );
   }

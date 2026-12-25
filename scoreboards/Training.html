@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<!--
+  CueDesk — Trainingsspiele am Tablet
+  Copyright (c) 2026 Matthias Haas
+  SPDX-License-Identifier: MIT
+
+  Ablauf: Wer trainiert (Vereinsspieler oder Gast) -> Anmelden mit Trainings-PIN
+  -> Spiel waehlen -> spielen -> Ergebnis speichern. Gerechnet wird in
+  js/training-regeln.ts, gespeichert ueber js/anbindung.ts. Von Gaesten wird
+  nichts gespeichert; ohne CueDesk (offline) gibt es nur "Gast".
+-->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#534ab7">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<title>Training</title>
+<link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; font-family: Arial, sans-serif; background: #dddddd; color: #222;
+  height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  touch-action: manipulation;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+button { font: inherit; border: none; border-radius: 1vmin; cursor: pointer; }
+button:disabled { opacity: .35; cursor: default; }
+
+/* Kopfzeile wie beim 8/9/10-Ball-Board */
+#header { flex: none; background: #1f3b73; color: #fff; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1vmin; padding: .8vmin 2vmin; font-weight: bold; }
+#hdr-title { font-size: 4vmin; white-space: nowrap; }
+.hdr-left, .hdr-right { display: flex; align-items: center; gap: 1.5vmin; min-width: 0; }
+.hdr-right { justify-self: end; }
+#home-btn { font-size: 3vmin; line-height: 1; padding: .4vmin 1.2vmin; background: rgba(255,255,255,.15); color: #fff; }
+.hdr-btn { font-size: 2.4vmin; line-height: 1; padding: .7vmin 1.5vmin; background: #3461a8; color: #fff; font-weight: bold; white-space: nowrap; }
+#wer-name { font-size: 2.6vmin; max-width: 26vmin; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#clock { font-size: 3vmin; }
+
+main { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 3vmin 4vmin calc(4vmin + env(safe-area-inset-bottom)); }
+.schirm { max-width: 130vmin; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2.5vmin; }
+h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
+.klein { font-size: 2.8vmin; color: #555; text-align: center; margin: 0; line-height: 1.4; }
+.fehler { font-size: 3vmin; color: #a32d2d; font-weight: bold; text-align: center; margin: 0; min-height: 4vmin; }
+.reihe { display: flex; gap: 3vmin; flex-wrap: wrap; justify-content: center; }
+.gross { font-size: 4.5vmin; font-weight: bold; color: #fff; padding: 4vmin 6vmin; border-radius: 2vmin; background: #534ab7; }
+.gross.grau { background: #5e5e5e; }
+.neben { font-size: 3vmin; padding: 1.4vmin 2.6vmin; background: #f0f0f0; border: 1px solid #666; }
+.gruen { font-size: 3.4vmin; font-weight: bold; padding: 1.8vmin 3.5vmin; background: #28a745; color: #fff; }
+
+/* Spielerliste */
+#suche { width: 100%; max-width: 90vmin; font-size: 3.2vmin; padding: 1.6vmin; border: 1px solid #999; border-radius: 1vmin; -webkit-user-select: text; user-select: text; }
+#liste { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(38vmin, 1fr)); gap: 1.5vmin; }
+#liste button { font-size: 3.2vmin; padding: 2vmin; background: #fff; color: #1f3b73; border: 1px solid #bbb; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+#liste button small { display: block; font-size: 2.2vmin; color: #777; }
+#liste button.ohne { background: #e6e6e6; color: #888; }
+
+/* PIN */
+#punkte { font-size: 7vmin; letter-spacing: 3vmin; line-height: 1; padding-left: 3vmin; color: #534ab7; }
+#ziffern { display: grid; grid-template-columns: repeat(3, 16vmin); gap: 1.5vmin; }
+#ziffern button { font-size: 5vmin; font-weight: bold; height: 11vmin; background: #fff; border: 1px solid #999; }
+
+/* Spielauswahl */
+#spiele { width: 100%; max-width: 100vmin; display: flex; flex-direction: column; gap: 1.5vmin; }
+#spiele button { display: flex; justify-content: space-between; align-items: center; gap: 2vmin; font-size: 4vmin; font-weight: bold; padding: 2.2vmin 3vmin; background: #534ab7; color: #fff; text-align: left; }
+#spiele button small { font-size: 2.6vmin; font-weight: normal; }
+#spiele button:disabled { background: #8a8a8a; opacity: .6; }
+
+/* Bowlliard */
+#bogen { width: 100%; border-collapse: collapse; background: #fff; table-layout: fixed; text-align: center; }
+#bogen th { font-size: 2.4vmin; color: #555; padding: .6vmin 0; background: #eee; border: 1px solid #999; }
+#bogen td { border: 1px solid #999; padding: .8vmin 0; }
+#bogen .wuerfe td { font-size: 3.8vmin; font-weight: bold; height: 6.5vmin; white-space: nowrap; }
+#bogen .summen td { font-size: 3.8vmin; height: 6.5vmin; }
+#bogen .dran { background: #e8e5fb; outline: .4vmin solid #534ab7; outline-offset: -.4vmin; }
+#ansage { font-size: 3.6vmin; font-weight: bold; text-align: center; }
+#tasten { width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.5vmin; }
+#tasten button { font-size: 5.5vmin; font-weight: bold; height: 13vmin; background: #fff; border: 1px solid #999; }
+#tasten button.alles { background: #534ab7; color: #fff; }
+#tasten button.alles small { display: block; font-size: 2.4vmin; }
+#ergebnis { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+#ergebnis strong { font-size: 13vmin; line-height: 1; color: #534ab7; }
+
+/* Hilfe */
+#help-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 135; display: flex; align-items: center; justify-content: center; padding: 2vmin; }
+#help-card { background: #fff; width: 100%; max-width: 680px; max-height: 92vh; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+#help-head { background: #1f3b73; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: 18px; font-weight: bold; }
+#help-head button { background: rgba(255,255,255,.16); color: #fff; padding: 6px 11px; font-size: 14px; }
+#help-body { overflow-y: auto; padding: 4px 18px 16px; font-size: 15px; line-height: 1.5; }
+#help-body h3 { color: #1f3b73; font-size: 15px; margin: 14px 0 4px; }
+#help-body ul { margin: 4px 0; padding-left: 20px; }
+#help-body li { margin: 3px 0; }
+</style>
+<script type="module" src="./js/dialogs.js"></script>
+</head>
+<body>
+
+<div id="header">
+  <div class="hdr-left">
+    <button id="home-btn" type="button" title="Zur Startseite">🏠</button>
+    <button id="helpBtn" class="hdr-btn" type="button">❓ Hilfe</button>
+    <button id="fsBtn" class="hdr-btn" type="button" title="Vollbild">⤢ Vollbild</button>
+  </div>
+  <div id="hdr-title">TRAINING</div>
+  <div class="hdr-right">
+    <span id="wer-name"></span>
+    <button id="abmelden" class="hdr-btn" type="button" title="Training beenden, damit der Nächste ans Tablet kann" hidden>Abmelden</button>
+    <div id="clock"></div>
+  </div>
+</div>
+
+<main>
+  <div class="schirm" id="s-wer" hidden>
+    <h1>Wer trainiert?</h1>
+    <div class="reihe">
+      <button class="gross" id="wer-verein" type="button">Vereinsspieler</button>
+      <button class="gross grau" id="wer-gast" type="button">Gast</button>
+    </div>
+    <p class="klein" id="wer-text"></p>
+  </div>
+
+  <div class="schirm" id="s-spieler" hidden>
+    <h1>Wer bist du?</h1>
+    <input id="suche" type="search" placeholder="Name suchen" aria-label="Name suchen" autocomplete="off">
+    <p class="fehler" id="liste-fehler" role="alert" hidden></p>
+    <div id="liste"></div>
+    <button class="neben" data-zurueck type="button">Zurück</button>
+  </div>
+
+  <div class="schirm" id="s-pin" hidden>
+    <h1 id="pin-name"></h1>
+    <p class="klein">Trainings-PIN eingeben (4 Ziffern)</p>
+    <div id="punkte" aria-live="polite"></div>
+    <p class="fehler" id="pin-fehler" role="alert"></p>
+    <div id="ziffern"></div>
+    <button class="neben" id="pin-zurueck" type="button">Zurück</button>
+  </div>
+
+  <div class="schirm" id="s-wahl" hidden>
+    <h1>Trainingsspiel wählen</h1>
+    <div id="spiele">
+      <button id="spiel-bowlliard" type="button"><span>Bowlliard</span><small>10 Frames, höchstens 300 Punkte</small></button>
+      <button type="button" disabled><span>Equal Offense</span><small>folgt</small></button>
+      <button type="button" disabled><span>One Pocket</span><small>folgt</small></button>
+      <button type="button" disabled><span>Progressive X-Ball</span><small>folgt</small></button>
+      <button type="button" disabled><span>Rotation</span><small>folgt</small></button>
+    </div>
+  </div>
+
+  <div class="schirm" id="s-bowlliard" hidden>
+    <table id="bogen" aria-label="Wertungsbogen Bowlliard">
+      <thead><tr id="b-kopf"></tr></thead>
+      <tbody><tr class="wuerfe" id="b-wuerfe"></tr><tr class="summen" id="b-summen"></tr></tbody>
+    </table>
+    <div id="ansage" aria-live="polite"></div>
+    <div id="tasten"></div>
+    <div id="ergebnis" hidden>
+      <strong id="punktzahl"></strong>
+      <p class="klein" id="speicher-text" role="status"></p>
+      <div class="reihe">
+        <button class="gruen" id="speichern" type="button">Ergebnis speichern</button>
+        <button class="gruen" id="nochmal" type="button">Neuer Durchgang</button>
+      </div>
+    </div>
+    <div class="reihe">
+      <button class="neben" id="undo" type="button">↩️ Rückgängig</button>
+      <button class="neben" id="zur-wahl" type="button">Spielauswahl</button>
+    </div>
+  </div>
+</main>
+
+<div id="help-overlay" hidden>
+  <div id="help-card" role="dialog" aria-modal="true" aria-label="Hilfe zum Training">
+    <div id="help-head"><span>❓ Hilfe – Training</span><button id="helpCloseBtn" type="button">✕ Schließen</button></div>
+    <div id="help-body">
+      <h3>Anmelden</h3>
+      <ul>
+        <li><b>Vereinsspieler</b> – Namen antippen und die eigene <b>Trainings-PIN</b> eingeben. Das Ergebnis steht danach in CueDesk unter <b>Trainingsspiele</b>.</li>
+        <li><b>Noch keine PIN?</b> In CueDesk unter <b>Mein Konto</b> bei <b>Trainings-PIN</b> festlegen. Bis dahin als <b>Gast</b> spielen.</li>
+        <li>Nach 5 falschen Versuchen ist die PIN 15 Minuten gesperrt.</li>
+        <li><b>Gast</b> – Das Spiel läuft genauso, gespeichert wird nichts.</li>
+        <li><b>Abmelden</b> nicht vergessen. Nach 30 Minuten ohne Eingabe meldet das Tablet von selbst ab.</li>
+      </ul>
+      <h3>Bowlliard: So wird gespielt</h3>
+      <ul>
+        <li>10 Kugeln im Dreieck. Der Anstoß ist frei und zählt nicht; dabei gefallene Kugeln kommen zurück auf den Tisch.</li>
+        <li>Danach geht es mit Ball in Hand im Kopffeld los. Eine Ansage ist nicht nötig, jede versenkte Kugel zählt einen Punkt.</li>
+        <li>Je Frame hast du höchstens zwei Aufnahmen, um alle 10 Kugeln zu versenken. Ein Spiel hat 10 Frames.</li>
+      </ul>
+      <h3>Bowlliard: So wird gezählt</h3>
+      <ul>
+        <li><b>X (Strike)</b> – alle 10 in der ersten Aufnahme: 10 Punkte und dazu die nächsten beiden Aufnahmen.</li>
+        <li><b>/ (Spare)</b> – der Rest in der zweiten Aufnahme: 10 Punkte und dazu die nächste Aufnahme.</li>
+        <li><b>10. Frame</b> – nach einem Strike gibt es zwei Zusatz-Aufnahmen, nach einem Spare eine.</li>
+        <li>Die Summe unter einem Frame erscheint erst, wenn der Bonus feststeht.</li>
+      </ul>
+      <h3>Bedienung</h3>
+      <ul>
+        <li>Nach jeder Aufnahme antippen, wie viele Kugeln darin gefallen sind. Die violette Taste räumt den Rest ab (Strike oder Spare).</li>
+        <li><b>Rückgängig</b> nimmt die letzte Aufnahme zurück, auch nach dem letzten Frame, solange nicht gespeichert ist.</li>
+        <li>Ist die Verbindung beim Speichern weg, schickt das Tablet das Ergebnis nach, sobald sie wieder da ist (bis zu 4 Stunden).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { starten, startseite, trainingAbmelden, trainingAnmelden, trainingMitAnmeldung, trainingSpeichern, trainingSpieler } from "./js/anbindung.ts";
+  import { eintragen, endergebnis, FRAMES, lage, nachSenden, offeneLesen, zeichen, zurueck, zwischenstaende } from "./js/training-regeln.ts";
+  import { neueKennung } from "./js/kennung.ts";
+  import { startIdleAction } from "./js/idle-timeout.js";
+  import { keepScreenAwake } from "./js/wake-lock.js";
+  import { setupFullscreenButton } from "./js/fullscreen.js";
+
+  keepScreenAwake();
+  setupFullscreenButton();
+  await starten();
+
+  const $ = (id) => document.getElementById(id);
+  const LEERLAUF_MS = 30 * 60 * 1000;
+
+  // ---------- Stand ----------
+  // Er ueberlebt ein Neuladen des Tablets (sessionStorage), nicht das
+  // Schliessen. Die PIN wird nirgends abgelegt.
+  const STAND = 'cuedesk-training-stand';
+  let spieler = null;        // { name, sitzung } - sitzung null: Gast
+  let schirm = 'wer';
+  let frames = [];
+  let kennung = null;        // Kennung dieses Durchgangs
+  let speicherStand = 'offen'; // offen | laeuft | gespeichert | spaeter | abgelehnt
+  let ablehnung = '';
+
+  function merken() {
+    try {
+      if (!spieler) sessionStorage.removeItem(STAND);
+      else sessionStorage.setItem(STAND, JSON.stringify({ spieler, schirm, frames, kennung, speicherStand, ablehnung }));
+    } catch { /* Speicher gesperrt: Stand lebt nur auf der Seite */ }
+  }
+  try {
+    const alt = JSON.parse(sessionStorage.getItem(STAND) ?? 'null');
+    if (alt?.spieler && Array.isArray(alt.frames)) {
+      ({ spieler, schirm, frames, kennung, speicherStand, ablehnung } = alt);
+      if (speicherStand === 'laeuft') speicherStand = 'spaeter'; // liegt in der Nachsende-Liste
+    }
+  } catch { /* unlesbar: von vorn */ }
+
+  // ---------- Nachsenden ----------
+  const OFFENE = 'cuedesk-training-offen';
+  let offene = [];           // auch ohne Browser-Speicher benutzbar
+  try { offene = offeneLesen(localStorage.getItem(OFFENE)); } catch { /* gesperrt */ }
+  function offeneSetzen(liste) {
+    offene = liste;
+    try { localStorage.setItem(OFFENE, JSON.stringify(liste)); } catch { /* gesperrt */ }
+  }
+
+  async function offeneSenden() {
+    for (const e of [...offene]) {
+      const fehler = await trainingSpeichern(e).catch(() => ({ code: '', text: '' }));
+      const aktuell = offene.find((x) => x.kennung === e.kennung) ?? e;
+      const eigener = kennung === e.kennung;
+      if (fehler && nachSenden(fehler.code, e.gespieltAm, Date.now()) === 'spaeter') {
+        if (eigener) speicherStand = 'spaeter';
+        continue;
+      }
+      offeneSetzen(offene.filter((x) => x.kennung !== e.kennung));
+      if (!fehler) {
+        if (eigener) speicherStand = 'gespeichert';
+      } else {
+        const grund = fehler.text || 'Keine Verbindung zu CueDesk.';
+        if (eigener) { speicherStand = 'abgelehnt'; ablehnung = grund; }
+        else alert(`Das Bowlliard-Ergebnis von ${e.name} (${e.wert} Punkte) konnte nicht gespeichert werden: ${grund} Bitte notieren.`);
+      }
+      if (aktuell.abgemeldet && !offene.some((x) => x.sitzung === e.sitzung)) await trainingAbmelden(e.sitzung).catch(() => {});
+    }
+    merken();
+    if (schirm === 'bowlliard') zeichnen();
+  }
+  // Immer nur ein Lauf zugleich
+  let kette = Promise.resolve();
+  const senden = () => (kette = kette.then(offeneSenden, offeneSenden));
+  if (offene.length) void senden();
+  setInterval(() => { if (offene.length) void senden(); }, 30000);
+  window.addEventListener('online', () => { if (offene.length) void senden(); });
+
+  async function speichern() {
+    const wert = endergebnis(frames);
+    if (!spieler?.sitzung || wert === null || speicherStand !== 'offen') return;
+    speicherStand = 'laeuft';
+    offeneSetzen([...offene, {
+      sitzung: spieler.sitzung, kennung, spiel: 'bowlliard', wert, daten: { frames },
+      gespieltAm: new Date().toISOString(), name: spieler.name
+    }]);
+    merken();
+    zeichnen();
+    await senden();
+  }
+
+  async function abmelden() {
+    const sitzung = spieler?.sitzung;
+    spieler = null; frames = []; kennung = null; speicherStand = 'offen'; ablehnung = '';
+    zeigen('wer');
+    if (!sitzung) return;
+    // Wartet noch ein Ergebnis, endet die Anmeldung erst nach dem Senden
+    if (offene.some((e) => e.sitzung === sitzung)) {
+      offeneSetzen(offene.map((e) => (e.sitzung === sitzung ? { ...e, abgemeldet: true } : e)));
+    } else {
+      await Promise.race([trainingAbmelden(sitzung).catch(() => {}), new Promise((f) => setTimeout(f, 2000))]);
+    }
+  }
+
+  // Ginge gerade etwas verloren? Dann nachfragen.
+  const ungesichert = () => schirm === 'bowlliard' && frames.length > 0 &&
+    (!lage(frames).fertig || (!!spieler?.sitzung && speicherStand === 'offen'));
+  const verlassenOk = async () => !ungesichert() ||
+    confirmModal('Der Durchgang ist noch nicht gespeichert und geht verloren.', { ok: 'Durchgang verwerfen', abbrechen: 'Weiterspielen', vorsicht: true });
+
+  // ---------- Anzeige ----------
+  function zeigen(neu) {
+    schirm = neu;
+    ['wer', 'spieler', 'pin', 'wahl', 'bowlliard'].forEach((s) => { $('s-' + s).hidden = s !== neu; });
+    $('wer-name').textContent = spieler?.name ?? '';
+    $('abmelden').hidden = !spieler;
+    $('abmelden').textContent = spieler?.sitzung ? 'Abmelden' : 'Beenden';
+    $('hdr-title').textContent = neu === 'bowlliard' ? 'BOWLLIARD' : 'TRAINING';
+    if (neu === 'bowlliard') zeichnen();
+    merken();
+  }
+
+  const mitAnmeldung = trainingMitAnmeldung();
+  $('wer-verein').disabled = !mitAnmeldung;
+  $('wer-text').textContent = mitAnmeldung
+    ? 'Vereinsspieler: Anmelden mit der Trainings-PIN, das Ergebnis wird gespeichert. Gast: Das Spiel läuft genauso, gespeichert wird nichts.'
+    : 'Vereinsspieler können sich nur an einem mit CueDesk verbundenen Tablet anmelden. Als Gast läuft das Spiel genauso, gespeichert wird nichts.';
+
+  // Spielerliste
+  let liste = [];
+  let gewaehlt = null;
+  function listeZeichnen() {
+    const text = $('suche').value.trim().toLowerCase();
+    const treffer = liste.filter((p) => p.name.toLowerCase().includes(text));
+    $('liste').replaceChildren(...treffer.map((p) => {
+      const k = document.createElement('button');
+      k.type = 'button';
+      k.textContent = p.name;
+      if (!p.hat_pin) {
+        k.className = 'ohne';
+        const s = document.createElement('small');
+        s.textContent = 'noch keine PIN';
+        k.append(s);
+      }
+      k.addEventListener('click', () => {
+        if (!p.hat_pin) {
+          alert(`${p.name} hat noch keine Trainings-PIN. Sie wird in CueDesk unter „Mein Konto“ festgelegt. Bis dahin kannst du als Gast spielen.`);
+          return;
+        }
+        gewaehlt = p;
+        pinLeeren('');
+        $('pin-name').textContent = p.name;
+        zeigen('pin');
+      });
+      return k;
+    }));
+  }
+  async function spielerLaden() {
+    const f = $('liste-fehler');
+    $('suche').value = '';
+    liste = [];
+    listeZeichnen();
+    f.hidden = true;
+    zeigen('spieler');
+    try {
+      liste = await trainingSpieler();
+      if (!liste.length) throw new Error('Der Verein hat noch keine Mitglieder angelegt.');
+      listeZeichnen();
+    } catch (e) {
+      f.textContent = 'Die Spielerliste ließ sich nicht laden. ' + (e?.message ?? '');
+      f.hidden = false;
+    }
+  }
+
+  // PIN
+  let pin = '';
+  let pinPrueft = false;
+  function pinZeigen() { $('punkte').textContent = '●'.repeat(pin.length) + '○'.repeat(4 - pin.length); }
+  function pinLeeren(fehler) { pin = ''; $('pin-fehler').textContent = fehler; pinZeigen(); }
+  async function pinTaste(z) {
+    if (pinPrueft) return;
+    if (z === 'weg') { pin = pin.slice(0, -1); pinZeigen(); return; }
+    if (pin.length >= 4) return;
+    pin += z;
+    $('pin-fehler').textContent = '';
+    pinZeigen();
+    if (pin.length < 4) return;
+    pinPrueft = true;
+    const person = gewaehlt;
+    const antwort = await trainingAnmelden(person.id, pin).catch(() => ({ fehler: 'CueDesk ist nicht erreichbar.' }));
+    pinPrueft = false;
+    pinLeeren(antwort.fehler ?? '');
+    if (antwort.fehler) return;
+    // Inzwischen auf "Zurueck" getippt: Anmeldung gleich wieder beenden
+    if (schirm !== 'pin' || gewaehlt !== person) { void trainingAbmelden(antwort.sitzung).catch(() => {}); return; }
+    spieler = { name: antwort.name, sitzung: antwort.sitzung };
+    zeigen('wahl');
+  }
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'weg'].forEach((z) => {
+    const k = document.createElement(z ? 'button' : 'span');
+    if (z) {
+      k.type = 'button';
+      k.textContent = z === 'weg' ? '⌫' : z;
+      if (z === 'weg') k.setAttribute('aria-label', 'Letzte Ziffer löschen');
+      k.addEventListener('click', () => void pinTaste(z));
+    }
+    $('ziffern').append(k);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (schirm !== 'pin') return;
+    if (/^[0-9]$/.test(e.key)) void pinTaste(e.key);
+    else if (e.key === 'Backspace') void pinTaste('weg');
+  });
+
+  // Bowlliard
+  function neuerDurchgang() {
+    frames = []; kennung = neueKennung(); speicherStand = 'offen'; ablehnung = '';
+    zeigen('bowlliard');
+  }
+  const zelle = (art, text, dran) => {
+    const z = document.createElement(art);
+    z.textContent = text;
+    if (dran) z.className = 'dran';
+    return z;
+  };
+  function zeichnen() {
+    const l = lage(frames);
+    const staende = zwischenstaende(frames);
+    const nrn = Array.from({ length: FRAMES }, (_, i) => i);
+    const dran = (i) => !l.fertig && i === l.frame;
+    $('b-kopf').replaceChildren(...nrn.map((i) => zelle('th', String(i + 1), false)));
+    $('b-wuerfe').replaceChildren(...nrn.map((i) => zelle('td', frames[i] ? zeichen(frames[i]).join(' ') : '', dran(i))));
+    $('b-summen').replaceChildren(...nrn.map((i) => zelle('td', staende[i] ?? '', dran(i))));
+
+    $('ansage').textContent = l.fertig ? 'Endergebnis'
+      : `Frame ${l.frame + 1} · ${l.aufnahme + 1}. Aufnahme · ${l.rest} ${l.rest === 1 ? 'Kugel' : 'Kugeln'} auf dem Tisch – wie viele sind gefallen?`;
+    $('tasten').hidden = l.fertig;
+    $('tasten').replaceChildren(...(l.fertig ? [] : Array.from({ length: 11 }, (_, n) => {
+      const k = document.createElement('button');
+      k.type = 'button';
+      k.textContent = String(n);
+      k.disabled = n > l.rest;
+      if (n === l.rest) {
+        k.className = 'alles';
+        const s = document.createElement('small');
+        s.textContent = zeichen([...(l.aufnahme ? frames[l.frame] : []), n]).at(-1) === 'X' ? 'Strike' : 'Spare';
+        k.append(s);
+      }
+      k.addEventListener('click', () => { frames = eintragen(frames, n); merken(); zeichnen(); });
+      return k;
+    })));
+
+    const angemeldet = !!spieler?.sitzung;
+    $('ergebnis').hidden = !l.fertig;
+    $('punktzahl').textContent = String(endergebnis(frames) ?? '');
+    $('speichern').hidden = !angemeldet || !['offen', 'laeuft'].includes(speicherStand);
+    $('speichern').disabled = speicherStand === 'laeuft';
+    $('speichern').textContent = speicherStand === 'laeuft' ? 'Wird gespeichert …' : 'Ergebnis speichern';
+    $('nochmal').hidden = angemeldet && ['offen', 'laeuft'].includes(speicherStand);
+    $('speicher-text').textContent = !angemeldet ? 'Als Gast gespielt, das Ergebnis wird nicht gespeichert.'
+      : speicherStand === 'gespeichert' ? 'Gespeichert. In CueDesk steht es unter „Trainingsspiele“.'
+      : speicherStand === 'spaeter' ? 'Keine Verbindung. Das Tablet schickt das Ergebnis nach, sobald CueDesk wieder erreichbar ist.'
+      : speicherStand === 'abgelehnt' ? `Nicht gespeichert: ${ablehnung} Bitte das Ergebnis notieren.`
+      : 'Stimmt alles? Mit „Rückgängig“ lässt sich die letzte Aufnahme noch ändern.';
+    $('undo').disabled = frames.length === 0 || speicherStand !== 'offen';
+  }
+
+  // ---------- Knoepfe ----------
+  $('wer-verein').addEventListener('click', () => void spielerLaden());
+  $('wer-gast').addEventListener('click', () => { spieler = { name: 'Gast', sitzung: null }; zeigen('wahl'); });
+  $('suche').addEventListener('input', listeZeichnen);
+  document.querySelector('[data-zurueck]').addEventListener('click', () => zeigen('wer'));
+  $('pin-zurueck').addEventListener('click', () => { gewaehlt = null; pinLeeren(''); zeigen('spieler'); });
+  $('spiel-bowlliard').addEventListener('click', neuerDurchgang);
+  $('undo').addEventListener('click', () => { frames = zurueck(frames); merken(); zeichnen(); });
+  $('speichern').addEventListener('click', () => void speichern());
+  $('nochmal').addEventListener('click', neuerDurchgang);
+  $('zur-wahl').addEventListener('click', async () => { if (await verlassenOk()) { frames = []; zeigen('wahl'); } });
+  $('abmelden').addEventListener('click', async () => { if (await verlassenOk()) await abmelden(); });
+  $('home-btn').addEventListener('click', async () => {
+    if (!(await verlassenOk())) return;
+    await abmelden();
+    window.location.href = startseite();
+  });
+  $('helpBtn').addEventListener('click', () => { $('help-overlay').hidden = false; });
+  $('helpCloseBtn').addEventListener('click', () => { $('help-overlay').hidden = true; });
+  $('help-overlay').addEventListener('click', (e) => { if (e.target === $('help-overlay')) $('help-overlay').hidden = true; });
+
+  // Vergessenes Abmelden: ein fertiges Ergebnis noch speichern, dann abmelden
+  startIdleAction(async () => {
+    if (spieler) {
+      await speichern();
+      await abmelden();
+    }
+    window.location.href = startseite();
+  }, LEERLAUF_MS);
+
+  const uhr = () => { $('clock').textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
+  uhr();
+  setInterval(uhr, 10000);
+
+  // "spieler" und "pin" beginnen nach einem Neuladen von vorn
+  zeigen(spieler && ['wahl', 'bowlliard'].includes(schirm) ? schirm : 'wer');
+</script>
+</body>
+</html>

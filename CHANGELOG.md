@@ -1,5 +1,15 @@
 # Änderungen an CueDesk
 
+## 0.21.0 – 25.12.2026
+
+- Neu am Tablet: **Training**, eine dritte Kachel neben **8/9/10-Ball** und **14.1 endlos**. Den Anfang macht **Bowlliard** (10 Frames, gezählt wie beim Bowling, höchstens 300 Punkte). Equal Offense, Progressive X-Ball, One Pocket und Rotation folgen.
+- Vereinsspieler melden sich am Tablet mit ihrer **Trainings-PIN** an, dann wird das Ergebnis gespeichert. Gäste spielen genauso, gespeichert wird nichts. Fällt die Verbindung aus, schickt das Tablet das Ergebnis nach (bis zu 4 Stunden).
+- **Mein Konto**: neuer Abschnitt **Trainings-PIN** (4 Ziffern). Vergessene PINs setzt der Vereins-Administrator auf der Seite **Spieler** zurück.
+- Neuer Reiter **Trainingsspiele** mit Bestwert, Schnitt, Entwicklung und allen Durchgängen. Jeder sieht nur sich selbst, Vereins-Administrator und Sportwart sehen alle. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.
+- Auskunft, Vereins-Export und das Zusammenführen doppelter Spieler berücksichtigen die Trainingsspiele; die Datenschutzerklärung ist ergänzt.
+- Die Offline-Fassung der Scoreboards enthält das Training ebenfalls, dort nur als Gast.
+- Braucht eine Datenbank-Migration (Tabellen `trainings_pin`, `trainings_sitzung`, `trainingsspiele`).
+
 ## 0.20.0 – 10.12.2026
 
 - Zuschauen und öffentlicher Link: **Als Nächstes** rechnet jetzt genauso wie **Nächste Spiele** am Fernseher. Gleiche Reihenfolge (bei Gruppen Runde für Runde, Einstellung **Reihenfolge** beachtet, KO-Runde danach, Liga nach Begegnung), dazu Gruppe bzw. Begegnung, „bereit“ oder „… spielt an Tisch 2“ und offene Stichkämpfe ganz oben. Weiterhin drei Spiele.

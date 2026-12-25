@@ -42,7 +42,8 @@ Der **Rating-Startwert** hilft bei neuen Spielern, die schon gut spielen; sonst 
 ## Auskunft und Löschen
 
 - **Auskunft**: Unter **Auskunft über alle gespeicherten Daten** gibt es ein PDF und eine JSON-Datei mit allem, was CueDesk zu diesem Spieler speichert (Art. 15 und 20 DSGVO). Mitglieder mit Konto finden dasselbe selbst unter **Mein Konto → Meine Daten**.
-- **Spieler löschen** entfernt einen Spieler ganz. Hat er schon Partien, bleibt er erhalten und wird auf **Ausgetreten** gesetzt.
+- **Spieler löschen** entfernt einen Spieler ganz. Hat er schon Partien, bleibt er erhalten und wird auf **Ausgetreten** gesetzt. Hat er nur Trainingsspiele, werden sie mit gelöscht; die Rückfrage nennt die Zahl.
+- **Trainings-PIN zurücksetzen** (nur Vereins-Administrator) löscht eine vergessene PIN; der Knopf erscheint nur, wenn der Spieler eine festgelegt hat. Die PIN selbst kann niemand sehen.
 - **Anonymisieren** (nur Vereins-Administrator) ersetzt den Namen durch „Ehemaliger Spieler …“ und löscht die persönlichen Angaben. Die Ergebnisse bleiben, damit Tabellen und Rating stimmen. Das lässt sich nicht rückgängig machen.
 
 ## Doppelten Eintrag übernehmen
@@ -50,7 +51,7 @@ Der **Rating-Startwert** hilft bei neuen Spielern, die schon gut spielen; sonst 
 Steht derselbe Spieler zweimal in der Liste, zum Beispiel nach einem Import unter anderem Namen oder als doppelt angelegter Gast, führt der Vereins-Administrator beide Einträge zusammen:
 
 1. Unter **Spieler** den Eintrag öffnen, der bleiben soll.
-2. Im Kasten **Doppelten Eintrag übernehmen** den doppelten Eintrag wählen. Darunter steht, was übernommen wird: Turniere, Partien, Kader, Einwilligungen und eine Konto-Verknüpfung.
+2. Im Kasten **Doppelten Eintrag übernehmen** den doppelten Eintrag wählen. Darunter steht, was übernommen wird: Turniere, Partien, Kader, Einwilligungen und eine Konto-Verknüpfung. Trainingsspiele ziehen ebenfalls um.
 3. **Zusammenführen** fragt nach dem Schutzwort. Danach gehört alles zum bleibenden Eintrag, der doppelte ist gelöscht. Das lässt sich nicht rückgängig machen.
 
 Mit umgestellt werden auch die Turniere selbst: Setzlisten, Reihungen, der Gegner-Kader eines Liga-Spieltags und die Kapitäne eines Teamvergleichs zeigen danach auf den bleibenden Eintrag. Vertrauliche Angaben des bleibenden Eintrags gelten weiter, leere Felder werden aus dem doppelten ergänzt. Den Rating-Stand danach unter **Rating** mit **Jetzt neu berechnen** auffrischen.

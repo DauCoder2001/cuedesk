@@ -22,6 +22,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { leisteZeigen } from './hinweisleiste';
 import { PROTOKOLL_ANZAHL, protokollErgaenzen, protokollLesen, protokollSchluessel } from './protokoll-offline';
+import type { Offen } from './training-regeln';
 import { VERALTET_NACH_MS } from '../../src/live';
 import { spieltagGesamt } from '../../src/zuschauen';
 import type { SpieltagGesamt } from '../../src/zuschauen';
@@ -320,6 +321,54 @@ async function nichtGekoppelt(ergebnis: string): Promise<string | null> {
     ergebnis +
     ') oder das Tablet neu koppeln und danach noch einmal auf „Neues Spiel“ tippen.'
   );
+}
+
+// ---------- Trainingsspiele (Training.html) ----------
+//
+// Vereinsspieler melden sich mit ihrer Trainings-PIN an; das geht nur am
+// gekoppelten Tablet. Das Tablet bleibt dabei als Geraet angemeldet, die PIN
+// pruefen und die Ergebnisse speichern Datenbankfunktionen.
+
+export function trainingMitAnmeldung(): boolean {
+  return betriebsart === 'angebunden' && geraetKonto !== null;
+}
+
+export type TrainingsSpieler = { id: string; name: string; hat_pin: boolean };
+
+export async function trainingSpieler(): Promise<TrainingsSpieler[]> {
+  if (!geraetKonto) return [];
+  const { data, error } = await geraetKonto.supabase.rpc('training_spieler');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as TrainingsSpieler[];
+}
+
+export async function trainingAnmelden(
+  person: string,
+  pin: string
+): Promise<{ sitzung: string; name: string } | { fehler: string }> {
+  const nichtDa = { fehler: 'CueDesk ist nicht erreichbar. Bitte noch einmal versuchen oder als Gast spielen.' };
+  if (!geraetKonto) return nichtDa;
+  const { data, error } = await geraetKonto.supabase.rpc('training_anmelden', { p_person: person, p_pin: pin });
+  if (error || !data) return nichtDa;
+  return data as { sitzung: string; name: string } | { fehler: string };
+}
+
+// null = gespeichert; sonst Code und Text (Code leer: keine Verbindung)
+export async function trainingSpeichern(e: Offen): Promise<{ code: string; text: string } | null> {
+  if (!geraetKonto) return { code: '', text: 'Keine Verbindung zu CueDesk.' };
+  const { error } = await geraetKonto.supabase.rpc('training_speichern', {
+    p_sitzung: e.sitzung,
+    p_kennung: e.kennung,
+    p_spiel: e.spiel,
+    p_wert: e.wert,
+    p_daten: e.daten,
+    p_gespielt_am: e.gespieltAm
+  });
+  return error ? { code: error.code ?? '', text: error.message } : null;
+}
+
+export async function trainingAbmelden(sitzung: string): Promise<void> {
+  if (geraetKonto) await geraetKonto.supabase.rpc('training_abmelden', { p_sitzung: sitzung });
 }
 
 // Wohin "Startseite" fuehrt

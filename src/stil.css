@@ -542,6 +542,7 @@ h2 small.hinweis { font-weight: 400; font-size: 14px; margin-left: 6px; }
 }
 .spielknopf.vierzehn { background: #27ae60; }
 .spielknopf.pool { background: #e67e22; }
+.spielknopf.training { background: #534ab7; }
 
 /* 14.1-Statistik */
 .statkopf { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
