@@ -31,9 +31,10 @@ Gespielt wird mit 10 Kugeln und gezählt wie beim Bowling, höchstens 300 Punkte
 
 - **Strike (X)**: alle 10 in der ersten Aufnahme, dazu zählen die nächsten beiden Aufnahmen.
 - **Spare (/)**: der Rest in der zweiten Aufnahme, dazu zählt die nächste Aufnahme.
+- **Fehler (-)**: in dieser Aufnahme ist keine Kugel gefallen.
 - **10. Frame**: nach einem Strike gibt es zwei Zusatz-Aufnahmen, nach einem Spare eine.
 
-Nach jeder Aufnahme tippst du an, wie viele Kugeln gefallen sind; den Rest rechnet das Tablet. **Rückgängig** nimmt die letzte Aufnahme zurück. Nach dem 10. Frame übernimmt **Ergebnis speichern** das Ergebnis, danach lässt es sich nicht mehr ändern. Ist gerade keine Verbindung da, schickt das Tablet es nach, sobald CueDesk wieder erreichbar ist (bis zu 4 Stunden).
+Nach jeder Aufnahme tippst du an, **wie viele Kugeln noch auf dem Tisch liegen** – wie bei 14.1 endlos. Sind von 10 Kugeln 3 gefallen, ist das die **7**. Die violette **0** heißt: alles abgeräumt. Die Taste mit **Fehler** heißt: keine Kugel gefallen. Den Rest rechnet das Tablet. **Rückgängig** nimmt die letzte Aufnahme zurück. Nach dem 10. Frame übernimmt **Ergebnis speichern** das Ergebnis, danach lässt es sich nicht mehr ändern. Ist gerade keine Verbindung da, schickt das Tablet es nach, sobald CueDesk wieder erreichbar ist (bis zu 4 Stunden).
 
 ## Ergebnisse ansehen
 

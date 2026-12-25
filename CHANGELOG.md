@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.21.1 – 25.12.2026
+
+- **Bowlliard, Eingabe wie bei 14.1 endlos**: Angetippt wird jetzt, wie viele Kugeln **noch auf dem Tisch liegen**, nicht mehr, wie viele gefallen sind. Die violette **0** ist Strike oder Spare, die Taste mit **Fehler** heißt keine Kugel. Schon gespeicherte Ergebnisse bleiben unverändert.
+- **Bowlliard, Wertungsbogen**: Jede Aufnahme hat ihr eigenes Feld, der 10. Frame hat drei und ist breiter. Darunter steht eine kleine Legende.
+
 ## 0.21.0 – 25.12.2026
 
 - Neu am Tablet: **Training**, eine dritte Kachel neben **8/9/10-Ball** und **14.1 endlos**. Den Anfang macht **Bowlliard** (10 Frames, gezählt wie beim Bowling, höchstens 300 Punkte). Equal Offense, Progressive X-Ball, One Pocket und Rotation folgen.

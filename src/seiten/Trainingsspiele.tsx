@@ -177,7 +177,7 @@ export default function Trainingsspiele() {
               <thead>
                 <tr>
                   <th>Datum</th>
-                  <th title="X = Strike, / = Spare, - = keine Kugel">Frames</th>
+                  <th title="X = Strike, / = Spare, - = Fehler (keine Kugel gefallen)">Frames</th>
                   <th className="rechts">Punkte</th>
                 </tr>
               </thead>
