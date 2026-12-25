@@ -3,8 +3,11 @@
 // Je Board entsteht eine einzige HTML-Datei mit allem eingebettet, wie
 // frueher bei Pool-TS (Git_Standalone). So laufen die Boards auf GitHub Pages
 // und auch direkt als Datei vom Tablet, ohne Server. Gebaut wird mit
-// VITE_NUR_OFFLINE=1: anbindung.ts bleibt immer offline, die Datenbank ist
-// nicht enthalten. Die Namen bleiben die alten (index_pool.html,
+// VITE_NUR_OFFLINE=1: anbindung.ts bleibt immer offline, der Zugang zur
+// Datenbank ist nicht enthalten. Einzige Ausnahme: Startseite und Training
+// lesen einen Ja/Nein-Schalter der Konsole (scoreboards/js/offline-schalter.ts).
+// Dafuer braucht der Bau SCHALTER_URL und SCHALTER_KEY (oeffentlicher
+// Schluessel); fehlen sie, bleibt Training in der Offline-Fassung aus. Die Namen bleiben die alten (index_pool.html,
 // index141.html), damit Lesezeichen auf den Tablets weiter stimmen.
 //
 // Ergebnis im Ordner offline/; der Workflow scoreboards-offline.yml legt ihn
@@ -39,6 +42,17 @@ const BEIGABEN = [
   ['scoreboards/offline-repo/.nojekyll', '.nojekyll']
 ];
 
+// Genau diese eine Adresse darf in den Seiten SCHALTER_SEITEN stehen
+const { SCHALTER_URL = '', SCHALTER_KEY = '' } = process.env;
+if (SCHALTER_KEY && !SCHALTER_KEY.startsWith('sb_publishable_')) {
+  console.error('SCHALTER_KEY ist kein öffentlicher Schlüssel (sb_publishable_...).');
+  process.exit(1);
+}
+const schalterAdresse = SCHALTER_URL && SCHALTER_KEY
+  ? `${SCHALTER_URL}/rest/v1/oeffentliche_schalter?name=eq.offline_training&select=an` : '';
+if (!schalterAdresse) console.warn('SCHALTER_URL oder SCHALTER_KEY fehlt: Training bleibt in dieser Offline-Fassung aus.');
+const SCHALTER_SEITEN = ['index.html', 'index_training.html'];
+
 await rm(ziel, { recursive: true, force: true });
 await rm(zwischen, { recursive: true, force: true });
 await mkdir(ziel, { recursive: true });
@@ -50,7 +64,11 @@ for (const [datei] of SEITEN) {
     envDir: zwischen, // leer - es wird keine .env gelesen
     base: './',
     logLevel: 'warn',
-    define: { 'import.meta.env.VITE_NUR_OFFLINE': JSON.stringify('1') },
+    define: {
+      'import.meta.env.VITE_NUR_OFFLINE': JSON.stringify('1'),
+      'import.meta.env.VITE_SCHALTER_ADRESSE': JSON.stringify(schalterAdresse),
+      'import.meta.env.VITE_SCHALTER_SCHLUESSEL': JSON.stringify(schalterAdresse ? SCHALTER_KEY : '')
+    },
     plugins: [viteSingleFile()],
     build: {
       outDir: join(zwischen, datei),
@@ -86,11 +104,15 @@ for (const [datei, neu] of SEITEN) {
 for (const [von, nach] of BEIGABEN) await copyFile(join(wurzel, von), join(ziel, nach));
 await rm(zwischen, { recursive: true, force: true });
 
-// Pruefung: keine Datenbank, keine nachgeladenen Dateien
+// Pruefung: keine Datenbank ausser dem Schalter, keine nachgeladenen Dateien
 const fehler = [];
 for (const name of await readdir(ziel)) {
   if (!name.endsWith('.html')) continue;
-  const text = await readFile(join(ziel, name), 'utf8');
+  let text = await readFile(join(ziel, name), 'utf8');
+  if (schalterAdresse && SCHALTER_SEITEN.includes(name)) {
+    if (!text.includes(schalterAdresse)) fehler.push(`${name}: fragt den Schalter für Training nicht ab`);
+    text = text.split(schalterAdresse).join('');
+  }
   if (text.includes('supabase.co')) fehler.push(`${name}: enthält eine Datenbankadresse`);
   if (/(src|href)="[^"]*assets\//.test(text)) fehler.push(`${name}: lädt Dateien aus assets/ nach`);
   if (/<script[^>]+src="(?!https?:)/.test(text)) fehler.push(`${name}: bindet ein Skript als Datei ein`);

@@ -27,9 +27,17 @@ Die **Konsole** ist nur für Super-Admins, also den Betreiber von CueDesk. Sie g
 - **Aufräumen**: verwaiste Daten finden und entfernen. Tischstände, die 48 Stunden unverändert sind, löscht CueDesk ohnehin jede Nacht.
 - **Protokoll**: alle Aktionen der Super-Admins.
 - **Super-Admins**: weitere Super-Admins ernennen oder entfernen.
+- **Trainingsspiele**: legt fest, ob die Offline-Scoreboards den Knopf **Training** zeigen (siehe unten).
 
 Reißt beim Öffnen die Verbindung kurz ab, fragt die Konsole einmal selbst nach. Steht danach „Keine Verbindung zum Server“ da, die Seite neu laden.
 
 ## Scoreboards offline
 
 Die Offline-Fassung der Scoreboards (daucoder2001.github.io/scoreboards; scoreboards.cuedesk.de leitet über das Repo scoreboards-weiterleitung dorthin weiter) entsteht automatisch: Nach jedem Push, der die Scoreboards ändert, baut der Workflow **Scoreboards offline** auf GitHub sie neu und legt sie ab.
+
+Ob dort **Training** angeboten wird, stellst du unter **Trainingsspiele** mit **Auch in den Offline-Scoreboards anzeigen** ein. Der Haken wirkt sofort und gilt für alle Tablets mit den Offline-Scoreboards, unabhängig von den Vereinen; am Anfang ist er aus.
+
+- Ein Tablet übernimmt die Einstellung beim nächsten Öffnen oder Neuladen. Ohne Internet gilt der letzte bekannte Stand; hat ein Tablet noch nie nachgefragt, fehlt der Knopf.
+- Ist das Training aus, lässt sich ein laufender Durchgang noch zu Ende spielen.
+- Es zählt nur der Haken auf **app.cuedesk.de**, nicht der in der Testfassung.
+- Mit CueDesk verbundene Tablets richten sich nach der Einstellung ihres Vereins auf der Seite **System**.

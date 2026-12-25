@@ -1,7 +1,7 @@
 # Billard-Scoreboards (Standalone)
 
 Offline-Scoreboards für Pool (8/9/10-Ball) und 14.1 endlos — je Board eine
-einzige HTML-Datei, kein Server, keine Installation. Der Spielstand wird lokal
+einzige HTML-Datei, kein eigener Server, keine Installation. Der Spielstand wird lokal
 im Browser (localStorage) gespeichert, beim 8/9/10-Ball-Scoreboard dazu das
 Protokoll der letzten 10 beendeten Spiele je Tisch.
 
@@ -11,7 +11,7 @@ dorthin weiter) und ein Scoreboard wählen:
 
 - **8/9/10-Ball** → `index_pool.html`
 - **14.1 endlos** → `index141.html`
-- **Training** → `index_training.html` (Bowlliard, Equal Offense, Progressive X-Ball, One Pocket, Rotation; ohne CueDesk nur als Gast, gespeichert wird nichts)
+- **Training** → `index_training.html` (Bowlliard, Equal Offense, Progressive X-Ball, One Pocket, Rotation; ohne CueDesk nur als Gast, gespeichert wird nichts). Der Knopf erscheint nur, wenn der Betreiber das Training eingeschaltet hat; das fragen Startseite und Training beim Öffnen ab, ohne Internet gilt der letzte bekannte Stand.
 
 Über das Haus-Symbol oben links geht es zurück zur Startseite.
 

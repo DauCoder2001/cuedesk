@@ -1,5 +1,12 @@
 # Änderungen an CueDesk
 
+## 0.27.0 – 25.12.2026
+
+- **Konsole, Trainingsspiele**: Der Super-Admin schaltet mit **Auch in den Offline-Scoreboards anzeigen** das Training in den Offline-Scoreboards an und aus. Am Anfang ist es **aus**. Jedes Umschalten steht im Protokoll.
+- Tablets übernehmen die Einstellung beim nächsten Öffnen. Ohne Internet gilt der letzte bekannte Stand. Es zählt nur der Schalter auf app.cuedesk.de.
+- Die Datenschutzerklärung nennt die Abfrage der Offline-Scoreboards.
+- Braucht eine Datenbank-Migration (Tabelle `oeffentliche_schalter`, Funktion `offline_training_setzen`).
+
 ## 0.26.0 – 25.12.2026
 
 - **Training, Gastname**: Mit **✏️** neben dem Namen lässt sich für einen Gast ein Name mit höchstens 16 Zeichen eintragen. Er steht im Spielfeld, bei „Wer stößt an?“ und in der Kopfzeile, bis zum Abmelden oder zu einem anderen Gegner.

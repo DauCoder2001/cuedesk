@@ -230,8 +230,8 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
 <main>
   <div class="schirm" id="s-gesperrt" hidden>
-    <h1>Training ist in diesem Verein nicht freigeschaltet</h1>
-    <p class="klein">Freischalten kann es der Vereins-Administrator in CueDesk auf der Seite „System“. Über 🏠 geht es zurück zur Spielauswahl.</p>
+    <h1 id="gesperrt-titel">Training ist in diesem Verein nicht freigeschaltet</h1>
+    <p class="klein" id="gesperrt-text">Freischalten kann es der Vereins-Administrator in CueDesk auf der Seite „System“. Über 🏠 geht es zurück zur Spielauswahl.</p>
   </div>
 
   <div class="schirm" id="s-wer" hidden>
@@ -422,7 +422,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 </div>
 
 <script type="module">
-  import { starten, startseite, trainingAbmelden, trainingAnmelden, trainingEreignis, trainingGesperrt, trainingMelden, trainingMitAnmeldung, trainingSpeichern, trainingSpieler, trainingStand } from "./js/anbindung.ts";
+  import { starten, startseite, TRAINING_OFFLINE, trainingAbmelden, trainingAnfangsGesperrt, trainingAnmelden, trainingEreignis, trainingGesperrt, trainingMelden, trainingMitAnmeldung, trainingSpeichern, trainingSpieler, trainingStand } from "./js/anbindung.ts";
   import {
     eintragen, endenDanach, endergebnis, FRAMES, istSerie, KLASSE_MAX, KLASSE_MIN, kugelnVonBis, lage, LEER, mitVorzeichen, nachSenden, offeneLesen, partieAus, partieStand, RACK_KUGELN, RACKS,
     rotationRacks, satzFertig, satzStand, SATZ, sitzungen, standNach, standText, STUFEN, stufenStand, VERSUCHE, weiter, ZIEL, zeichen, zurueck, zwischenstaende
@@ -647,7 +647,12 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     merken();
     if (schirm === 'spiel') zeichnen();
   }
-  let gesperrt = false; // vom Verein gesperrt (Seite "System")
+  // Vom Verein gesperrt (Seite "System"), in der Offline-Fassung vom Super-Admin
+  let gesperrt = trainingAnfangsGesperrt();
+  if (TRAINING_OFFLINE) {
+    $('gesperrt-titel').textContent = 'Training ist hier zurzeit nicht verfügbar';
+    $('gesperrt-text').textContent = 'Über 🏠 geht es zurück zur Spielauswahl.';
+  }
   function zeigen(neu) {
     if (gesperrt && ['wer', 'spieler', 'pin'].includes(neu)) neu = 'gesperrt';
     schirm = neu;
@@ -1154,6 +1159,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   setInterval(uhr, 10000);
 
   // Nach einem Neuladen geht ein Durchgang weiter, alles davor beginnt neu
+  if (gesperrt && schirm !== 'spiel') spieler = null;
   zeigen(!spieler ? 'wer' : schirm === 'spiel' ? 'spiel' : 'wahl');
   void sperrePruefen();
   void ereignisPruefen();

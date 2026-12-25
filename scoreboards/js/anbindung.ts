@@ -21,6 +21,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { leisteZeigen } from './hinweisleiste';
+import { NUR_OFFLINE, trainingAbfragen, trainingGemerkt } from './offline-schalter';
 import { PROTOKOLL_ANZAHL, protokollErgaenzen, protokollLesen, protokollSchluessel } from './protokoll-offline';
 import type { Offen, Stand } from './training-regeln';
 import { VERALTET_NACH_MS } from '../../src/live';
@@ -334,9 +335,21 @@ export function trainingMitAnmeldung(): boolean {
   return betriebsart === 'angebunden' && geraetKonto !== null;
 }
 
-// Hat der Verein die Trainingsspiele gesperrt (Seite "System")? Offline gibt es
-// keinen Verein, dort ist Training immer moeglich. null: nicht feststellbar.
+// Offline-Fassung: Bis zur ersten Antwort gilt der gemerkte Stand
+export const TRAINING_OFFLINE = NUR_OFFLINE;
+export function trainingAnfangsGesperrt(): boolean {
+  return NUR_OFFLINE && !trainingGemerkt();
+}
+
+// Hat der Verein die Trainingsspiele gesperrt (Seite "System")? In der
+// Offline-Fassung entscheidet der Schalter der Konsole; ein Tablet ohne
+// Kopplung hat keinen Verein, dort ist Training immer moeglich.
+// null: nicht feststellbar.
 export async function trainingGesperrt(): Promise<boolean | null> {
+  if (NUR_OFFLINE) {
+    const an = await trainingAbfragen();
+    return an === null ? null : !an;
+  }
   if (!verbindung) return false;
   const { data, error } = await verbindung.supabase
     .from('vereine')

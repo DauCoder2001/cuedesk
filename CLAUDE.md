@@ -35,7 +35,9 @@ Firebase-Projekt "Pool-TS" ab. Mandantenfaehig, ein Verein je `verein_id`.
 - Datenbankzugriffe laufen nur ueber `scoreboards/js/anbindung.ts`. Sie bietet
   dieselben Funktionen wie frueher Firebase (`ref`, `set`, `onValue`, ...) und
   entscheidet selbst: gekoppeltes Tablet = angebunden, sonst offline.
-  Mit `VITE_NUR_OFFLINE=1` gebaut ist sie immer offline.
+  Mit `VITE_NUR_OFFLINE=1` gebaut ist sie immer offline. Einzige Ausnahme:
+  `scoreboards/js/offline-schalter.ts` liest ohne Anmeldung den Schalter der
+  Konsole, ob Training angeboten wird.
 - Aenderungen am Scoreboard-Code klein halten und begruenden; die Datei muss
   angebunden **und** offline funktionieren.
 - Klassische Skripte als `type="module"` einbinden, sonst fehlen sie nach dem

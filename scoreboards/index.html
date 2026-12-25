@@ -39,6 +39,7 @@
     h1 { font-size: 6vmin; margin: 0 0 1vmin; text-align: center; text-shadow: 0 0.3vmin 0.8vmin rgba(0,0,0,.40); }
     .sub { color: #eaf3fb; font-size: 3vmin; margin-bottom: 6vmin; text-align: center; text-shadow: 0 0.2vmin 0.6vmin rgba(0,0,0,.35); }
     .boards { display: flex; gap: 4vmin; flex-wrap: wrap; justify-content: center; }
+    .board-btn[hidden] { display: none; }
     .board-btn {
       font-size: 4.5vmin; font-weight: bold; padding: 4vmin 6vmin; border-radius: 2vmin;
       border: none; cursor: pointer; color: #fff; line-height: 1.2;
@@ -57,7 +58,7 @@
   <div class="boards">
     <a class="board-btn" style="background:#e67e22" href="Pool_Scoreboard.html">🎱 8/9/10-Ball</a>
     <a class="board-btn" style="background:#27ae60" href="14.1_Scoreboard.html">🎯 14.1 endlos</a>
-    <a class="board-btn" style="background:#534ab7" href="Training.html">🏋️ Training</a>
+    <a class="board-btn" id="training" style="background:#534ab7" href="Training.html">🏋️ Training</a>
   </div>
 
   <!-- Tuch-Sponsor: Z9 Billiard Cloth (Tuch "Ocean Blue") -->
@@ -68,6 +69,16 @@
       <text x="315" y="355" font-family="Arial, sans-serif" font-size="22" text-anchor="middle" fill="#000000">&#174;</text>
     </svg>
   </div>
+
+  <script type="module">
+    // Offline-Fassung: Training nur, wenn der Super-Admin es eingeschaltet hat
+    import { NUR_OFFLINE, trainingAbfragen, trainingGemerkt } from './js/offline-schalter.ts';
+    if (NUR_OFFLINE) {
+      const kachel = document.getElementById('training');
+      kachel.hidden = !trainingGemerkt();
+      void trainingAbfragen().then((an) => { if (an !== null) kachel.hidden = !an; });
+    }
+  </script>
 
 </body>
 </html>

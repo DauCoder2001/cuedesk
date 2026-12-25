@@ -40,6 +40,9 @@ export type MeinVerein = {
   rollen: Rolle[];
 };
 
+// Ohne Anmeldung lesbar, geaendert nur ueber offline_training_setzen
+export type OeffentlicherSchalter = { name: string; an: boolean };
+
 export type SystemProtokoll = {
   id: number;
   zeit: string;
@@ -510,6 +513,7 @@ export type Database = {
       geraete_training: Tabelle<GeraetTraining, never, never>;
       mannschaften: Tabelle<Mannschaft, Partial<Mannschaft> & Pick<Mannschaft, 'verein_id' | 'name' | 'saison'>>;
       system_protokoll: Tabelle<SystemProtokoll, never, never>;
+      oeffentliche_schalter: Tabelle<OeffentlicherSchalter, never, never>;
       support_freigaben: Tabelle<SupportFreigabe, never, never>;
       system_ereignisse: Tabelle<SystemEreignis, never, never>;
       mannschaft_spieler: Tabelle<
@@ -543,6 +547,7 @@ export type Database = {
       meine_vereine: { Args: Record<string, never>; Returns: MeinVerein[] };
       support_freigeben: { Args: { p_verein: string; p_tage: number }; Returns: string };
       support_beenden: { Args: { p_verein: string }; Returns: undefined };
+      offline_training_setzen: { Args: { p_an: boolean }; Returns: undefined };
       systemadmin_setzen: { Args: { p_email: string; p_ja: boolean }; Returns: undefined };
       verein_anlegen: { Args: { p_name: string; p_kurzname: string; p_slug: string; p_test: boolean }; Returns: string };
       verein_sperren: { Args: { p_verein: string; p_grund: string }; Returns: undefined };

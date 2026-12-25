@@ -58,7 +58,9 @@ const AKTION_TEXT: Record<string, string> = {
   verein_geaendert: 'Verein geändert',
   vereinsadmin_entfernt: 'Vereins-Administrator entfernt',
   demo_zurueckgesetzt: 'Demo zurückgesetzt',
-  aufgeraeumt: 'Aufgeräumt'
+  aufgeraeumt: 'Aufgeräumt',
+  offline_training_an: 'Training in den Offline-Scoreboards eingeschaltet',
+  offline_training_aus: 'Training in den Offline-Scoreboards ausgeschaltet'
 };
 
 // Formularstand "Bearbeiten" aus einem Verein - beim Oeffnen und als
@@ -89,6 +91,8 @@ export default function Konsole() {
   const [aufraeumen, setAufraeumen] = useState<AufraeumenZahlen | null>(null);
   // Rueckmeldung direkt neben "Neu zaehlen": wird gezaehlt / Ergebnis mit Uhrzeit
   const [zaehlStand, setZaehlStand] = useState<'ruhe' | 'zaehlt' | Date>('ruhe');
+  // Trainingsspiele in den Offline-Scoreboards; null: noch nicht geladen
+  const [offlineTraining, setOfflineTraining] = useState<boolean | null>(null);
   const [auswahl, setAuswahl] = useState<Set<AufraeumenArt>>(
     () => new Set(AUFRAEUMEN_ARTEN.filter((a) => a.vorgewaehlt).map((a) => a.art))
   );
@@ -146,7 +150,7 @@ export default function Konsole() {
       const antwort = await supabase.rpc(name);
       return antwort.error && istVerbindungsfehler(antwort.error.message) ? supabase.rpc(name) : antwort;
     };
-    const [v, r, k, e, p, z, d, s, a] = await Promise.all([
+    const [v, r, k, e, p, z, d, s, a, o] = await Promise.all([
       supabase.from('vereine').select('*').order('name'),
       supabase.from('benutzer_rollen').select('*').eq('rolle', 'vereinsadmin'),
       supabase.from('benutzer').select('*'),
@@ -155,13 +159,15 @@ export default function Konsole() {
       nochmal('konsole_vereine'),
       nochmal('konsole_datenbank'),
       supabase.from('system_ereignisse').select('*').eq('art', 'sicherung').order('zeit', { ascending: false }).limit(1),
-      nochmal('aufraeumen_vorschau')
+      nochmal('aufraeumen_vorschau'),
+      supabase.from('oeffentliche_schalter').select('an').eq('name', 'offline_training').maybeSingle()
     ]);
-    const erster = [v, r, k, e, p, z, d, s, a].find((x) => x.error)?.error;
+    const erster = [v, r, k, e, p, z, d, s, a, o].find((x) => x.error)?.error;
     setAufraeumen((a.data ?? null) as AufraeumenZahlen | null);
     setZahlen((z.data ?? []) as KonsoleVerein[]);
     setDatenbank((d.data ?? null) as KonsoleDatenbank | null);
     setSicherung(s.data?.[0] ?? null);
+    setOfflineTraining(o.data?.an ?? null);
     if (erster) setFehler(fehlerText(erster.message));
     setVereine(v.data ?? []);
     setRollen(r.data ?? []);
@@ -387,6 +393,16 @@ export default function Konsole() {
     if (error) return zeigeFehler(error.message);
     setNeuerAdmin('');
     erfolg(ja ? `${adresseMail} ist jetzt Super-Admin.` : `${adresseMail} ist kein Super-Admin mehr.`);
+    await laden();
+  }
+
+  async function offlineTrainingSchalten(an: boolean) {
+    setArbeitet(true);
+    const { error } = await supabase.rpc('offline_training_setzen', { p_an: an });
+    setArbeitet(false);
+    if (error) return zeigeFehler(error.message);
+    setOfflineTraining(an);
+    erfolg(`Training ist in den Offline-Scoreboards ${an ? 'eingeschaltet' : 'ausgeschaltet'}. Die Tablets übernehmen es beim nächsten Öffnen.`);
     await laden();
   }
 
@@ -952,6 +968,28 @@ export default function Konsole() {
           <Pflichthinweis hinweis={adminPflicht.hinweis} ohneLegende />
         </div>
         <p className="hinweis">Nur vorhandene Konten; wer noch keines hat, meldet sich zuerst einmal an oder wird in einen Verein eingeladen.</p>
+      </section>
+
+      <section className="block">
+        <h2>Trainingsspiele</h2>
+        <label className="ankreuz" title="Wirkt sofort, Speichern ist nicht nötig. Tablets übernehmen es beim nächsten Öffnen.">
+          <input
+            type="checkbox"
+            checked={offlineTraining === true}
+            disabled={offlineTraining === null || arbeitet}
+            onChange={(e) => void offlineTrainingSchalten(e.target.checked)}
+          />
+          <span>
+            Auch in den Offline-Scoreboards anzeigen
+            <small>
+              Gilt für alle Tablets mit den Offline-Scoreboards, unabhängig von den Vereinen. Ohne Haken fehlt dort der Knopf
+              „Training“. Tablets übernehmen es beim nächsten Öffnen mit Internet.
+            </small>
+          </span>
+        </label>
+        {testfassung && (
+          <p className="hinweis">Testfassung: Dieser Schalter wirkt hier nicht. Für die Offline-Scoreboards zählt nur der auf app.cuedesk.de.</p>
+        )}
       </section>
 
       <section className="block">
