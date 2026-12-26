@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.28.1 – 26.12.2026
+
+- **Vertrag zur Auftragsverarbeitung**: Trainingsspiele sind aufgenommen. Zu den Tablets steht jetzt richtig, dass sie Spielernamen anzeigen.
+- **Vertrag, Nutzungsbedingungen und Datenschutzerklärung** nennen die tägliche statt der wöchentlichen Sicherung.
+- Es bleibt bei Fassung 1, kein Verein muss neu zustimmen.
+
 ## 0.28.0 – 26.12.2026
 
 - **Training, Progressive X-Ball**: Vor dem ersten Rack lässt sich **Satz bis ±10** wählen, sonst gilt wie bisher ±5. Das Tablet schlägt beim nächsten Satz die letzte Wahl vor.

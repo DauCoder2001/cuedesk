@@ -57,6 +57,13 @@
             </td>
           </tr>
           <tr>
+            <td>Trainingsspiele (wenn der Verein sie freischaltet)</td>
+            <td>
+              Spiel, Ergebnis und Verlauf, Zeitpunkt, Tisch und bei Partien zu zweit der Gegner; Trainings-PIN nur als
+              Hash. Von Gästen wird kein Name und kein eigenes Ergebnis gespeichert
+            </td>
+          </tr>
+          <tr>
             <td>Chat (wenn der Verein ihn einschaltet)</td>
             <td>Name, Text, Turnier und Zeitpunkt der Beiträge während eines Turniers; gelöscht 1 Tag nach Turnierende</td>
           </tr>
@@ -164,7 +171,8 @@
             <td>
               Konten nur auf Einladung. Rollen (Vereins-Administrator, Sportwart, Turnierleiter, Mitglied) begrenzen, wer
               was sehen und ändern darf. Vertrauliche Angaben sieht nur die Vereinsleitung. Tablets erhalten nur einen
-              gekoppelten Gerätezugang ohne Personendaten.
+              gekoppelten Gerätezugang. Sie sehen nur, was am Tisch nötig ist, etwa Spielernamen; eigene
+              Trainingsergebnisse erst nach Eingabe der Trainings-PIN.
             </td>
           </tr>
           <tr>
@@ -177,7 +185,10 @@
           </tr>
           <tr>
             <td>Verfügbarkeit</td>
-            <td>Wöchentliche verschlüsselte Sicherung, 12 Wochen aufbewahrt. Export jederzeit durch den Verein.</td>
+            <td>
+              Tägliche verschlüsselte Sicherung, 14 Tage aufbewahrt, die vom Montag 12 Wochen. Export jederzeit durch den
+              Verein.
+            </td>
           </tr>
           <tr>
             <td>Datensparsamkeit und Löschung</td>
@@ -211,7 +222,7 @@
           <tr>
             <td>GitHub, Inc.</td>
             <td>
-              Ablage der wöchentlichen Sicherung in einem privaten Repository. Die Sicherung wird vor dem Hochladen
+              Ablage der täglichen Sicherung in einem privaten Repository. Die Sicherung wird vor dem Hochladen
               verschlüsselt (AES-256); den Schlüssel hat nur der Betreiber, GitHub kann sie nicht lesen. Das Unternehmen
               sitzt in den USA; Grundlage sind der Vertrag zur Auftragsverarbeitung von GitHub und das EU-US Data Privacy
               Framework. [prüfen]

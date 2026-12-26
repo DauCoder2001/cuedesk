@@ -37,7 +37,7 @@ Die Liste hat vier Teile:
 | Nr. | Abschnitt | Text (gekürzt) | Frage |
 |---|---|---|---|
 | D1 | Dienstleister, Supabase | „Die Daten liegen auf Servern in Frankfurt am Main. Da das Unternehmen in den USA sitzt, ist ein Zugriff von dort nicht ausgeschlossen; Grundlage sind der Vertrag zur Auftragsverarbeitung und die Standardvertragsklauseln der EU-Kommission.“ | Wie A5. |
-| D2 | Dienstleister, GitHub | „Bereitstellung der Webseite und Ablage der wöchentlichen Sicherung. Die Sicherung ist verschlüsselt, bevor sie GitHub erreicht; GitHub kann sie nicht lesen. Grundlage für die Webseite ist das EU-US Data Privacy Framework.“ | Ist GitHub zertifiziert und die Grundlage richtig? Gilt ebenso für AVV Anlage 2 (GitHub, nur verschlüsselte Sicherung: DPA von GitHub und Data Privacy Framework). |
+| D2 | Dienstleister, GitHub | „Bereitstellung der Webseite und Ablage der täglichen Sicherung. Die Sicherung ist verschlüsselt, bevor sie GitHub erreicht; GitHub kann sie nicht lesen. Grundlage für die Webseite ist das EU-US Data Privacy Framework.“ | Ist GitHub zertifiziert und die Grundlage richtig? Gilt ebenso für AVV Anlage 2 (GitHub, nur verschlüsselte Sicherung: DPA von GitHub und Data Privacy Framework). |
 | D3 | Dienstleister, Google | „Postfach kontakt.cuedesk@gmail.com für Kontaktanfragen. Grundlage ist das EU-US Data Privacy Framework.“ | Grundlage richtig? Ist ein privates Gmail-Postfach für Anfragen zu Daten von Vereinen vertretbar? |
 | D4 | 5. Öffentlicher Live-Link | „Wer diesen Link hat, sieht ohne Anmeldung die Spielstände an den Tischen und den Spielplan mit Ergebnissen dieses einen Turniers … Der Verein informiert die Teilnehmer vorab, zum Beispiel in der Ausschreibung. Rechtsgrundlage ist das berechtigte Interesse des Vereins, seinen Spielbetrieb zu zeigen (Art. 6 Abs. 1 lit. f DSGVO).“ Namen nur mit Einwilligung, sonst Kürzel. | Trägt lit. f die Veröffentlichung von Spielständen und Ergebnissen mit Kürzeln, und reicht die Information vorab in der Ausschreibung? Braucht es einen Hinweis auf das Widerspruchsrecht (Art. 21) an dieser Stelle? |
 
@@ -63,7 +63,7 @@ Die Liste hat vier Teile:
 
 ## 3. Widersprüche zwischen den Texten
 
-Behoben am 09.10.2026 (S2, S3): Webseite bei GitHub Pages, IONOS nur Domain, Postfach und Mailversand, GitHub als Unterauftragsverarbeiter für die verschlüsselte Sicherung, in Datenschutzerklärung, AVV Anlage 2 und Verzeichnis einheitlich. Zurzeit keine bekannten Widersprüche.
+Behoben am 09.10.2026 (S2, S3): Webseite bei GitHub Pages, IONOS nur Domain, Postfach und Mailversand, GitHub als Unterauftragsverarbeiter für die verschlüsselte Sicherung, in Datenschutzerklärung, AVV Anlage 2 und Verzeichnis einheitlich. Behoben am 26.12.2026: tägliche statt wöchentliche Sicherung in Datenschutzerklärung, Nutzungsbedingungen und AVV; Trainingsspiele in AVV Abschnitt 2 und Verzeichnis Teil B; AVV Anlage 1 nennt die Spielernamen am Tablet. Zurzeit keine bekannten Widersprüche.
 
 ## 4. Datum „Stand“
 
