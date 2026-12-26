@@ -81,6 +81,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 #stufen { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1vmin; font-size: 2.6vmin; }
 #stufen button { font-size: 2.6vmin; font-weight: bold; padding: .9vmin 1.7vmin; background: #fff; border: 1px solid #999; }
 #stufen button[aria-pressed=true] { background: #534ab7; color: #fff; }
+#stufen .gruppe { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1vmin; margin: 0 1vmin; }
 #spieler { display: flex; align-items: center; }
 .feld { flex: 1 1 0; min-width: 0; text-align: center; font-weight: bold; border-radius: 1.5vmin; padding: .4vmin 1.5vmin 2vmin; color: red; }
 .feld.aktiv { background: rgba(0, 255, 0, .30); }
@@ -90,6 +91,8 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 .spname { min-width: 0; font-size: 8vmin; height: 9.6vmin; line-height: 9.6vmin; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .info { font-size: 2.4vmin; line-height: 1.35; min-height: 3.3vmin; color: #333; }
 .punkte { font-size: 17vmin; line-height: .9; font-variant-numeric: tabular-nums; }
+/* Vor dem Start steht hier nur die 0: kleiner, damit die Zeile mit den Schaltern Platz hat */
+.vorher .punkte { font-size: 10vmin; }
 .zweit .spname { font-size: 10vmin; height: 12vmin; line-height: 12vmin; }
 .zweit .punkte { font-size: 28vmin; line-height: .86; }
 #gegen { flex: none; font-size: 12vmin; font-weight: bold; padding: 0 3vmin; color: #000; }
@@ -99,6 +102,9 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 #bogen td, #zeile td { border: 1px solid #999; padding: 0; font-size: 3.4vmin; height: 5.6vmin; white-space: nowrap; }
 #bogen .wuerfe td, #zeile td { font-weight: bold; }
 #bogen .summen td { font-weight: normal; }
+#bogen .foul { color: #b00020; }
+/* Satz bis 10: 21 Felder */
+#zeile.eng td { font-size: 2.7vmin; }
 #bogen .dran, #zeile .dran { background: #c4f0ae; }
 #ansage { font-size: 3vmin; font-weight: bold; text-align: center; color: #a00000; min-height: 4vmin; }
 #tasten { display: flex; justify-content: center; align-items: center; gap: .8vmin; padding: .8vmin 0 3.4vmin; --bs: min(9vmin, calc((100vw - 8vmin) / 16 - .9vmin)); }
@@ -187,6 +193,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 #aktionen button { font-size: 3vmin; font-weight: bold; color: #fff; padding: 1.3vmin 2.2vmin; }
 .act-miss   { background: #1f3b73; }
 .act-foul   { background: #b00020; }
+#aktionen button[aria-pressed=true] { box-shadow: 0 0 0 .7vmin #ffd400; }
 .act-safety { background: #2e7d32; }
 /* Legende am unteren Rand, mit Abstand zu den Knoepfen */
 #legende { font-size: 2.2vmin; color: #444; text-align: center; margin: auto 0 0; padding-top: 2.4vmin; }
@@ -372,6 +379,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
         <li><b>/ (Spare)</b> – der Rest in der zweiten Aufnahme: 10 Punkte und dazu die nächste Aufnahme.</li>
         <li><b>10. Frame</b> – nach einem Strike gibt es zwei Zusatz-Aufnahmen, nach einem Spare eine.</li>
         <li>Die Summe unter einem Frame erscheint erst, wenn der Bonus feststeht.</li>
+        <li><b>Foul-Strafpunkte</b> – vor dem ersten Frame auf <b>An</b> stellen. Dann kostet jedes Foul am Ende einen Punkt, Strikes, Spares und Frame-Summen bleiben. Beim Foul zuerst <b>Foul −1</b> antippen, dann die Kugel für den Rest auf dem Tisch. Eine beim Foul gefallene Kugel kommt vorher zurück. Unter 0 fällt das Ergebnis nicht.</li>
       </ul>
       <h3>Equal Offense</h3>
       <ul>
@@ -384,7 +392,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       <ul>
         <li>Gespielt wird mit 2 bis 15 Kugeln, bis 9 Kugeln von der 9 rückwärts gezählt (3-Ball: 7, 8 und 9). Nach dem Anstoß Ball in Hand auf dem ganzen Tisch, immer die niedrigste Kugel zuerst, ohne Ansage.</li>
         <li>Alles in einer Aufnahme versenkt (oder die höchste Kugel per Kombination): <b>+1</b>. Sonst <b>−1</b>.</li>
-        <li>Bei <b>+5</b> kommt eine Kugel dazu, bei <b>−5</b> fällt eine weg.</li>
+        <li>Bei <b>+5</b> kommt eine Kugel dazu, bei <b>−5</b> fällt eine weg. Vor dem ersten Rack kannst du <b>Satz bis ±10</b> wählen, dann braucht es dafür 10 Racks Unterschied. Eine andere Satzlänge beginnt bei 0.</li>
         <li>Beim Anstoß gefallene Kugeln bleiben unten, nur die höchste kommt bei weniger als 9 Kugeln zurück. Fällt die Weiße oder verlässt eine Kugel den Tisch, wird der Anstoß wiederholt.</li>
         <li><b>Unterbrechen</b> speichert den Stand, beim nächsten Mal geht es damit weiter, auch an einem anderen Tablet. Für Gäste geht er verloren.</li>
       </ul>
@@ -424,8 +432,8 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 <script type="module">
   import { starten, startseite, TRAINING_OFFLINE, trainingAbmelden, trainingAnfangsGesperrt, trainingAnmelden, trainingEreignis, trainingGesperrt, trainingMelden, trainingMitAnmeldung, trainingSpeichern, trainingSpieler, trainingStand } from "./js/anbindung.ts";
   import {
-    eintragen, endenDanach, endergebnis, FRAMES, istSerie, KLASSE_MAX, KLASSE_MIN, kugelnVonBis, lage, LEER, mitVorzeichen, nachSenden, offeneLesen, partieAus, partieStand, RACK_KUGELN, RACKS,
-    rotationRacks, satzFertig, satzStand, SATZ, sitzungen, standNach, standText, STUFEN, stufenStand, VERSUCHE, weiter, ZIEL, zeichen, zurueck, zwischenstaende
+    bogen, eintragen, endenDanach, endergebnis, foulText, FRAMES, istSerie, KLASSE_MAX, KLASSE_MIN, kugelnVonBis, lage, LEER, mitVorzeichen, nachFouls, nachSenden, offeneLesen, partieAus, partieStand, RACK_KUGELN, RACKS,
+    rotationRacks, satzFertig, satzStand, sitzungen, standNach, standText, STUFEN, stufenStand, VERSUCHE, weiter, ZIEL, zurueck, zwischenstaende
   } from "./js/training-regeln.ts";
   import { neueKennung } from "./js/kennung.ts";
   import { startIdleAction } from "./js/idle-timeout.js";
@@ -450,10 +458,14 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   let zuZweit = false;       // One Pocket, Rotation
   let anstoss = 0;           // zu zweit: 0 = spieler, 1 = gegner
   let frames = [];           // Bowlliard
+  let strafpunkte = false;   // Bowlliard: je Foul ein Punkt Abzug, gilt fuer diesen Durchgang
+  let fouls = [];            // Bowlliard: Aufnahmen mit Foul, durchgezaehlt ab 0
+  let foul = false;          // Bowlliard: Foul angetippt, die Kugel fehlt noch
   let werte = [];            // Equal Offense: Punkte je Versuch; X-Ball: Restkugeln je Rack;
                              // One Pocket allein: Kugeln je Rack; sonst One Pocket und Rotation: Zuege
   let stufe = 1;             // Equal Offense: Stufe; X-Ball: Zahl der Kugeln
   let satzStart = 0;         // X-Ball: Stand aus dem unterbrochenen Satz
+  let bis = 5;               // X-Ball: Satz bis 5 oder 10
   let stand = LEER;          // bisherige Ergebnisse des Spielers
   let standGeladen = false;  // aus CueDesk; sonst nur, was hier gespielt wurde
   let kennung = null;        // Kennung dieses Durchgangs
@@ -467,7 +479,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   const ZWEIERSPIELE = ['one_pocket', 'rotation'];
   const summe = (z) => z.reduce((a, b) => a + b, 0);
   const partie = () => partieStand(spiel, anstoss, werte);
-  const satz = () => ({ klasse: stufe, start: satzStart, racks: werte });
+  const satz = () => ({ klasse: stufe, start: satzStart, racks: werte, ziel: bis });
   const leer = () => (spiel === 'bowlliard' ? frames : werte).length === 0;
   const fertig = () => (spiel === 'bowlliard' ? lage(frames).fertig
     : spiel === 'equal_offense' ? werte.length >= VERSUCHE
@@ -478,7 +490,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   // null, solange es nichts gibt. Nur X-Ball geht auch halb fertig.
   function ergebnis(ich = 0) {
     if (leer() || (spiel !== 'x_ball' && !fertig())) return null;
-    if (spiel === 'bowlliard') return { spiel, wert: endergebnis(frames), daten: { frames } };
+    if (spiel === 'bowlliard') return { spiel, wert: endergebnis(frames, fouls.length), daten: strafpunkte ? { frames, fouls } : { frames } };
     if (spiel === 'equal_offense') return { spiel, wert: summe(werte), daten: { stufe, versuche: werte } };
     if (spiel === 'x_ball') return { spiel, wert: stufe, daten: satz() };
     if (zuZweit) {
@@ -503,7 +515,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     if (trainiert() !== gemeldet) melden();
     try {
       if (!spieler) sessionStorage.removeItem(STAND);
-      else sessionStorage.setItem(STAND, JSON.stringify({ spieler, gegner, zuZweit, anstoss, schirm, spiel, frames, werte, stufe, satzStart, stand, standGeladen, kennung, speicherStand, ablehnung, beginn }));
+      else sessionStorage.setItem(STAND, JSON.stringify({ spieler, gegner, zuZweit, anstoss, schirm, spiel, frames, strafpunkte, fouls, foul, werte, stufe, satzStart, bis, stand, standGeladen, kennung, speicherStand, ablehnung, beginn }));
     } catch { /* Speicher gesperrt: Stand lebt nur auf der Seite */ }
   }
   try {
@@ -511,7 +523,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     if (alt?.spieler && Array.isArray(alt.frames)) {
       ({ spieler, schirm, frames, kennung, speicherStand, ablehnung } = alt);
       if (schirm === 'bowlliard') schirm = 'spiel'; // Stand aus 0.23.0 und frueher
-      ({ spiel = 'bowlliard', werte = [], stufe = 1, satzStart = 0, standGeladen = false, gegner = null, zuZweit = false, anstoss = 0 } = alt);
+      ({ spiel = 'bowlliard', werte = [], stufe = 1, satzStart = 0, bis = 5, strafpunkte = false, fouls = [], foul = false, standGeladen = false, gegner = null, zuZweit = false, anstoss = 0 } = alt);
       stand = { ...LEER, ...alt.stand };
       beginn = alt.beginn ?? beginn;
       if (speicherStand === 'laeuft') speicherStand = 'spaeter'; // liegt in der Nachsende-Liste
@@ -596,7 +608,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   }
   async function abmelden() {
     const liste = [spieler?.sitzung, gegner?.sitzung].filter(Boolean);
-    spieler = null; gegner = null; zuZweit = false; frames = []; werte = []; stand = LEER; standGeladen = false; kennung = null; speicherStand = 'offen'; ablehnung = '';
+    spieler = null; gegner = null; zuZweit = false; frames = []; strafpunkte = false; fouls = []; foul = false; werte = []; stand = LEER; standGeladen = false; kennung = null; speicherStand = 'offen'; ablehnung = '';
     zeigen('wer');
     await sitzungenBeenden(liste);
   }
@@ -839,7 +851,8 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     const x = weiter(stand.x_ball);
     stufe = spiel === 'x_ball' ? x.klasse : stufenStand(stand.equal_offense).stufe;
     satzStart = spiel === 'x_ball' ? x.start : 0;
-    frames = []; werte = []; beginn = Date.now(); kennung = neueKennung(); speicherStand = 'offen'; ablehnung = '';
+    bis = x.ziel;
+    frames = []; strafpunkte = false; fouls = []; foul = false; werte = []; beginn = Date.now(); kennung = neueKennung(); speicherStand = 'offen'; ablehnung = '';
     zeigen('spiel');
   }
   // Je Aufnahme ein gleich breites Feld: zwei je Frame, im letzten drei
@@ -908,7 +921,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     $('name' + i).textContent = name;
     $('stift' + i).hidden = !!(i ? gegner : spieler)?.sitzung;
     $('info' + i).textContent = info;
-    $('info' + i).hidden = !zuZweit;
+    $('info' + i).hidden = !zuZweit && !info;
     $('punkte' + i).textContent = punkte;
     $('feld' + i).classList.toggle('aktiv', aktiv);
   }
@@ -930,26 +943,37 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     }));
   }
   // Stufe bzw. Kugelzahl vor der ersten Eingabe
-  function stufenZeichnen(text, von, bis, waehlen) {
+  // Schalter vor dem Start, je Gruppe [Text, Auswahl als [Aufschrift, Wert], jetziger Wert, waehlen]
+  function schalterZeichnen(...gruppen) {
     $('stufen').hidden = !leer();
     if (!leer()) return;
-    const t = document.createElement('span');
-    t.textContent = text;
-    $('stufen').replaceChildren(t, ...Array.from({ length: bis - von + 1 }, (_, i) => {
-      const k = document.createElement('button');
-      k.type = 'button';
-      k.textContent = String(von + i);
-      k.setAttribute('aria-pressed', String(von + i === stufe));
-      k.addEventListener('click', () => { waehlen(von + i); merken(); zeichnen(); });
-      return k;
+    $('stufen').replaceChildren(...gruppen.map(([text, auswahl, jetzt, waehlen]) => {
+      const g = document.createElement('div');
+      g.className = 'gruppe';
+      g.setAttribute('role', 'group');
+      g.setAttribute('aria-label', text.replace(':', ''));
+      const t = document.createElement('span');
+      t.textContent = text;
+      g.append(t, ...auswahl.map(([aufschrift, wert]) => {
+        const k = document.createElement('button');
+        k.type = 'button';
+        k.textContent = aufschrift;
+        k.setAttribute('aria-pressed', String(wert === jetzt));
+        druecken(k, () => waehlen(wert));
+        return k;
+      }));
+      return g;
     }));
   }
+  const vonBis = (von, ende) => Array.from({ length: ende - von + 1 }, (_, i) => [String(von + i), von + i]);
 
   function zeichnen() {
     ereignisZeigen();
     $('bogen').hidden = spiel !== 'bowlliard';
     $('zeile').hidden = spiel === 'bowlliard' || zuZweit;
+    $('zeile').classList.remove('eng');
     $('stufen').hidden = true;
+    $('s-spiel').classList.toggle('vorher', leer() && ['bowlliard', 'x_ball'].includes(spiel));
     $('spieler').classList.toggle('zweit', zuZweit);
     $('feld1').hidden = !zuZweit;
     $('gegen').hidden = !zuZweit;
@@ -1027,7 +1051,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     const s = STUFEN[stufe - 1];
     const serie = istSerie(stufe);
     const nrn = Array.from({ length: VERSUCHE }, (_, i) => i);
-    stufenZeichnen('Stufe:', 1, STUFEN.length, (n) => { stufe = n; });
+    schalterZeichnen(['Stufe:', vonBis(1, STUFEN.length), stufe, (n) => { stufe = n; }]);
     $('zeile').setAttribute('aria-label', 'Wertungsbogen Equal Offense');
     $('z-kopf').replaceChildren(...nrn.map((i) => zelle('th', String(i + 1))), zelle('th', 'Summe'));
     $('z-werte').replaceChildren(...nrn.map((i) => zelle('td', String(werte[i] ?? ''), i === werte.length)), zelle('td', String(summe(werte))));
@@ -1047,43 +1071,77 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
   function xBallZeichnen() {
     const jetzt = satzStand(satz());
-    const [von, bis] = kugelnVonBis(stufe);
+    const [von, hoechste] = kugelnVonBis(stufe);
     const vorher = weiter(stand.x_ball);
-    stufenZeichnen('Kugeln:', KLASSE_MIN, KLASSE_MAX, (n) => { stufe = n; satzStart = n === vorher.klasse ? vorher.start : 0; });
+    // Andere Kugelzahl oder Satzlaenge: Der Satz beginnt bei 0
+    const waehlen = (kugeln, ziel) => {
+      stufe = kugeln;
+      bis = ziel;
+      satzStart = kugeln === vorher.klasse && ziel === vorher.ziel ? vorher.start : 0;
+    };
+    schalterZeichnen(['Kugeln:', vonBis(KLASSE_MIN, KLASSE_MAX), stufe, (n) => waehlen(n, bis)],
+      ['Satz bis:', [['±5', 5], ['±10', 10]], bis, (n) => waehlen(stufe, n)]);
     $('zeile').setAttribute('aria-label', 'Stand Progressive X-Ball');
-    const staende = Array.from({ length: 2 * SATZ + 1 }, (_, i) => i - SATZ);
-    $('z-kopf').replaceChildren(...staende.map((n) => zelle('th',
-      n === -SATZ ? (stufe > KLASSE_MIN ? `${stufe - 1}-Ball` : 'verloren') : n === SATZ ? (stufe < KLASSE_MAX ? `${stufe + 1}-Ball` : 'gewonnen') : '')));
+    $('zeile').classList.toggle('eng', bis === 10);
+    const staende = Array.from({ length: 2 * bis + 1 }, (_, i) => i - bis);
+    const breite = bis === 10 ? 2 : 1;
+    $('z-kopf').replaceChildren(
+      zelle('th', stufe > KLASSE_MIN ? `${stufe - 1}-Ball` : 'verloren', false, breite),
+      ...staende.slice(breite, -breite).map(() => zelle('th', '')),
+      zelle('th', stufe < KLASSE_MAX ? `${stufe + 1}-Ball` : 'gewonnen', false, breite));
     $('z-werte').replaceChildren(...staende.map((n) => zelle('td', mitVorzeichen(n), n === jetzt)));
     feld(0, spieler.name, '', mitVorzeichen(jetzt), !fertig());
     $('ansage').textContent = fertig() ? (jetzt > 0 ? 'Satz gewonnen' : 'Satz verloren')
       : `${stufe}-Ball · Stand ${mitVorzeichen(jetzt)} – wie viele Kugeln liegen noch auf dem Tisch?`;
-    $('regel').textContent = `Kugeln ${von} bis ${bis}, die niedrigste zuerst, eine Aufnahme.` +
+    $('regel').textContent = `Kugeln ${von} bis ${hoechste}, die niedrigste zuerst, eine Aufnahme.${bis === 10 ? ' Satz bis ±10.' : ''}` +
       (werte.length ? ` Restkugeln bisher: ${werte.length > 15 ? '… ' : ''}${werte.slice(-15).join(' · ')}` : '');
     tastenSetzen(fertig() || speicherStand !== 'offen' ? [] : restKugeln(stufe, (n) => (n === 0 ? 'geschafft' : ''), (n) => { werte = [...werte, n]; }));
-    legende(['0', ` = geschafft (+1), auch wenn die ${bis} per Kombination fällt`], ['alles andere', ' = −1']);
+    legende(['0', ` = geschafft (+1), auch wenn die ${hoechste} per Kombination fällt`], ['alles andere', ' = −1']);
   }
 
   function bowlliardZeichnen() {
     const l = lage(frames);
     const staende = zwischenstaende(frames);
+    const zeichen = bogen(frames, fouls);
+    schalterZeichnen(['Foul-Strafpunkte:', [['Aus', false], ['An', true]], strafpunkte, (an) => { strafpunkte = an; foul = false; }]);
     const nrn = Array.from({ length: FRAMES }, (_, i) => i);
     const dran = (i) => !l.fertig && i === l.frame;
     $('b-kopf').replaceChildren(...nrn.map((i) => zelle('th', String(i + 1), false, felder(i))));
     $('b-wuerfe').replaceChildren(...nrn.flatMap((i) => {
-      const z = frames[i] ? zeichen(frames[i]) : [];
-      return Array.from({ length: felder(i) }, (_, j) => zelle('td', z[j] ?? '', dran(i)));
+      return Array.from({ length: felder(i) }, (_, j) => {
+        const z = zelle('td', zeichen[i]?.[j] ?? '', dran(i));
+        if (z.textContent.endsWith('F')) z.classList.add('foul');
+        return z;
+      });
     }));
     $('b-summen').replaceChildren(...nrn.map((i) => zelle('td', staende[i] ?? '', dran(i), felder(i))));
 
-    feld(0, spieler.name, '', String(staende.filter((s) => s !== null).at(-1) ?? 0), !l.fertig);
-    $('regel').textContent = '10 Kugeln, höchstens zwei Aufnahmen je Frame, ohne Ansage';
+    const punkte = staende.filter((s) => s !== null).at(-1) ?? 0;
+    feld(0, spieler.name, fouls.length ? `${punkte} − ${foulText(fouls.length)}` : '', String(nachFouls(punkte, fouls.length)), !l.fertig);
+    $('regel').textContent = '10 Kugeln, höchstens zwei Aufnahmen je Frame, ohne Ansage' + (strafpunkte ? ' · je Foul ein Strafpunkt' : '');
     $('ansage').textContent = l.fertig ? 'Endergebnis'
-      : `Frame ${l.frame + 1} · ${l.aufnahme + 1}. Aufnahme – wie viele Kugeln liegen noch auf dem Tisch?`;
+      : `Frame ${l.frame + 1} · ${l.aufnahme + 1}. Aufnahme${foul ? ' mit Foul' : ''} – wie viele Kugeln liegen noch auf dem Tisch?`;
     // Gezaehlt werden die gefallenen Kugeln
-    const alles = l.fertig ? '' : zeichen([...(l.aufnahme ? frames[l.frame] : []), l.rest]).at(-1) === 'X' ? 'Strike' : 'Spare';
-    tastenSetzen(l.fertig ? [] : restKugeln(l.rest, (n) => (n === 0 ? alles : n === l.rest ? 'Fehler' : ''), (n) => { frames = eintragen(frames, l.rest - n); }));
-    legende(['X', ' = Strike'], ['/', ' = Spare'], ['-', ' = Fehler'], ['', 'Das perfekte Spiel: 12 Strikes in Folge = 300 Punkte']);
+    const alles = l.fertig ? '' : bogen(eintragen(frames, l.rest)).at(-1).at(-1) === 'X' ? 'Strike' : 'Spare';
+    const kugeln = l.fertig ? [] : restKugeln(l.rest, (n) => (n === 0 ? (foul ? '' : alles) : n === l.rest ? 'Fehler' : ''), (n) => {
+      if (foul) fouls = [...fouls, frames.flat().length];
+      foul = false;
+      frames = eintragen(frames, l.rest - n);
+    });
+    // Beim Foul gefallene Kugeln kommen zurueck: abgeraeumt sein kann dann nichts
+    if (foul) { kugeln[0].disabled = true; kugeln[0].classList.add('weg'); }
+    tastenSetzen(kugeln);
+    if (strafpunkte && !l.fertig) {
+      const k = document.createElement('button');
+      k.type = 'button';
+      k.className = 'act-foul';
+      k.textContent = 'Foul −1';
+      k.title = 'Foul in dieser Aufnahme: zuerst hier tippen, dann die Kugel';
+      k.setAttribute('aria-pressed', String(foul));
+      druecken(k, () => { foul = !foul; });
+      $('aktionen').replaceChildren(k);
+    }
+    legende(['X', ' = Strike'], ['/', ' = Spare'], ['-', ' = Fehler'], ...(strafpunkte ? [['F', ' = Foul, 1 Strafpunkt']] : []), ['', 'Das perfekte Spiel: 12 Strikes in Folge = 300 Punkte']);
   }
 
   // Ergebnis und Knoepfe darunter, fuer alle Spiele gleich
@@ -1106,7 +1164,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       : speicherStand === 'spaeter' ? 'Keine Verbindung. Das Tablet schickt das Ergebnis nach, sobald CueDesk wieder erreichbar ist.'
       : speicherStand === 'abgelehnt' ? `Nicht gespeichert: ${ablehnung} Bitte das Ergebnis notieren.`
       : 'Stimmt alles? Mit „Undo“ lässt sich die letzte Eingabe noch ändern.');
-    $('undo').disabled = leer() || speicherStand !== 'offen';
+    $('undo').disabled = (leer() && !foul) || speicherStand !== 'offen';
   }
 
   // ---------- Knoepfe ----------
@@ -1126,7 +1184,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   for (const i of [0, 1]) $('stift' + i).addEventListener('click', () => void gastBenennen(i));
   for (const i of [0, 1]) $('anstoss-' + i).addEventListener('click', () => neuerDurchgang(vorhaben, true, i));
   $('anstoss-zurueck').addEventListener('click', () => zeigen('art'));
-  $('undo').addEventListener('click', () => { if (spiel === 'bowlliard') frames = zurueck(frames); else werte = werte.slice(0, -1); merken(); zeichnen(); });
+  $('undo').addEventListener('click', () => { if (spiel === 'bowlliard' && foul) foul = false; else if (spiel === 'bowlliard') { frames = zurueck(frames); fouls = fouls.filter((n) => n < frames.flat().length); } else werte = werte.slice(0, -1); merken(); zeichnen(); });
   $('speichern').addEventListener('click', () => void speichern());
   $('nochmal').addEventListener('click', () => {
     if (!zuZweit || gesperrt) { neuerDurchgang(spiel); return; }

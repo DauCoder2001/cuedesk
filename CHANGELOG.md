@@ -1,5 +1,12 @@
 # Änderungen an CueDesk
 
+## 0.28.0 – 26.12.2026
+
+- **Training, Progressive X-Ball**: Vor dem ersten Rack lässt sich **Satz bis ±10** wählen, sonst gilt wie bisher ±5. Das Tablet schlägt beim nächsten Satz die letzte Wahl vor.
+- **Training, Bowlliard**: Mit **Foul-Strafpunkte: An** kostet jedes Foul am Ende einen Punkt. Der Knopf **Foul −1** steht dann in der unteren Leiste, im Bogen erscheint ein **F**.
+- Reiter **Trainingsspiele** und Auskunft zeigen Satzlänge und Abzug. Bereits gespeicherte Ergebnisse gelten unverändert als ±5 und ohne Strafpunkte.
+- Braucht eine Datenbank-Migration (Prüfung in `training_speichern`).
+
 ## 0.27.0 – 25.12.2026
 
 - **Konsole, Trainingsspiele**: Der Super-Admin schaltet mit **Auch in den Offline-Scoreboards anzeigen** das Training in den Offline-Scoreboards an und aus. Am Anfang ist es **aus**. Jedes Umschalten steht im Protokoll.

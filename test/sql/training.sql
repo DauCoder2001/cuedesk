@@ -18,6 +18,7 @@ declare
   r         jsonb;
   v_sitzung text;
   v_sitzung_q text;
+  v_foul uuid := gen_random_uuid();
   v_kennung uuid := gen_random_uuid();
   v_frames  jsonb := '[[10],[10],[10],[4,6],[10],[10],[8,0],[3,7],[10],[10,10,10]]';
   v_anzahl  int;
@@ -167,6 +168,23 @@ begin
   perform pg_temp.erwarte_fehler(format('select public.training_stand(%L)', 'falsch'), 'abgelaufen', 'Stand ohne Anmeldung');
   perform pg_temp.erwarte(not has_function_privilege('anon', 'public.training_stand(text)', 'execute')
                       and not has_function_privilege('authenticated', 'public.training_zahlen(jsonb)', 'execute'), 'Rechte der neuen Funktionen');
+
+  -- Satz bis 10: bei 5 noch offen, erst bei 10 gewonnen
+  delete from public.trainingsspiele where person_id = v_p and spiel = 'x_ball';
+  perform public.training_speichern(v_sitzung, gen_random_uuid(), 'x_ball', 5, '{"klasse": 5, "start": 4, "racks": [0], "ziel": 10}', now() - interval '1 minute');
+  perform pg_temp.erwarte((select gewonnen is null from public.trainingsspiele where person_id = v_p and spiel = 'x_ball'), '+5 von 10 noch offen');
+  perform public.training_speichern(v_sitzung, gen_random_uuid(), 'x_ball', 5, '{"klasse": 5, "start": -9, "racks": [2], "ziel": 10}');
+  perform pg_temp.erwarte((select count(*) = 1 from public.trainingsspiele where person_id = v_p and spiel = 'x_ball' and not gewonnen), '-10 verloren');
+  perform pg_temp.erwarte(public.training_stand(v_sitzung) #>> '{x_ball,ziel}' = '10', 'Satzlaenge im Stand');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 5, %L)', v_sitzung, gen_random_uuid(), 'x_ball', '{"klasse": 5, "start": 0, "racks": [0], "ziel": 7}'), 'bis 5 oder 10', 'Satz bis 7');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 5, %L)', v_sitzung, gen_random_uuid(), 'x_ball', '{"klasse": 5, "start": 6, "racks": [0], "ziel": 5}'), 'Stand zu Beginn', 'Start 6 bei Satz bis 5');
+
+  -- Bowlliard mit Strafpunkten
+  perform public.training_speichern(v_sitzung, v_foul, 'bowlliard', 226, jsonb_build_object('frames', v_frames, 'fouls', '[1, 4]'::jsonb));
+  delete from public.trainingsspiele where kennung = v_foul;
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 100, %L)', v_sitzung, gen_random_uuid(), 'bowlliard', jsonb_build_object('frames', v_frames, 'fouls', '[1, 1]'::jsonb)), 'Fouls passen nicht', 'Foul doppelt');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 100, %L)', v_sitzung, gen_random_uuid(), 'bowlliard', jsonb_build_object('frames', v_frames, 'fouls', '[21]'::jsonb)), 'Fouls passen nicht', 'Foul ohne Aufnahme');
+  perform pg_temp.erwarte_fehler(format('select public.training_speichern(%L, %L, %L, 100, %L)', v_sitzung, gen_random_uuid(), 'bowlliard', jsonb_build_object('frames', v_frames, 'fouls', 'x')), 'Fouls passen nicht', 'Fouls unlesbar');
 
   -- One Pocket und Rotation allein
   perform public.training_speichern(v_sitzung, gen_random_uuid(), 'one_pocket', 35, '{"racks": [6,9,0,15,5]}');

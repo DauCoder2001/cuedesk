@@ -7,7 +7,8 @@
 // im Kopffeld, ohne Ansage. Je Frame hoechstens zwei Aufnahmen, gezaehlt wird
 // wie beim Bowling: Strike = 10 + die naechsten beiden Aufnahmen, Spare = 10 +
 // die naechste. Im 10. Frame bringt ein Strike zwei Zusatz-Aufnahmen, ein
-// Spare eine. Hoechstwert 300.
+// Spare eine. Hoechstwert 300. Auf Wunsch kostet jedes Foul am Ende einen Punkt,
+// Frames und Bonus bleiben davon unberuehrt.
 
 export type Frames = number[][]; // je Frame die versenkten Kugeln je Aufnahme
 
@@ -90,9 +91,21 @@ export function zwischenstaende(frames: Frames): (number | null)[] {
   return ergebnis;
 }
 
+// Abzug fuer Fouls, nie unter 0
+export const nachFouls = (punkte: number, fouls: number) => Math.max(0, punkte - fouls);
+
 // Endergebnis oder null, solange nicht alle Frames gespielt sind
-export function endergebnis(frames: Frames): number | null {
-  return lage(frames).fertig ? zwischenstaende(frames)[FRAMES - 1] : null;
+export function endergebnis(frames: Frames, fouls = 0): number | null {
+  const punkte = lage(frames).fertig ? zwischenstaende(frames)[FRAMES - 1] : null;
+  return punkte === null ? null : nachFouls(punkte, fouls);
+}
+
+export const foulText = (n: number) => `${n} ${n === 1 ? 'Foul' : 'Fouls'}`;
+
+// Zeichen je Frame; fouls nennt die Aufnahmen mit Foul, durchgezaehlt ab 0
+export function bogen(frames: Frames, fouls: number[] = []): string[][] {
+  let nr = 0;
+  return frames.map((f) => zeichen(f).map((z) => (fouls.includes(nr++) ? `${z}F` : z)));
 }
 
 // Zeichen je Aufnahme: X = Strike, / = Spare, - = keine Kugel
@@ -153,24 +166,27 @@ export function stufenStand(durchgaenge: [number, number][]): StufenStand {
 //
 // Gespielt wird mit 2 bis 15 Kugeln der Reihe nach in einer Aufnahme. Rack
 // geschafft (0 Restkugeln) +1, sonst -1. Bei +5 kommt eine Kugel dazu, bei -5
-// faellt eine weg. Ein unterbrochener Satz geht mit seinem Stand weiter.
+// faellt eine weg; auf Wunsch geht der Satz bis +10 oder -10. Ein unterbrochener Satz geht mit seinem Stand weiter.
 
-export const SATZ = 5;
+export type SatzZiel = 5 | 10;
 export const KLASSE_MIN = 2;
 export const KLASSE_MAX = 15;
 const KLASSE_START = 3;
 
-export type XBall = { klasse: number; start: number; racks: number[] };
+// ziel fehlt bei Ergebnissen bis 0.27.0: Satz bis 5
+export type XBall = { klasse: number; start: number; racks: number[]; ziel?: SatzZiel };
+export const satzZiel = (x: Pick<XBall, 'ziel'>): SatzZiel => x.ziel ?? 5;
 export const satzStand = (x: XBall) => x.racks.reduce((s, rest) => s + (rest === 0 ? 1 : -1), x.start);
-export const satzFertig = (x: XBall) => Math.abs(satzStand(x)) >= SATZ;
+export const satzFertig = (x: XBall) => Math.abs(satzStand(x)) >= satzZiel(x);
 
 // Womit es nach diesem (Teil-)Satz weitergeht
-export function weiter(x: XBall | null): { klasse: number; start: number } {
-  if (!x) return { klasse: KLASSE_START, start: 0 };
+export function weiter(x: XBall | null): { klasse: number; start: number; ziel: SatzZiel } {
+  if (!x) return { klasse: KLASSE_START, start: 0, ziel: 5 };
   const stand = satzStand(x);
-  if (stand >= SATZ) return { klasse: Math.min(KLASSE_MAX, x.klasse + 1), start: 0 };
-  if (stand <= -SATZ) return { klasse: Math.max(KLASSE_MIN, x.klasse - 1), start: 0 };
-  return { klasse: x.klasse, start: stand };
+  const ziel = satzZiel(x);
+  if (stand >= ziel) return { klasse: Math.min(KLASSE_MAX, x.klasse + 1), start: 0, ziel };
+  if (stand <= -ziel) return { klasse: Math.max(KLASSE_MIN, x.klasse - 1), start: 0, ziel };
+  return { klasse: x.klasse, start: stand, ziel };
 }
 
 // Bis 9 Kugeln zaehlt man von der 9 rueckwaerts (3-Ball: 7, 8, 9)
@@ -273,7 +289,7 @@ export function partieAus(s: PartieStand, ich: 0 | 1, anstoss: 0 | 1): Partie | 
 
 export type EqualOffense = { stufe: number; versuche: number[] };
 export type Ergebnis =
-  | { spiel: 'bowlliard'; wert: number; daten: { frames: Frames } }
+  | { spiel: 'bowlliard'; wert: number; daten: { frames: Frames; fouls?: number[] } }
   | { spiel: 'equal_offense'; wert: number; daten: EqualOffense }
   | { spiel: 'x_ball'; wert: number; daten: XBall }
   | { spiel: 'one_pocket'; wert: number; daten: { racks: number[] } }
@@ -312,9 +328,10 @@ export function standText(stand: Stand, spiel: Ergebnis['spiel']): string {
     const teile = [b.bestes === null ? '' : `bestes ${b.bestes}`, b.partien ? `zu zweit ${b.siege} von ${b.partien} gewonnen` : ''].filter(Boolean);
     return teile.join(' · ') || `allein oder zu zweit bis ${ZIEL[spiel]}`;
   }
-  if (!stand.x_ball) return '2 bis 15 Kugeln, Satz bis +5 oder −5';
-  const { klasse, start } = weiter(stand.x_ball);
-  return satzFertig(stand.x_ball) ? `${klasse}-Ball` : `${klasse}-Ball · Stand ${mitVorzeichen(start)}, weiterspielen`;
+  if (!stand.x_ball) return '2 bis 15 Kugeln, Satz bis ±5 oder ±10';
+  const { klasse, start, ziel } = weiter(stand.x_ball);
+  const satz = `${klasse}-Ball${ziel === 10 ? ' bis ±10' : ''}`;
+  return satzFertig(stand.x_ball) ? satz : `${satz} · Stand ${mitVorzeichen(start)}, weiterspielen`;
 }
 
 // ---------- Nachsenden ----------

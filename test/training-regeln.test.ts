@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
-  eintragen, endenDanach, endergebnis, partieAus, partieStand, rotationRacks, sitzungen, istSerie, kugelnVonBis, lage, LEER, nachSenden, offeneLesen, satzStand, SITZUNG_MS, standNach, standText, STUFEN, stufenStand,
+  bogen, satzFertig, foulText, eintragen, endenDanach, endergebnis, partieAus, partieStand, rotationRacks, sitzungen, istSerie, kugelnVonBis, lage, LEER, nachSenden, offeneLesen, satzStand, SITZUNG_MS, standNach, standText, STUFEN, stufenStand,
   weiter, zeichen, zurueck, zwischenstaende
 } from '../scoreboards/js/training-regeln';
-import type { Frames, Offen, Zug } from '../scoreboards/js/training-regeln';
+import type { Frames, Offen, Zug, XBall } from '../scoreboards/js/training-regeln';
 
 const spiel = (...aufnahmen: number[]) => aufnahmen.reduce<Frames>((f, n) => eintragen(f, n), []);
 
@@ -90,13 +90,13 @@ describe('Equal Offense', () => {
 describe('Progressive X-Ball', () => {
   const satz = (klasse: number, start: number, ...racks: number[]) => ({ klasse, start, racks });
   test('0 Restkugeln +1, sonst -1; Klassenwechsel bei 5, Grenzen 2 und 15', () => {
-    expect(weiter(null)).toEqual({ klasse: 3, start: 0 });
+    expect(weiter(null)).toEqual({ klasse: 3, start: 0, ziel: 5 });
     expect(satzStand(satz(5, 2, 0, 3, 0))).toBe(3);
-    expect(weiter(satz(5, 2, 0, 3, 0))).toEqual({ klasse: 5, start: 3 });
-    expect(weiter(satz(5, 3, 0, 0))).toEqual({ klasse: 6, start: 0 });
-    expect(weiter(satz(5, -4, 5))).toEqual({ klasse: 4, start: 0 });
-    expect(weiter(satz(2, -4, 1))).toEqual({ klasse: 2, start: 0 });
-    expect(weiter(satz(15, 4, 0))).toEqual({ klasse: 15, start: 0 });
+    expect(weiter(satz(5, 2, 0, 3, 0))).toEqual({ klasse: 5, start: 3, ziel: 5 });
+    expect(weiter(satz(5, 3, 0, 0))).toEqual({ klasse: 6, start: 0, ziel: 5 });
+    expect(weiter(satz(5, -4, 5))).toEqual({ klasse: 4, start: 0, ziel: 5 });
+    expect(weiter(satz(2, -4, 1))).toEqual({ klasse: 2, start: 0, ziel: 5 });
+    expect(weiter(satz(15, 4, 0))).toEqual({ klasse: 15, start: 0, ziel: 5 });
   });
   test('Kugeln bis 9 rueckwaerts gezaehlt', () => {
     expect([2, 3, 9, 10, 15].map(kugelnVonBis)).toEqual([[8, 9], [7, 9], [1, 9], [1, 10], [1, 15]]);
@@ -159,5 +159,25 @@ describe('Partien zu zweit', () => {
     expect(endenDanach(e)).toEqual([]);
     expect(endenDanach({ ...e, abgemeldet: true })).toEqual(['a']);
     expect(endenDanach({ ...e, abgemeldet: ['b'] })).toEqual(['b']);
+  });
+});
+
+describe('Schalter am Tablet', () => {
+  test('X-Ball bis 10: bei 5 geht es weiter, die Satzlaenge bleibt', () => {
+    const x: XBall = { klasse: 5, start: 4, racks: [0], ziel: 10 };
+    expect(satzFertig(x)).toBe(false);
+    expect(weiter(x)).toEqual({ klasse: 5, start: 5, ziel: 10 });
+    expect(weiter({ ...x, start: 9 })).toEqual({ klasse: 6, start: 0, ziel: 10 });
+    expect(weiter({ ...x, start: -9, racks: [1] })).toEqual({ klasse: 4, start: 0, ziel: 10 });
+    expect(standText({ ...LEER, x_ball: x }, 'x_ball')).toBe('5-Ball bis ±10 · Stand +5, weiterspielen');
+  });
+  test('Bowlliard: Abzug je Foul, nie unter 0, Zeichen mit F', () => {
+    const nullen = Array.from({ length: 10 }, () => [0, 0]);
+    expect(endergebnis(nullen, 3)).toBe(0);
+    const f = [[6, 3], ...Array.from({ length: 9 }, () => [5, 4])];
+    expect(endergebnis(f)).toBe(90);
+    expect(endergebnis(f, 2)).toBe(88);
+    expect(bogen([[10], [7, 3], [0, 4]], [1, 3])).toEqual([['X'], ['7F', '/'], ['-F', '4']]);
+    expect(foulText(1) + ', ' + foulText(2)).toBe('1 Foul, 2 Fouls');
   });
 });

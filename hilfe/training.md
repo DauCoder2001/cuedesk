@@ -44,6 +44,13 @@ Gespielt wird mit 10 Kugeln und gezählt wie beim Bowling, höchstens 300 Punkte
 
 Nach jeder Aufnahme tippst du die Kugel an, die zeigt, **wie viele Kugeln noch auf dem Tisch liegen** – wie bei 14.1 endlos. Sind von 10 Kugeln 3 gefallen, ist das die **7**. Die magentafarbene **0** heißt: alles abgeräumt. Die Kugel mit **Fehler** heißt: keine Kugel gefallen. Den Rest rechnet das Tablet. **Undo** nimmt die letzte Aufnahme zurück. Nach dem 10. Frame übernimmt **Ergebnis speichern** das Ergebnis, danach lässt es sich nicht mehr ändern. Ist gerade keine Verbindung da, schickt das Tablet es nach, sobald CueDesk wieder erreichbar ist (bis zu 4 Stunden).
 
+**Foul-Strafpunkte**: Vor dem ersten Frame kannst du sie auf **An** stellen, sonst sind sie aus. Dann kostet jedes Foul am Ende einen Punkt; Strikes, Spares und die Frame-Summen bleiben davon unberührt.
+
+- Beim Foul zuerst **Foul −1** antippen, dann die Kugel für den Rest auf dem Tisch. Noch einmal **Foul −1** nimmt es zurück.
+- Eine beim Foul gefallene Kugel kommt zurück auf den Tisch, deshalb ist die **0** dann gesperrt.
+- Im Bogen steht hinter der Aufnahme ein **F**. Unter 0 fällt das Ergebnis nicht.
+- Die Einstellung gilt für diesen Durchgang, beim nächsten steht sie wieder auf **Aus**. Durchgänge mit und ohne Strafpunkte zählen für denselben Bestwert.
+
 ## Equal Offense
 
 Ein Durchgang hat 10 Versuche, jede versenkte Kugel zählt einen Punkt. Der Anstoß zählt nicht, dabei gefallene Kugeln kommen zurück auf den Tisch. Danach geht es mit Ball in Hand und mit Ansage los.
@@ -70,6 +77,8 @@ Gespielt wird allein mit 2 bis 15 Kugeln, der Reihe nach wie beim 9-Ball und ohn
 3. Antippen, wie viele Kugeln noch liegen: **0** heißt geschafft und zählt **+1**, alles andere **−1**.
 
 Bei **+5** ist der Satz gewonnen und es kommt eine Kugel dazu, bei **−5** ist er verloren und es fällt eine weg. Weniger als 2 und mehr als 15 Kugeln gibt es nicht.
+
+Vor dem ersten Rack kannst du **Satz bis ±10** wählen. Dann wechselt die Kugelzahl erst bei 10 Racks Unterschied, und ein Satz geht oft über mehrere Trainings. Das Tablet schlägt beim nächsten Satz deine letzte Wahl vor. Eine andere Satzlänge beginnt bei 0.
 
 **Unterbrechen** speichert den Stand mitten im Satz, ebenso **Abmelden** und das automatische Abmelden. Beim nächsten Mal geht es damit weiter, auch an einem anderen Tablet. Wählst du vor dem ersten Rack eine andere Kugelzahl, beginnt der Satz bei 0. Für Gäste geht ein unterbrochener Satz verloren.
 
@@ -110,4 +119,4 @@ Vereins-Administrator und Turnierleiter sehen auf der Seite **Live**, an welchem
 
 ## Ergebnisse ansehen
 
-Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Bei Equal Offense steht dort deine Stufe, verglichen werden nur Durchgänge derselben Stufe. Bei Progressive X-Ball stehen Kugelzahl, Stand und gewonnene Sätze; in der Liste siehst du je Rack, wie viele Kugeln liegen geblieben sind. Bei One Pocket und Rotation wechselst du zwischen **Allein** und **Zu zweit**; zu zweit stehen dort Gegner, Spielstand und deine Bilanz. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.
+Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Bei Equal Offense steht dort deine Stufe, verglichen werden nur Durchgänge derselben Stufe. Bei Progressive X-Ball stehen Kugelzahl, Stand und gewonnene Sätze; in der Liste siehst du je Rack, wie viele Kugeln liegen geblieben sind. Bei One Pocket und Rotation wechselst du zwischen **Allein** und **Zu zweit**; zu zweit stehen dort Gegner, Spielstand und deine Bilanz. Beim Bowlliard mit Fouls steht das Ergebnis mit Abzug, zum Beispiel „121 (122 − 1 Foul)“, beim X-Ball die Satzlänge ±5 oder ±10. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.

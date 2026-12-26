@@ -2,7 +2,7 @@
 // Rechnung, abgesichert durch test/training.test.ts. Die Spielregeln stehen in
 // scoreboards/js/training-regeln.ts.
 import type { Trainingsspiel, TrainingsspielArt } from './datenbank.types';
-import { mitVorzeichen, satzFertig, satzStand, stufenStand, weiter, zeichen } from '../scoreboards/js/training-regeln';
+import { bogen, foulText, mitVorzeichen, satzFertig, satzStand, satzZiel, stufenStand, weiter, zwischenstaende } from '../scoreboards/js/training-regeln';
 import type { EqualOffense, Partie, XBall } from '../scoreboards/js/training-regeln';
 
 export const SPIEL_NAME: Record<TrainingsspielArt, string> = {
@@ -36,14 +36,19 @@ export function uebersicht(spiele: Trainingsspiel[]): Uebersicht[] {
   });
 }
 
-// Bowlliard als Zeichenfolge "X · 4/ · 8-"; Unlesbares ergibt einen leeren Text
-export function framesText(daten: unknown): string {
-  const frames = (daten as { frames?: unknown } | null)?.frames;
-  if (!Array.isArray(frames)) return '';
-  return frames.map((f) => (Array.isArray(f) ? zeichen(f.map(Number)).join('') : '?')).join(' · ');
+const zahlen = (w: unknown): w is number[] => Array.isArray(w) && w.every((n) => typeof n === 'number');
+
+// fouls leer: keine Fouls oder ohne Strafpunkte gespielt
+function bowlliard(daten: unknown): { frames: number[][]; fouls: number[] } | null {
+  const d = daten as { frames?: unknown; fouls?: unknown } | null;
+  return d && Array.isArray(d.frames) && d.frames.every(zahlen) ? { frames: d.frames, fouls: zahlen(d.fouls) ? d.fouls : [] } : null;
 }
 
-const zahlen = (w: unknown): w is number[] => Array.isArray(w) && w.every((n) => typeof n === 'number');
+// Bowlliard als Zeichenfolge "X · 4/ · 8-"; Unlesbares ergibt einen leeren Text
+export function framesText(daten: unknown): string {
+  const b = bowlliard(daten);
+  return b ? bogen(b.frames, b.fouls).map((f) => f.join('')).join(' · ') : '';
+}
 export function equalOffense(daten: unknown): EqualOffense | null {
   const d = daten as Partial<EqualOffense> | null;
   return d && typeof d.stufe === 'number' && zahlen(d.versuche) ? { stufe: d.stufe, versuche: d.versuche } : null;
@@ -51,7 +56,7 @@ export function equalOffense(daten: unknown): EqualOffense | null {
 export function xBall(daten: unknown): XBall | null {
   const d = daten as Partial<XBall> | null;
   return d && typeof d.klasse === 'number' && typeof d.start === 'number' && zahlen(d.racks)
-    ? { klasse: d.klasse, start: d.start, racks: d.racks }
+    ? { klasse: d.klasse, start: d.start, racks: d.racks, ziel: d.ziel === 10 ? 10 : 5 }
     : null;
 }
 
@@ -90,7 +95,7 @@ export function verlaufText(spiel: TrainingsspielArt, daten: unknown, gegner?: G
   const e = spiel === 'equal_offense' ? equalOffense(daten) : null;
   if (e) return `Stufe ${e.stufe}: ${e.versuche.join(' · ')}`;
   const x = spiel === 'x_ball' ? xBall(daten) : null;
-  if (x) return `${x.klasse}-Ball ab ${mitVorzeichen(x.start)}: ${x.racks.join(' · ')}`;
+  if (x) return `${x.klasse}-Ball bis ±${satzZiel(x)}, ab ${mitVorzeichen(x.start)}: ${x.racks.join(' · ')}`;
   return '';
 }
 
@@ -100,6 +105,8 @@ export function ergebnisText(spiel: TrainingsspielArt, wert: number, daten: unkn
     const punkte = (n: number) => (n < 0 ? `−${-n}` : String(n));
     return `${punkte(p.eigene)} : ${punkte(p.gegner)} ${gewonnen ? 'gewonnen' : 'verloren'}${p.ende === 'fouls' ? ' (3 Fouls)' : ''}`;
   }
+  const b = spiel === 'bowlliard' ? bowlliard(daten) : null;
+  if (b?.fouls.length) return `${wert} (${zwischenstaende(b.frames).at(-1) ?? '?'} − ${foulText(b.fouls.length)})`;
   const x = spiel === 'x_ball' ? xBall(daten) : null;
   if (!x) return wert.toLocaleString('de-DE', { maximumFractionDigits: 1 });
   const stand = satzStand(x);

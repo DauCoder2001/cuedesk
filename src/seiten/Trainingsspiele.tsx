@@ -19,7 +19,7 @@ const anzeigeName = (p: Person) => p.anzeigename || `${p.vorname} ${p.nachname}`
 const SPALTE: Record<TrainingsspielArt, { text: string; tipp: string }> = {
   one_pocket: { text: 'Racks', tipp: 'Kugeln in der Zieltasche je Rack' },
   rotation: { text: 'Racks', tipp: 'Punkte je Rack' },
-  bowlliard: { text: 'Frames', tipp: 'X = Strike, / = Spare, - = Fehler (keine Kugel gefallen)' },
+  bowlliard: { text: 'Frames', tipp: 'X = Strike, / = Spare, - = Fehler (keine Kugel gefallen), F = Foul mit Strafpunkt' },
   equal_offense: { text: 'Versuche', tipp: 'Versenkte Kugeln je Versuch' },
   x_ball: { text: 'Racks', tipp: 'Kugeln, die je Rack liegen geblieben sind; 0 = geschafft (+1), alles andere −1' }
 };
@@ -161,7 +161,7 @@ export default function Trainingsspiele() {
                     <>
                       <strong title="Kugelzahl, mit der es am Tablet weitergeht">{xStand.klasse}-Ball</strong>
                       <small>
-                        Stand {mitVorzeichen(xStand.start)} · {xStand.gewonnen} von {xStand.saetze}{' '}
+                        Stand {mitVorzeichen(xStand.start)}, Satz bis ±{xStand.ziel} · {xStand.gewonnen} von {xStand.saetze}{' '}
                         {xStand.saetze === 1 ? 'Satz' : 'Sätzen'} gewonnen
                         {xStand.hoechste !== null && <> · höchster Sieg {xStand.hoechste}-Ball</>}
                       </small>
