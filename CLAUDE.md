@@ -81,9 +81,10 @@ Firebase-Projekt "Pool-TS" ab. Mandantenfaehig, ein Verein je `verein_id`.
 3. Nach der Aenderung: `npm run pruefen` (TypeScript) und, wo vorhanden,
    `npm test`.
 4. Aenderungen an der Oberflaeche im Browser pruefen, nicht nur behaupten.
-5. Nach echten Dateiaenderungen fragen: "Soll ich das committen?" und den
-   Befehl fertig zum Kopieren liefern — **einen Befehl je Block**, weil
-   Windows PowerShell 5.1 kein `&&` kennt. `git push` macht Matthias selbst.
+5. Nach echten Dateiaenderungen die Befehle fuer Commit und Push fertig zum
+   Kopieren liefern, ohne Rueckfrage — **einen Befehl je Block**, weil
+   Windows PowerShell 5.1 kein `&&` kennt. Commit und `git push` macht
+   Matthias selbst.
 6. Nur zeigen, was sich geaendert hat.
 
 ## Grenzen
