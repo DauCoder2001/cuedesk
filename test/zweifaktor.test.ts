@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { codePruefen, geraetenameFehler, nurCodeZiffern, schluesselLesbar, zweifaktorFehler } from '../src/zweifaktor';
+import { codePruefen, eintragName, geraetenameFehler, nurCodeZiffern, schluesselLesbar, zweifaktorFehler } from '../src/zweifaktor';
 
 const geraete = [
   { id: 'a', name: 'Handy', seit: '2026-12-28T10:00:00Z' },
@@ -16,6 +16,11 @@ describe('Zwei-Faktor-Anmeldung', () => {
   test('Geraetename nur einmal', () => {
     expect(geraetenameFehler(' ipad ', geraete)).toContain('gibt es schon');
     expect(geraetenameFehler('Laptop', geraete)).toBeNull();
+  });
+
+  test('Eintrag in der App traegt den Geraetenamen', () => {
+    expect(eintragName('Handy', false)).toBe('CueDesk Handy');
+    expect(eintragName(' iPad: Gen11 ', true)).toBe('CueDesk Test iPad Gen11');
   });
 
   test('findet das passende Geraet selbst', async () => {

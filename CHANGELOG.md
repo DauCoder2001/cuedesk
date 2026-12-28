@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.30.1 – 28.12.2026
+
+- **Zwei-Faktor-Anmeldung**: In der Authenticator-App steht jetzt der Name des Geräts, zum Beispiel „CueDesk Handy“ und „CueDesk iPad“. Schon eingerichtete Einträge behalten ihren Namen.
+- Hilfe und Notfall-Anleitung erklären, was gilt, wenn die App ihre Einträge zwischen Geräten abgleicht.
+
 ## 0.30.0 – 28.12.2026
 
 - **Zwei-Faktor-Anmeldung für Super-Admins**: Die Konsole öffnet sich nur noch mit einem Code aus einer Authenticator-App, einmal je Anmeldung und Gerät. Eingerichtet wird sie beim ersten Öffnen der Konsole, auf Wunsch gleich mit einem zweiten Gerät.

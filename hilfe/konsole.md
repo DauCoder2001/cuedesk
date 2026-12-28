@@ -16,6 +16,7 @@ Die Konsole öffnet sich nur mit einem sechsstelligen Code aus einer Authenticat
 
 - Der Code wird je Gerät **einmal pro Anmeldung** verlangt. Es ist egal, von welchem deiner eingerichteten Geräte er kommt.
 - **Wichtig bei mehreren Geräten:** Jede Eingabe eines Codes meldet deine Geräte ab, auf denen du **ohne** Code angemeldet bist, spätestens nach etwa einer Stunde. Leitest du ein Turnier an einem anderen Gerät, gib dort vorher unter **Mein Konto** ebenfalls einen Code ein; dann bleibt es angemeldet.
+- In der App heißt der Eintrag wie das Gerät, zum Beispiel „CueDesk Handy“. Gleicht die App ihre Einträge über ein Konto ab (etwa Google Authenticator mit Google-Konto), stehen alle Einträge auf jedem Gerät. Geht dann ein Gerät verloren, **alle** Einträge ersetzen: neue einrichten, danach die alten entfernen.
 - Unter **Mein Konto** lassen sich Geräte hinzufügen und entfernen. Das letzte bleibt, solange du Super-Admin bist.
 - Sind alle Geräte verloren, lässt sich der zweite Faktor nur im Supabase-Dashboard zurücksetzen (Anleitung `docs/Zwei-Faktor-Notfall.md` im Projekt).
 

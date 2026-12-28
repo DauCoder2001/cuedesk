@@ -13,6 +13,12 @@ export const nurCodeZiffern = (text: string) => text.replace(/\D/g, '').slice(0,
 // Schluessel zum Abtippen in Vierergruppen
 export const schluesselLesbar = (schluessel: string) => schluessel.replace(/(.{4})(?=.)/g, '$1 ');
 
+// So heisst der Eintrag in der Authenticator-App. Mit Geraetename, weil manche
+// Apps ihre Eintraege abgleichen und dann alle auf jedem Geraet stehen. Der
+// Doppelpunkt trennt im QR-Code Anbieter und Konto, deshalb faellt er weg.
+export const eintragName = (geraet: string, testfassung: boolean) =>
+  `CueDesk ${testfassung ? 'Test ' : ''}${geraet.replace(/:/g, ' ').replace(/\s+/g, ' ').trim()}`;
+
 export function geraetenameFehler(name: string, vorhandene: ZweifaktorGeraet[]): string | null {
   const sauber = name.trim().toLowerCase();
   return vorhandene.some((g) => g.name.trim().toLowerCase() === sauber) ? 'Ein Gerät mit diesem Namen gibt es schon.' : null;

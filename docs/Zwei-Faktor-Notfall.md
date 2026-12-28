@@ -9,6 +9,12 @@ andere in CueDesk geht auch ohne.
 2. Beim verlorenen Gerät **Entfernen** klicken.
 3. Mit **Gerät hinzufügen…** ein neues einrichten.
 
+**Gleicht die App ihre Einträge ab** (etwa Google Authenticator mit
+Google-Konto), liegen alle Einträge auch auf dem verlorenen Gerät. Dann reicht
+das Entfernen eines Eintrags nicht: neue Einträge einrichten und danach alle
+alten entfernen. Vorher das verlorene Gerät aus dem Google-Konto abmelden, sonst
+bekommt es die neuen Einträge ebenfalls.
+
 ## Kein Gerät mehr da
 
 Nur wer ins Supabase-Dashboard kommt, kann den zweiten Faktor zurücksetzen. Das

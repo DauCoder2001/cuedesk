@@ -6,6 +6,7 @@ import { Pflichthinweis, usePflicht } from '../pflicht';
 import {
   GERAETENAME_HOECHSTENS,
   codePruefen,
+  eintragName,
   geraetenameFehler,
   nurCodeZiffern,
   schluesselLesbar,
@@ -122,6 +123,7 @@ export function GeraetEinrichten({
   const [kopiert, setKopiert] = useState(false);
   const [arbeitet, setArbeitet] = useState(false);
   const pflicht = usePflicht<HTMLDivElement>();
+  const eintrag = eintragName(name, import.meta.env.VITE_TESTFASSUNG === '1');
 
   async function beginnen() {
     if (arbeitet || !pflicht.pruefen()) return;
@@ -136,7 +138,7 @@ export function GeraetEinrichten({
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: 'totp',
       friendlyName: name.trim(),
-      issuer: import.meta.env.VITE_TESTFASSUNG === '1' ? 'CueDesk Test' : 'CueDesk'
+      issuer: eintrag
     });
     setArbeitet(false);
     if (error) return pflicht.melden(zweifaktorFehler(error));
@@ -201,7 +203,8 @@ export function GeraetEinrichten({
         <>
           <p className="hinweis">
             Scanne den Code mit der Authenticator-App auf „{name.trim()}“. Bist du gerade auf diesem Gerät, kopiere
-            stattdessen den Schlüssel und füge ihn in der App ein. Er erscheint nur jetzt; zeig ihn niemandem.
+            stattdessen den Schlüssel und füge ihn in der App ein. Er erscheint nur jetzt; zeig ihn niemandem. In
+            der App heißt der Eintrag „{eintrag}“.
           </p>
           <img className="zweifaktor-qr" src={neu.qr} alt="QR-Code für die Authenticator-App" />
           <p className="hinweis">
