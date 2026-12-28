@@ -616,8 +616,9 @@ export default function System() {
 
         <div className="feldkopf">Turnierarten</div>
         <p className="hinweis">
-          Eine Bezeichnung für die Art der Veranstaltung, z. B. „Liga-Spiel“ oder „Vereinsmeisterschaft“. Sie steht am
-          Turnier und in der Turnierliste; gespielt und gewertet wird wie bisher. Übernommen wird mit „Speichern“.
+          Eine Bezeichnung für die Art der Veranstaltung, z. B. „Pokal“ oder „Vereinsmeisterschaft“. Sie steht am
+          Turnier und in der Turnierliste; gespielt und gewertet wird wie bisher. Liga-Spieltage brauchen keine, sie heißen
+          dort immer „Liga“. Übernommen wird mit „Speichern“.
         </p>
         <div className="filterzeile">
           {f.turnierarten.map((a) => (

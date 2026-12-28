@@ -1307,7 +1307,7 @@ export default function TurnierAnsicht({
       (a) => `${uhr(Date.parse(a.zeit))} Uhr: ${anzeige(a.person)} hat aufgegeben${a.grund ? ` (${a.grund})` : ''}; die offenen Spiele zählen kampflos.`
     );
 
-    // Turnierart vorn in der Kopfzeile, z. B. "Liga-Spiel · 9-Ball · ..."
+    // Turnierart vorn in der Kopfzeile, z. B. "Pokal · 9-Ball · ..."
     const artVorsatz = einstellungen.art ? `${einstellungen.art} · ` : '';
 
     // Doppel-KO: Endtabelle, alle Spiele in Spielreihenfolge, Setzliste

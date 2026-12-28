@@ -24,7 +24,7 @@ import { useRueckfrage } from '../rueckfrage';
 import { TEAM_VORGABE, ZIEL_GRENZEN } from '../teamvergleich';
 import type { Reihenfolge } from '../reihenfolge';
 import { fuerTabletsZuAlt } from '../laufend';
-import { KEIN_FILTER, auswahl, filterAktiv, passt } from '../turnierliste';
+import { KEIN_FILTER, LIGA_ART, artInListe, artenFuerListe, auswahl, filterAktiv, passt } from '../turnierliste';
 import type { ListenFilter } from '../turnierliste';
 import type { TeamvergleichEinstellungen } from '../teamvergleich';
 import type { Disziplin, Mannschaft, Serie, Turnier, TurnierModus, TurnierStatus } from '../datenbank.types';
@@ -419,7 +419,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
         serie_id: dbSerie,
         status: 'geplant',
         rating_werten: ratingWerten,
-        einstellungen: art ? { ...einstellungen, art } : einstellungen
+        einstellungen: art && modus !== 'liga' ? { ...einstellungen, art } : einstellungen
       })
       .select('*')
       .single();
@@ -552,12 +552,12 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
 
   if (!verein) return <p className="hinweis">Kein Verein zugeordnet.</p>;
 
-  // Turnierarten fuer Spalte und Filter: die Liste des Vereins und alles, was
-  // an Turnieren steht (auch Arten, die inzwischen aus der Liste genommen sind)
-  const artVon = (t: Turnier) => ((t.einstellungen ?? {}) as TurnierEinstellungen).art ?? null;
-  const artenInListe = [
-    ...new Set([...vorgaben.turnierarten, ...turniere.map(artVon).filter((a): a is string => !!a)])
-  ];
+  // Turnierarten fuer Spalte und Filter; Liga-Spieltage heissen dort immer "Liga"
+  const artVon = (t: Turnier) => artInListe(t.modus, ((t.einstellungen ?? {}) as TurnierEinstellungen).art);
+  const artenInListe = artenFuerListe(
+    vorgaben.turnierarten,
+    turniere.map((t) => ({ modus: t.modus, art: ((t.einstellungen ?? {}) as TurnierEinstellungen).art }))
+  );
 
   // Die 2. Begegnung eines Spieltags bekommt keine eigene Zeile; in turniere
   // bleibt sie, damit der Umschalter der Liga-Ansicht sie findet.
@@ -762,20 +762,8 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                 <span>Datum</span>
                 <input type="date" required value={datum} onChange={(e) => setDatum(e.target.value)} />
               </label>
-              {vorgaben.turnierarten.length > 0 && (
-                <label className="feld">
-                  <span>Turnierart</span>
-                  <select value={art} onChange={(e) => setArt(e.target.value)}>
-                    <option value="">keine</option>
-                    {vorgaben.turnierarten.map((a) => (
-                      <option key={a} value={a}>
-                        {a}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              {/* Erst der Modus: Er entscheidet, ob es eine Disziplin gibt (Liga: je Partie) */}
+              {/* Erst der Modus: Er entscheidet, ob es eine Turnierart und eine Disziplin gibt
+                  (Liga: die Art steht mit dem Modus fest, die Disziplin je Partie) */}
               <label className="feld l">
                 <span>Modus</span>
                 {/* Ein Teamvergleich bleibt einer: Teams und Spielplan passen zu keinem anderen Modus */}
@@ -795,6 +783,19 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                   )}
                 </select>
               </label>
+              {modus !== 'liga' && vorgaben.turnierarten.length > 0 && (
+                <label className="feld">
+                  <span>Turnierart</span>
+                  <select value={art} onChange={(e) => setArt(e.target.value)}>
+                    <option value="">keine</option>
+                    {vorgaben.turnierarten.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {modus !== 'liga' && (
               <label className="feld">
                 <span>Disziplin</span>
@@ -1135,7 +1136,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                 key={a || 'alle'}
                 type="button"
                 className={artFilter === a ? 'chip aktiv' : 'chip'}
-                title={a ? `Nur Turniere der Art „${a}“ zeigen` : 'Alle Turniere zeigen'}
+                title={a === LIGA_ART ? 'Nur Liga-Spieltage zeigen' : a ? `Nur Turniere der Art „${a}“ zeigen` : 'Alle Turniere zeigen'}
                 onClick={() => setArtFilter(a)}
               >
                 {a || 'Alle'}

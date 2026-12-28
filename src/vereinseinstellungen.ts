@@ -26,7 +26,7 @@ export type VereinsEinstellungen = {
     zweiBis: number; // bis hier Zwei Gruppen, darueber Gruppen mit KO
     minutenJePartie: number; // Zeitschaetzung, bei Race to 3 (src/zeitprognose.ts)
   };
-  // Turnierarten des Vereins, z. B. "Liga-Spiel", "Vereinsmeisterschaft".
+  // Turnierarten des Vereins, z. B. "Pokal", "Vereinsmeisterschaft".
   // Nur eine Bezeichnung - Spiel, Rating und Scoreboard bleiben unberuehrt.
   turnierarten: string[];
   liga: {

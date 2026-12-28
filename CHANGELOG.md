@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.30.3 – 28.12.2026
+
+- **Neues Turnier**: Beim Modus „Liga-Spieltag“ gibt es kein Feld „Turnierart“ mehr, und eine vorgewählte Turnierart wird dort nicht mehr gespeichert. Das Feld steht jetzt hinter dem Modus.
+- **Turnierliste**: Liga-Spieltage stehen in der Spalte „Art“ als „Liga“, dazu gibt es einen Chip „Liga“. Beides erscheint, wenn der Verein eigene Turnierarten hat.
+
 ## 0.30.2 – 28.12.2026
 
 - **System, Web-Adresse**: Darunter steht jetzt, was die Adresse zeigt: einen kurzen Hinweis auf den Verein, mit Link zu dessen Homepage, wenn sie eingetragen ist (Website 1.9.0).

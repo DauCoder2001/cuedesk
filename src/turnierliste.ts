@@ -31,3 +31,25 @@ export function auswahl(zeilen: ListenZeile[]) {
     staende: werte('stand')
   };
 }
+
+// ---------- Turnierart in Spalte und Chips ----------
+
+// Ein Liga-Spieltag ist durch seinen Modus bestimmt und braucht keine
+// Turnierart; ein frueher gewaehltes Etikett zaehlt nicht (wie im Archiv).
+export const LIGA_ART = 'Liga';
+
+type MitArt = { modus: string; art?: string };
+
+export function artInListe(modus: string, art: string | undefined): string | null {
+  return modus === 'liga' ? LIGA_ART : art || null;
+}
+
+// Die Liste des Vereins und alles, was an Turnieren steht (auch Arten, die
+// inzwischen aus der Liste genommen sind), dazu "Liga", wenn es Spieltage gibt.
+// Ohne eigene Arten leer: dann gibt es weder Spalte noch Chips, und
+// Liga-Spieltage findet der Filter Modus.
+export function artenFuerListe(vomVerein: string[], turniere: MitArt[]): string[] {
+  const eigene = [...vomVerein, ...turniere.filter((t) => t.modus !== 'liga' && t.art).map((t) => t.art as string)];
+  if (eigene.length === 0) return [];
+  return [...new Set([...eigene, ...(turniere.some((t) => t.modus === 'liga') ? [LIGA_ART] : [])])];
+}
