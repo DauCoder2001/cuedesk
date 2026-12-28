@@ -6,6 +6,7 @@ import { useUngespeichert } from '../ungespeichert';
 import { PASSWORT_MINDESTLAENGE, passwortFehler } from '../passwort';
 import AuskunftKnoepfe from './AuskunftKnoepfe';
 import TrainingsPin from './TrainingsPin';
+import { ZweifaktorGeraete, useZweifaktor } from './Zweifaktor';
 import { trainingAn } from '../vereinseinstellungen';
 import { EinwilligungSelbst } from './Einwilligungen';
 import { NAMENSANZEIGE_AKTIV, NAMENSANZEIGE_FASSUNG, NAMENSANZEIGE_TEXT } from '../einwilligung';
@@ -23,7 +24,12 @@ const EMAIL_MUSTER = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_HOECHSTENS = 60;
 
 export default function Konto() {
-  const { benutzer, vereine, benutzerNeuLaden } = useSitzung();
+  const { benutzer, vereine, benutzerNeuLaden, istSuperAdmin } = useSitzung();
+  // Mit eingerichtetem zweiten Faktor aendert Supabase Passwort und
+  // E-Mail-Adresse nur in einer Sitzung, in der der Code bestaetigt ist
+  const { stand: zweifaktor, laden: zweifaktorLaden } = useZweifaktor();
+  const codeFehlt = !!zweifaktor && zweifaktor.geraete.length > 0 && !zweifaktor.bestaetigt;
+  const CODE_ZUERST = 'Zuerst unten unter „Zwei-Faktor-Anmeldung“ den Code bestätigen';
   // Eigener Name (benutzer.anzeigename): null = unveraendert. Leer gespeichert
   // heisst "kein Name", dann zeigt CueDesk die E-Mail-Adresse.
   const [nameEntwurf, setNameEntwurf] = useState<string | null>(null);
@@ -241,7 +247,8 @@ export default function Konto() {
             </button>
             <button
               type="button"
-              title="Eine neue E-Mail-Adresse für die Anmeldung und alle Mails von CueDesk eintragen"
+              title={codeFehlt ? CODE_ZUERST : 'Eine neue E-Mail-Adresse für die Anmeldung und alle Mails von CueDesk eintragen'}
+              disabled={codeFehlt}
               onClick={() => {
                 setMailMeldung(null);
                 setNeueAdresse('');
@@ -291,7 +298,7 @@ export default function Konto() {
         </p>
         {!codeGeschickt ? (
           <div className="knopfpaar">
-            <button type="button" title="Schickt einen Zahlencode an deine E-Mail-Adresse" onClick={() => void codeAnfordern()} disabled={arbeitet}>
+            <button type="button" title={codeFehlt ? CODE_ZUERST : 'Schickt einen Zahlencode an deine E-Mail-Adresse'} onClick={() => void codeAnfordern()} disabled={arbeitet || codeFehlt}>
               {arbeitet ? 'Wird geschickt …' : 'Code an meine E-Mail schicken'}
             </button>
           </div>
@@ -365,6 +372,10 @@ export default function Konto() {
           </>
         )}
       </section>
+
+      {zweifaktor && (istSuperAdmin || zweifaktor.geraete.length > 0) && (
+        <ZweifaktorGeraete stand={zweifaktor} laden={zweifaktorLaden} />
+      )}
 
       {trainingSpieler.length > 0 && (
         <section className="block">

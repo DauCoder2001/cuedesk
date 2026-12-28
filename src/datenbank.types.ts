@@ -552,6 +552,7 @@ export type Database = {
       verein_anlegen: { Args: { p_name: string; p_kurzname: string; p_slug: string; p_test: boolean }; Returns: string };
       verein_sperren: { Args: { p_verein: string; p_grund: string }; Returns: undefined };
       verein_entsperren: { Args: { p_verein: string }; Returns: undefined };
+      zweifaktor_stand: { Args: Record<string, never>; Returns: { benutzer_id: string; geraete: number }[] };
       konsole_vereine: { Args: Record<string, never>; Returns: KonsoleVerein[] };
       konsole_datenbank: { Args: Record<string, never>; Returns: KonsoleDatenbank };
       verein_export: { Args: { p_verein: string }; Returns: Record<string, unknown> };

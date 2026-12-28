@@ -1,5 +1,13 @@
 # Änderungen an CueDesk
 
+## 0.30.0 – 28.12.2026
+
+- **Zwei-Faktor-Anmeldung für Super-Admins**: Die Konsole öffnet sich nur noch mit einem Code aus einer Authenticator-App, einmal je Anmeldung und Gerät. Eingerichtet wird sie beim ersten Öffnen der Konsole, auf Wunsch gleich mit einem zweiten Gerät.
+- **Mein Konto**: Super-Admins sehen ihre Geräte und können weitere hinzufügen oder entfernen. Passwort und E-Mail-Adresse ändern sie erst nach Eingabe des Codes.
+- **Konsole, Super-Admins**: Neben jedem Namen steht, ob der zweite Faktor eingerichtet ist.
+- Die Datenbank verlangt den Code für alle Rechte der Super-Admins, auch beim Support-Zugang. Für alle anderen Konten, Tablets und Fernseher ändert sich nichts.
+- Braucht eine Datenbank-Migration.
+
 ## 0.29.0 – 28.12.2026
 
 - **Warnung per E-Mail**: CueDesk prüft jeden Morgen Sicherung, nächtliches Rating, die übrigen nächtlichen Aufgaben und die Größe der Datenbank. Bei einem Problem kommt sofort eine Mail, danach wöchentlich eine Erinnerung, nach der Behebung eine Entwarnung und einmal im Monat ein Lebenszeichen.

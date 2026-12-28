@@ -87,7 +87,7 @@ Alle Kennzahlen kommen aus Funktionen, die nur zählen – keine Namen, keine Er
 - Produktions-Projekt bei Supabase, Migrationen aus diesem Repository einspielen. Entscheidung 09.10.2026: zunächst kostenloser Tarif, Anwendung unter `app.cuedesk.de`; Ablauf in `docs/Produktion-einrichten.md`.
 - Domain cuedesk.de und Subdomains: siehe Vor-dem-Livegang.md, Abschnitt Betrieb.
 - Eigener E-Mail-Absender für Anmeldelinks.
-- Zwei-Faktor-Anmeldung für Super-Admins.
+- Zwei-Faktor-Anmeldung für Super-Admins. **Gebaut mit 0.30.0**: `ist_systemadmin()` verlangt eine Sitzung der Stufe `aal2`; Notfall: `docs/Zwei-Faktor-Notfall.md`.
 - Impressum, Datenschutzerklärung, Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO) mit jedem Verein – rechtlich prüfen lassen.
 - Überwachung: Hinweis per E-Mail, wenn die Sicherung fehlschlägt oder die Datenbank an ihre Grenze kommt. **Gebaut mit 0.29.0** (Serverfunktion `waechter`), dazu Rating und nächtliche Aufgaben.
 

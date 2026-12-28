@@ -23,6 +23,14 @@ begin
   perform pg_temp.als('admin');
   perform pg_temp.erwarte_fehler('select public.offline_training_setzen(true)', 'nur ein Super-Admin', 'Vereins-Administrator schaltet');
   update public.benutzer set systemadmin = true where id = pg_temp.id('konto_admin');
+  -- Super-Admin ohne bestaetigten Code (Zwei-Faktor-Anmeldung): keine Rechte
+  perform pg_temp.erwarte(not public.ist_systemadmin(), 'Super-Admin ohne Code');
+  perform pg_temp.erwarte_fehler('select public.offline_training_setzen(true)', 'nur ein Super-Admin', 'Super-Admin ohne Code schaltet');
+  perform pg_temp.erwarte_fehler('select * from public.zweifaktor_stand()', 'nur ein Super-Admin', 'Geraete ohne Code');
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', pg_temp.id('konto_admin'), 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform pg_temp.erwarte(public.ist_systemadmin(), 'Super-Admin mit Code');
+  perform pg_temp.erwarte((select geraete = 0 from public.zweifaktor_stand() where benutzer_id = pg_temp.id('konto_admin')), 'Geraete gezaehlt');
   perform public.offline_training_setzen(not v_an);
   perform public.offline_training_setzen(not v_an); -- unveraendert: kein zweiter Eintrag
   perform pg_temp.erwarte((select an <> v_an from public.oeffentliche_schalter where name = 'offline_training'), 'umgeschaltet');

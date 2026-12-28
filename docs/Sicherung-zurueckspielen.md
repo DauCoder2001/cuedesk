@@ -112,6 +112,8 @@ Danach den Workflow „Produktion“ laufen lassen, zuerst `probelauf`, dann
 
 - Alle Benutzer müssen sich neu anmelden, die Passwörter bleiben gültig.
   Ob gekoppelte Tablets neu gekoppelt werden müssen, ist offen.
+- Zwei-Faktor-Anmeldung der Super-Admins: Ob die Codes im neuen Projekt gelten,
+  ist offen. Wenn nicht, nach `docs/Zwei-Faktor-Notfall.md` zurücksetzen.
 - Anmelden, einen Verein öffnen, ein Tablet und den Fernseher ansehen.
 - Workflow „Sicherung“ einmal von Hand starten.
 - Die entschlüsselten Dateien aus Schritt 2 löschen.

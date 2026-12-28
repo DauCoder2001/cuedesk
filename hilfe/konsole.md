@@ -6,6 +6,19 @@ reihenfolge: 90
 ---
 Die **Konsole** ist nur für Super-Admins, also den Betreiber von CueDesk. Sie gilt für alle Vereine. Einblick in die Daten eines Vereins gibt es hier nicht; dafür braucht es dessen befristeten **Support-Zugang**.
 
+## Zwei-Faktor-Anmeldung
+
+Die Konsole öffnet sich nur mit einem sechsstelligen Code aus einer Authenticator-App. Turniere und alles andere im Verein gehen ohne Code.
+
+1. Beim ersten Öffnen dem Gerät einen Namen geben und **QR-Code anzeigen** klicken.
+2. Den QR-Code mit der App scannen. Ist die App auf demselben Gerät, stattdessen den Schlüssel kopieren und in der App einfügen.
+3. Den Code aus der App eingeben und **Einrichten** klicken. Danach am besten gleich ein **zweites Gerät** einrichten; mit **Später** geht es ohne weiter.
+
+- Der Code wird je Gerät **einmal pro Anmeldung** verlangt. Es ist egal, von welchem deiner eingerichteten Geräte er kommt.
+- **Wichtig bei mehreren Geräten:** Jede Eingabe eines Codes meldet deine Geräte ab, auf denen du **ohne** Code angemeldet bist, spätestens nach etwa einer Stunde. Leitest du ein Turnier an einem anderen Gerät, gib dort vorher unter **Mein Konto** ebenfalls einen Code ein; dann bleibt es angemeldet.
+- Unter **Mein Konto** lassen sich Geräte hinzufügen und entfernen. Das letzte bleibt, solange du Super-Admin bist.
+- Sind alle Geräte verloren, lässt sich der zweite Faktor nur im Supabase-Dashboard zurücksetzen (Anleitung `docs/Zwei-Faktor-Notfall.md` im Projekt).
+
 ## Verein anlegen
 
 1. Unter **Neuer Verein** Name, Kurzname und Web-Adresse eintragen; **Test-Verein** markiert einen Test-Verein.
@@ -27,7 +40,7 @@ Die **Konsole** ist nur für Super-Admins, also den Betreiber von CueDesk. Sie g
 - **Datenbank**: Größe, Verbindungen, größte Tabellen.
 - **Aufräumen**: verwaiste Daten finden und entfernen. Tischstände, die 48 Stunden unverändert sind, löscht CueDesk ohnehin jede Nacht.
 - **Protokoll**: alle Aktionen der Super-Admins.
-- **Super-Admins**: weitere Super-Admins ernennen oder entfernen.
+- **Super-Admins**: weitere Super-Admins ernennen oder entfernen. Daneben steht, ob ihre Zwei-Faktor-Anmeldung eingerichtet ist; vorher haben sie keinen Zugriff auf die Konsole.
 - **Trainingsspiele**: legt fest, ob die Offline-Scoreboards den Knopf **Training** zeigen (siehe unten).
 
 Reißt beim Öffnen die Verbindung kurz ab, fragt die Konsole einmal selbst nach. Steht danach „Keine Verbindung zum Server“ da, die Seite neu laden.

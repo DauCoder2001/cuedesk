@@ -94,6 +94,8 @@ tr.fehlerzeile td:first-child { box-shadow: inset 3px 0 0 var(--fehler); }
 .einwilligungszeile .marke.gutmarke { border-color: transparent; }
 .einwilligungszeile .marke.warnmarke { border-color: transparent; }
 .einwilligungszeile .knopfpaar button { font-size: 14px; padding: 4px 10px; }
+/* Heller Grund auch im dunklen Design, sonst laesst sich der Code nicht scannen */
+.zweifaktor-qr { display: block; width: 200px; height: 200px; padding: 8px; background: #fff; border: 1px solid var(--rand); border-radius: var(--radius); }
 .wortlaut { margin: 6px 0; padding: 8px 12px; border-left: 3px solid var(--rand); background: var(--flaeche-2); font-size: 15px; }
 /* Auskunft (Art. 15/20): Beschriftung und Knoepfe PDF/JSON in einer Zeile */
 .auskunft { margin-top: 10px; }

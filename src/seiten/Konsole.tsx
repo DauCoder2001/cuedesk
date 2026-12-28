@@ -24,6 +24,7 @@ import { exportHerunterladen } from '../vereinExport';
 import { VERTRAG_FASSUNG, VERTRAG_KURZ, fassungText } from '../vertraege';
 import { Pflichthinweis, usePflicht } from '../pflicht';
 import { useUngespeichert, weichtAb } from '../ungespeichert';
+import { CodeAbfrage, GeraetEinrichten, useZweifaktor } from './Zweifaktor';
 import { AngabenFelder, WEB_PRAEFIX, WebAdresseFeld, angabenAus } from '../vereinsangaben';
 import type { Vereinsangaben } from '../vereinsangaben';
 import type {
@@ -79,7 +80,81 @@ const bearbeitenAus = (v: Verein) => ({
 const zeit = (iso: string) =>
   new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+// Vor der Konsole steht die Zwei-Faktor-Anmeldung: einmal einrichten, danach
+// einmal je Anmeldung den Code eingeben. Die Datenbank verlangt ihn ebenfalls.
 export default function Konsole() {
+  const { istSuperAdmin } = useSitzung();
+  const { stand, fehler, laden } = useZweifaktor();
+  // Gleich nach dem ersten Geraet ein zweites anbieten
+  const [zweites, setZweites] = useState(false);
+
+  if (!istSuperAdmin) return <p className="hinweis">Diese Seite ist den Super-Admins vorbehalten.</p>;
+  if (!stand) {
+    return fehler ? (
+      <section className="block">
+        <h2>Konsole</h2>
+        <p className="fehler">{fehlerText(fehler)}</p>
+        <div className="knopfpaar">
+          <button type="button" title="Noch einmal versuchen" onClick={() => void laden()}>
+            Noch einmal
+          </button>
+        </div>
+      </section>
+    ) : (
+      <p className="hinweis">Lädt.</p>
+    );
+  }
+  if (stand.geraete.length === 0) {
+    return (
+      <section className="block">
+        <h2>Konsole absichern</h2>
+        <p className="hinweis">
+          Die Konsole öffnet sich nur mit einem zweiten Faktor: einem Code aus einer Authenticator-App, zum Beispiel auf dem
+          Handy. Das richtest du einmal ein. Andere Geräte, auf denen du angemeldet bist, meldet CueDesk dabei ab.
+        </p>
+        <GeraetEinrichten
+          key="erstes"
+          geraete={[]}
+          vorschlag="Handy"
+          fertig={async () => {
+            setZweites(true);
+            await laden();
+          }}
+        />
+      </section>
+    );
+  }
+  if (!stand.bestaetigt) {
+    return (
+      <section className="block">
+        <h2>Code für die Konsole</h2>
+        <CodeAbfrage geraete={stand.geraete} fertig={laden} />
+      </section>
+    );
+  }
+  if (zweites) {
+    return (
+      <section className="block">
+        <h2>Zweites Gerät einrichten</h2>
+        <p className="hinweis">
+          „{stand.geraete[0].name}“ ist eingerichtet. Mit einem zweiten Gerät kommst du auch dann in die Konsole, wenn das erste
+          verloren geht. Später geht das unter „Mein Konto“.
+        </p>
+        <GeraetEinrichten
+          key="zweites"
+          geraete={stand.geraete}
+          vorschlag=""
+          fertig={async () => setZweites(false)}
+          abbrechen={() => setZweites(false)}
+          abbrechenText="Später"
+        />
+      </section>
+    );
+  }
+  return <KonsoleInhalt />;
+}
+
+function KonsoleInhalt() {
   const { istSuperAdmin, benutzer } = useSitzung();
   const [vereine, setVereine] = useState<Verein[]>([]);
   const [rollen, setRollen] = useState<BenutzerRolle[]>([]);
@@ -98,6 +173,8 @@ export default function Konsole() {
   const [ratingErgebnis, setRatingErgebnis] = useState<SystemEreignis | null>(null);
   const [pruefung, setPruefung] = useState<SystemEreignis | null>(null);
   const [warnmail, setWarnmail] = useState<SystemEreignis | null>(null);
+  // Eingerichtete Geraete der Zwei-Faktor-Anmeldung je Super-Admin
+  const [zweifaktor, setZweifaktor] = useState<Record<string, number>>({});
   const [offlineTraining, setOfflineTraining] = useState<boolean | null>(null);
   const [auswahl, setAuswahl] = useState<Set<AufraeumenArt>>(
     () => new Set(AUFRAEUMEN_ARTEN.filter((a) => a.vorgewaehlt).map((a) => a.art))
@@ -158,7 +235,7 @@ export default function Konsole() {
     };
     const letztes = (art: string) =>
       supabase.from('system_ereignisse').select('*').eq('art', art).order('zeit', { ascending: false }).limit(1);
-    const [v, r, k, e, p, z, d, s, a, o, re, wp, wm] = await Promise.all([
+    const [v, r, k, e, p, z, d, s, a, o, re, wp, wm, zf] = await Promise.all([
       supabase.from('vereine').select('*').order('name'),
       supabase.from('benutzer_rollen').select('*').eq('rolle', 'vereinsadmin'),
       supabase.from('benutzer').select('*'),
@@ -171,9 +248,10 @@ export default function Konsole() {
       supabase.from('oeffentliche_schalter').select('an').eq('name', 'offline_training').maybeSingle(),
       letztes('rating'),
       letztes('waechter'),
-      letztes('waechter_mail')
+      letztes('waechter_mail'),
+      supabase.rpc('zweifaktor_stand')
     ]);
-    const erster = [v, r, k, e, p, z, d, s, a, o, re, wp, wm].find((x) => x.error)?.error;
+    const erster = [v, r, k, e, p, z, d, s, a, o, re, wp, wm, zf].find((x) => x.error)?.error;
     setAufraeumen((a.data ?? null) as AufraeumenZahlen | null);
     setZahlen((z.data ?? []) as KonsoleVerein[]);
     setDatenbank((d.data ?? null) as KonsoleDatenbank | null);
@@ -181,6 +259,7 @@ export default function Konsole() {
     setRatingErgebnis(re.data?.[0] ?? null);
     setPruefung(wp.data?.[0] ?? null);
     setWarnmail(wm.data?.[0] ?? null);
+    setZweifaktor(Object.fromEntries((zf.data ?? []).map((g) => [g.benutzer_id, g.geraete])));
     setOfflineTraining(o.data?.an ?? null);
     if (erster) setFehler(fehlerText(erster.message));
     setVereine(v.data ?? []);
@@ -988,7 +1067,18 @@ export default function Konsole() {
         <ul className="schlicht">
           {superAdmins.map((k) => (
             <li key={k.id} className="zeile">
-              <span>{k.email}{k.id === benutzer?.id ? ' (du)' : ''}</span>
+              <span>
+                {k.email}
+                {k.id === benutzer?.id ? ' (du)' : ''}
+                {zweifaktor[k.id] !== undefined && (
+                  <small className="hinweis">
+                    {' '}
+                    {zweifaktor[k.id] === 0
+                      ? 'Zwei-Faktor noch nicht eingerichtet'
+                      : `Zwei-Faktor: ${zweifaktor[k.id]} ${zweifaktor[k.id] === 1 ? 'Gerät' : 'Geräte'}`}
+                  </small>
+                )}
+              </span>
               <button type="button" className="klein gefahrknopf" title="Die Rechte als Super-Admin entziehen" onClick={() => void superAdminSetzen(k.email ?? '', false)}>
                 Entziehen
               </button>
@@ -1015,7 +1105,7 @@ export default function Konsole() {
           </button>
           <Pflichthinweis hinweis={adminPflicht.hinweis} ohneLegende />
         </div>
-        <p className="hinweis">Nur vorhandene Konten; wer noch keines hat, meldet sich zuerst einmal an oder wird in einen Verein eingeladen.</p>
+        <p className="hinweis">Nur vorhandene Konten; wer noch keines hat, meldet sich zuerst einmal an oder wird in einen Verein eingeladen. Neue Super-Admins richten beim ersten Öffnen der Konsole ihre Zwei-Faktor-Anmeldung ein; bis dahin haben sie dort keinen Zugriff.</p>
       </section>
 
       <section className="block">
