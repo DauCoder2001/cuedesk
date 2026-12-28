@@ -1,11 +1,21 @@
 import { describe, expect, test } from 'vitest';
-import { STANDARD_EINSTELLUNGEN, trainingAn, ratingAn, turnierartFehler, vereinsEinstellungen, vereinsKuerzel } from '../src/vereinseinstellungen';
+import { STANDARD_EINSTELLUNGEN, trainingAn, ratingAn, ratingWertenVorbelegung, turnierartFehler, vereinsEinstellungen, vereinsKuerzel } from '../src/vereinseinstellungen';
 import { saisonAus, saisonListe } from '../src/mannschaften';
 
 describe('Vereinseinstellungen', () => {
-  test('ohne Einstellungen gilt der bisherige Stand', () => {
+  test('ohne Einstellungen gilt der Standard', () => {
     expect(vereinsEinstellungen({})).toEqual(STANDARD_EINSTELLUNGEN);
     expect(vereinsEinstellungen(null)).toEqual(STANDARD_EINSTELLUNGEN);
+  });
+
+  test('Handicap und Rating sind bei neuen Turnieren aus, bis der Verein sie einschaltet', () => {
+    expect(vereinsEinstellungen({}).turnier).toMatchObject({ vorgabe: false, ratingWerten: false });
+    const an = vereinsEinstellungen({ turnier: { vorgabe: true, ratingWerten: true } });
+    expect(an.turnier).toMatchObject({ vorgabe: true, ratingWerten: true });
+    expect(ratingWertenVorbelegung(vereinsEinstellungen({}))).toBe(false);
+    expect(ratingWertenVorbelegung(an)).toBe(true);
+    // Rating ausgeblendet: Im Hintergrund wird weiter gewertet
+    expect(ratingWertenVorbelegung(vereinsEinstellungen({ rating: false }))).toBe(true);
   });
 
   test('gespeicherte Werte werden uebernommen', () => {

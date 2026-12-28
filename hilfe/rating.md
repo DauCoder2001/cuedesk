@@ -10,6 +10,7 @@ Das Vereins-Rating zeigt die Spielstärke je Disziplin (8-, 9-, 10-Ball und Mult
 
 ## Woraus es entsteht
 
+- Ob ein Turnier oder Liga-Spieltag zählt, legt der Haken beim Anlegen fest; er ist zunächst aus. Nachträglich geht es im Turnier mit **Fürs Rating werten**.
 - Es zählen gewertete Partien aus Turnieren und Liga-Spieltagen der letzten zwölf Monate, jeweils Rack für Rack. Wer darin weniger als 100 Racks hat, bekommt ältere Partien dazu, höchstens drei Jahre zurück.
 - **Nicht** zählen: Einzelspiele ohne Turnier, Partien mit Gästen in Vereinsturnieren und 14.1. Im Liga-Spieltag zählen auch Partien gegen Spieler anderer Vereine.
 - Wer noch wenige Racks gespielt hat, startet beim Vereinsschnitt oder beim **Rating-Startwert**, den die Vereinsleitung eintragen kann.

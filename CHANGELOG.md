@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.30.4 – 28.12.2026
+
+- **Neues Turnier**: „Mit Vorgabe (Handicap)“ und „Zählt für das Vereins-Rating“ sind zunächst aus. Hat ein Verein auf der Seite System eigene Vorgaben gespeichert, gelten diese weiter.
+- Ist das Vereins-Rating ausgeblendet, wird im Hintergrund weiter gewertet, unabhängig von der gespeicherten Vorgabe.
+- **Liga-Spieltag**: Der Haken heißt jetzt „Zählt für das Rating der eigenen Spieler“, und der Text darunter erklärt, was mit den Gegnern ist. Die Hilfe ist ergänzt.
+
 ## 0.30.3 – 28.12.2026
 
 - **Neues Turnier**: Beim Modus „Liga-Spieltag“ gibt es kein Feld „Turnierart“ mehr, und eine vorgewählte Turnierart wird dort nicht mehr gespeichert. Das Feld steht jetzt hinter dem Modus.

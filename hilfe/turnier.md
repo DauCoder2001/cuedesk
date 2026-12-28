@@ -16,7 +16,7 @@ Ein Turnier läuft in vier Schritten: anlegen, Teilnehmer eintragen, auslosen, s
    Hat der Verein Turnierarten angelegt (zum Beispiel „Pokal“), wählst du bei **Turnierart** eine aus. Sie steht dann in der Turnierliste, und die Chips über der Liste filtern danach. Beim Modus **Liga-Spieltag** gibt es das Feld nicht: Er heißt in der Liste immer **Liga** und hat dafür einen eigenen Chip.
 3. **Race to** festlegen. Bei Gruppen mit KO-Runde lässt sich das Race je Runde einstellen, beim Doppel-KO je Abschnitt (Gewinnerrunde, Verliererrunde, Viertelfinale, Halbfinale und Platz 3, Finale).
 4. Bei Bedarf **Mit Vorgabe (Handicap)** anhaken: Der schwächere Spieler startet mit Sätzen Vorsprung, berechnet aus dem Vereins-Rating.
-5. **Zählt für das Vereins-Rating** bleibt normalerweise an. Partien mit Gästen zählen nie. Hat der Verein das Vereins-Rating ausgeschaltet, fehlen die Punkte 4 und 5.
+5. Soll das Turnier ins Rating eingehen, **Zählt für das Vereins-Rating** anhaken. Partien mit Gästen zählen nie. Beide Haken sind zunächst aus; der Vereins-Administrator kann sie auf der Seite **System** vorbelegen. Hat der Verein das Vereins-Rating ausgeschaltet, fehlen die Punkte 4 und 5.
 6. **Live übertragen** bleibt normalerweise an: Solange das Turnier läuft, sehen Mitglieder und Fernseher die Spielstände aller Tische, auch freie Spiele.
 7. **Anlegen** klicken. Das Turnier öffnet sich.
 

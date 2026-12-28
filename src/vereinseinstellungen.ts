@@ -1,8 +1,8 @@
 // Einstellungen eines Vereins (vereine.einstellungen), gepflegt auf der Seite
 // "System". Gespeichert wird nur, was vom Standard abweicht; gelesen wird immer
-// ueber vereinsEinstellungen(), das fehlende oder unbrauchbare Werte mit den
-// bisherigen festen Werten auffuellt. So verhalten sich Vereine ohne
-// Einstellungen genau wie vorher.
+// ueber vereinsEinstellungen(), das fehlende oder unbrauchbare Werte mit
+// STANDARD_EINSTELLUNGEN auffuellt. Handicap und Rating sind dort aus; ein
+// Verein schaltet sie bewusst ein.
 
 import type { Disziplin, TurnierModus } from './datenbank.types';
 import type { LigaKennung } from './liga';
@@ -49,10 +49,10 @@ export const STANDARD_EINSTELLUNGEN: VereinsEinstellungen = {
     raceTo: 5,
     disziplin: '9-ball',
     modus: 'einzelgruppe',
-    vorgabe: true,
+    vorgabe: false,
     staerke: null,
     obergrenze: 0,
-    ratingWerten: true,
+    ratingWerten: false,
     art: null,
     einzelBis: 7,
     zweiBis: 15,
@@ -143,6 +143,13 @@ export function vereinsEinstellungen(roh: unknown): VereinsEinstellungen {
 // Ist das Vereins-Rating sichtbar? Ohne Verein oder Einstellung: ja
 export function ratingAn(verein: { einstellungen?: unknown } | null | undefined): boolean {
   return vereinsEinstellungen(verein?.einstellungen).rating;
+}
+
+// Vorbelegung des Rating-Hakens im Formular "Neues Turnier". Ist das
+// Vereins-Rating ausgeblendet, fehlt der Haken; dann wird im Hintergrund weiter
+// gewertet, damit das Rating beim Einschalten vollstaendig da ist.
+export function ratingWertenVorbelegung(e: VereinsEinstellungen): boolean {
+  return !e.rating || e.turnier.ratingWerten;
 }
 
 // Sind die Trainingsspiele freigeschaltet? Ohne Verein oder Einstellung: nein

@@ -16,7 +16,7 @@ import type { Ausspielziele, DoppelPartie, Dritt, LigaKennung } from '../liga';
 import type { Ausschreibung } from '../ausschreibung';
 import { saisonAus } from '../mannschaften';
 import { importMarke } from '../importquelle';
-import { ratingAn, vereinsEinstellungen } from '../vereinseinstellungen';
+import { ratingAn, ratingWertenVorbelegung, vereinsEinstellungen } from '../vereinseinstellungen';
 import { kurzesRaceHinweis } from '../vorgabe';
 import { Pflichthinweis, usePflicht } from '../pflicht';
 import { useUngespeichert, weichtAb } from '../ungespeichert';
@@ -206,10 +206,10 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
   const [mitDoppel, setMitDoppel] = useState(false);
   const [doppelZeilen, setDoppelZeilen] = useState<DoppelZeile[]>(DOPPEL_ZEILEN_STANDARD);
   const [serieId, setSerieId] = useState('');
-  const [vorgabeAn, setVorgabeAn] = useState(true);
+  const [vorgabeAn, setVorgabeAn] = useState(false);
   const [staerke, setStaerke] = useState('75');
   const [obergrenze, setObergrenze] = useState('0');
-  const [ratingWerten, setRatingWerten] = useState(true);
+  const [ratingWerten, setRatingWerten] = useState(false);
   const [art, setArt] = useState('');
   const [chat, setChat] = useState(true);
   // Teamvergleich: Ziel, Race to je Match-Art, Teamnamen
@@ -688,7 +688,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                   setVorgabeAn(t.vorgabe);
                   setStaerke(String(t.staerke ?? ratingStaerke));
                   setObergrenze(String(t.obergrenze));
-                  setRatingWerten(t.ratingWerten);
+                  setRatingWerten(ratingWertenVorbelegung(vorgaben));
                   setArt(t.art ?? '');
                   setChat(true);
                   setLive(true);
@@ -1056,10 +1056,14 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
             <label className="ankreuz">
               <input type="checkbox" checked={ratingWerten} onChange={(e) => setRatingWerten(e.target.checked)} />
               <span>
-                {istTeam ? 'Einzel zählen für das Vereins-Rating' : 'Zählt für das Vereins-Rating'}
+                {modus === 'liga'
+                  ? 'Zählt für das Rating der eigenen Spieler'
+                  : istTeam
+                    ? 'Einzel zählen für das Vereins-Rating'
+                    : 'Zählt für das Vereins-Rating'}
                 <small>
                   {modus === 'liga'
-                    ? 'Im Liga-Spieltag zählen auch die Partien gegen die gegnerische Mannschaft; 14.1 zählt nie.'
+                    ? 'Die Ergebnisse gegen den Gegner fließen in das Vereins-Rating eurer Spieler ein. Die Gegner stehen nicht in der Rating-Liste. 14.1 zählt nie.'
                     : istTeam
                       ? 'Doppel und Team-Match zählen nie, Partien mit Gästen ebenso wenig.'
                       : 'Partien mit Gästen zählen nie.'}
