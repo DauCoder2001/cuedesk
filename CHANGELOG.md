@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.30.2 – 28.12.2026
+
+- **System, Web-Adresse**: Darunter steht jetzt, was die Adresse zeigt: einen kurzen Hinweis auf den Verein, mit Link zu dessen Homepage, wenn sie eingetragen ist (Website 1.9.0).
+- Die Datenschutzerklärung nennt die Abfrage der Website bei der Web-Adresse eines Vereins.
+
 ## 0.30.1 – 28.12.2026
 
 - **Zwei-Faktor-Anmeldung**: In der Authenticator-App steht jetzt der Name des Geräts, zum Beispiel „CueDesk Handy“ und „CueDesk iPad“. Schon eingerichtete Einträge behalten ihren Namen.

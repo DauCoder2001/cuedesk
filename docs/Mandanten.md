@@ -93,6 +93,6 @@ Alle Kennzahlen kommen aus Funktionen, die nur zählen – keine Namen, keine Er
 
 ## Offene Fragen für später
 
-- Sollen Vereinsseiten eine eigene Adresse bekommen (cuedesk.de/verden) – etwa für Ranglisten oder den Fernseher?
+- Sollen Vereinsseiten eine eigene Adresse bekommen (cuedesk.de/verden) – etwa für Ranglisten oder den Fernseher? Seit 28.12.2026 zeigt die Adresse einen Hinweis auf den Verein (Website 1.9.0), eigene Inhalte gibt es nicht.
 - Grenzen je Verein (Tische, Tablets, Konten)?
 - Wer bekommt die Warnungen der Überwachung? **Entschieden 28.12.2026:** die Adresse des Kontaktformulars (`KONTAKT_AN`).

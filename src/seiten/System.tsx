@@ -479,7 +479,7 @@ export default function System() {
             <span>Kurzname (die ersten zwei Buchstaben stehen im Kästchen, wenn es kein Logo gibt)</span>
             <input value={f.kurzname} placeholder="leer = aus dem Namen" onChange={(e) => setze({ kurzname: e.target.value })} />
           </label>
-          <WebAdresseFeld wert={verein.slug} nurLesen hinweis="Ändern kann sie nur der Betreiber von CueDesk." />
+          <WebAdresseFeld wert={verein.slug} nurLesen hinweis="Zeigt bisher nur einen kurzen Hinweis auf euren Verein, mit Link zu eurer Homepage, wenn sie unten eingetragen ist. Ändern kann die Adresse nur der Betreiber von CueDesk." />
         </div>
         <AngabenFelder werte={f.angaben} aendern={(angaben) => setze({ angaben })} />
         <div className="logozeile">

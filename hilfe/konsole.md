@@ -28,7 +28,7 @@ Die Konsole öffnet sich nur mit einem sechsstelligen Code aus einer Authenticat
 
 ## Vereine verwalten
 
-- **Bearbeiten**: Name, Kurzname, Web-Adresse, Anschrift ändern.
+- **Bearbeiten**: Name, Kurzname, Web-Adresse, Anschrift ändern. Die **Web-Adresse** (www.cuedesk.de/…) zeigt den Namen des Vereins mit dem Hinweis, dass er CueDesk nutzt, und einen Knopf zu seiner Homepage, wenn sie eingetragen ist. Bei gesperrten Vereinen und Test-Vereinen erscheint die Fehlerseite.
 - **Sperren** mit Grund: Der Verein kommt nicht mehr in die Verwaltung, Tablets laufen nur noch offline. **Freigeben** hebt das auf.
 - **Löschen**: erst sperren, dann mit **Daten herunterladen** sichern, dann **Löschen vormerken**. Nach 30 Tagen löscht ein nächtlicher Lauf den Verein; bis dahin lässt sich das mit **Löschung abbrechen** zurücknehmen. Test-Vereine lassen sich **Sofort löschen**: Dazu den Namen des Vereins im Pflichtfeld **Name zur Bestätigung** genau so eintippen, wie er in der Liste steht, dann **Endgültig löschen**.
 - Hat ein Verein mehrere Administratoren, lässt sich einer mit ✕ entfernen; einer muss bleiben.
