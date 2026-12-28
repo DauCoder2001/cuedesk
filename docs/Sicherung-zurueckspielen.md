@@ -4,8 +4,8 @@ Für den Ernstfall: Die Datenbank von app.cuedesk.de ist verloren oder
 unbrauchbar und soll aus der letzten Sicherung neu entstehen.
 
 **Stand 28.12.2026:** Die Schritte 3 und 4 probt der Workflow „Sicherung
-prüfen“ in einer Wegwerf-Datenbank; der erste Lauf steht noch aus. Die übrigen
-Schritte sind noch nicht geprobt.
+prüfen“ in einer Wegwerf-Datenbank; der erste Lauf mit der Sicherung vom
+27.12.2026 war fehlerfrei. Die übrigen Schritte sind noch nicht geprobt.
 
 ## Vorher wissen
 
