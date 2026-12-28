@@ -7,6 +7,7 @@ import {
   homepageLink,
   ratingWarnung,
   sicherungsWarnung,
+  ueberwachungsWarnung,
   webAdresseEingabe
 } from '../src/mandanten';
 
@@ -64,7 +65,8 @@ describe('Konsole: Warnungen', () => {
   test('Sicherung', () => {
     expect(sicherungsWarnung(null, jetzt)).toContain('noch keine Meldung');
     expect(sicherungsWarnung({ zeit: '2026-09-21T03:30:00Z', erfolg: false }, jetzt)).toContain('fehlgeschlagen');
-    // taeglich (Produktion): nach 2 Tagen ohne Meldung
+    // taeglich (Produktion): nach 36 Stunden ohne Meldung
+    expect(sicherungsWarnung({ zeit: '2026-09-23T16:00:00Z', erfolg: true }, jetzt)).toBe('Die letzte Sicherung ist 42 Stunden alt.');
     expect(sicherungsWarnung({ zeit: '2026-09-24T03:30:00Z', erfolg: true }, jetzt)).toBeNull();
     expect(sicherungsWarnung({ zeit: '2026-09-21T03:30:00Z', erfolg: true }, jetzt)).toBe('Die letzte Sicherung ist 4 Tage alt.');
     // montags (Testfassung): nach 8 Tagen
@@ -81,6 +83,23 @@ describe('Konsole: Warnungen', () => {
     expect(ratingWarnung([{ status: 'failed', start: '2026-09-25T02:30:00Z' }], jetzt)).toContain('fehlgeschlagen');
     expect(ratingWarnung([{ status: 'succeeded', start: '2026-09-21T02:30:00Z' }], jetzt)).toContain('mehr als zwei Tagen');
     expect(ratingWarnung([], jetzt)).toContain('noch nie');
+  });
+
+  test('Rating: das gemeldete Ergebnis zaehlt mit', () => {
+    const lauf = [{ status: 'succeeded', start: '2026-09-25T02:30:00Z' }];
+    expect(ratingWarnung(lauf, jetzt, { zeit: '2026-09-25T02:30:03Z', erfolg: true })).toBeNull();
+    expect(ratingWarnung(lauf, jetzt, { zeit: '2026-09-25T02:30:03Z', erfolg: false })).toContain('Berechnung');
+    expect(ratingWarnung(lauf, jetzt, { zeit: '2026-09-24T02:30:03Z', erfolg: true })).toContain('kein Ergebnis');
+    expect(ratingWarnung(lauf, new Date('2026-09-25T02:31:00Z'), { zeit: '2026-09-24T02:30:03Z', erfolg: true })).toBeNull();
+  });
+
+  test('Ueberwachung', () => {
+    const ok = { zeit: '2026-09-25T05:00:00Z', erfolg: true, text: 'ok' };
+    expect(ueberwachungsWarnung(null, null, jetzt)).toContain('noch nie');
+    expect(ueberwachungsWarnung(ok, null, jetzt)).toBeNull();
+    expect(ueberwachungsWarnung({ ...ok, zeit: '2026-09-23T05:00:00Z' }, null, jetzt)).toContain('36 Stunden');
+    expect(ueberwachungsWarnung(ok, { zeit: ok.zeit, erfolg: false }, jetzt)).toContain('nicht versenden');
+    expect(ueberwachungsWarnung({ ...ok, erfolg: false, text: 'aufgaben,sicherung' }, null, jetzt)).toBe('Auffällig: nächtliche Aufgaben, Sicherung');
   });
 
   test('Groesse lesbar', () => {

@@ -75,7 +75,7 @@ die JWT-Einstellung steht in `supabase/config.toml` und wird dabei
 übernommen. Geänderte Funktionen künftig genauso bereitstellen (für die
 Test-DB mit deren Kennung).
 
-Die vier Funktionen aus `supabase/functions/` bereitstellen, mit derselben
+Die fünf Funktionen aus `supabase/functions/` bereitstellen, mit derselben
 Einstellung wie im Test-Projekt:
 
 | Funktion | JWT prüfen | Wofür |
@@ -83,6 +83,7 @@ Einstellung wie im Test-Projekt:
 | `einladung` | aus | Konten einladen (prüft selbst die Rolle) |
 | `rating` | aus | Rating rechnen; auch nachts vom Zeitplan |
 | `kontakt` | aus | Kontaktformular ohne Anmeldung |
+| `waechter` | aus | Überwachung per E-Mail; ruft der Zeitplan, Probemail nur für Super-Admins |
 | `spielbericht` | an | Spielbericht des Verbands einlesen |
 
 ## Schritt 4 · Geheime Werte (Matthias)
@@ -94,7 +95,7 @@ In `vault.create_secret(wert, name, beschreibung)` kommt der Schlüssel an die
 **erste** Stelle; Namen sind nicht verschlüsselt. Ein dabei offengelegter
 Schlüssel wurde ersetzt.
 
-1. **Vault** für den nächtlichen Rating-Lauf, im SQL-Editor der Produktion
+1. **Vault** für den nächtlichen Rating-Lauf und die Überwachung, im SQL-Editor der Produktion
    (Werte selbst einsetzen; der Dienstschlüssel steht unter Project Settings
    → API Keys):
    ```sql

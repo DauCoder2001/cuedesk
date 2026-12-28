@@ -26,7 +26,7 @@ prüfen“ in einer Wegwerf-Datenbank; der erste Lauf mit der Sicherung vom
 | Alle Vereinsdaten und die Konten mit Passwörtern (verschlüsselt) | ja, `daten.sql` |
 | Konten noch einmal einzeln | `konten.sql`; **nicht zusätzlich einspielen**, `daten.sql` enthält sie schon |
 | Auslöser an den Konten (3) | nein, Schritt 4 |
-| Nächtliche Aufgaben (4) | in `daten.sql`, aber Supabase lässt sie so nicht einspielen; Schritt 4 |
+| Nächtliche Aufgaben (5) | in `daten.sql`, aber Supabase lässt sie so nicht einspielen; Schritt 4 |
 | Migrationsverlauf | nein, Schritt 5 |
 | Tresor (`dienstschluessel`, `funktionsadresse`) | nein, Schritt 6 |
 | Serverfunktionen und ihre Secrets, Anmelde-Einstellungen, Mailvorlagen | nein, Schritt 6 |

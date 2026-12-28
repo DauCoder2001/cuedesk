@@ -68,7 +68,7 @@ Eigene Ansicht für Super-Admins (statt der Vereinsreiter, wenn kein Verein gew�
 - **Super-Admins:** Liste, hinzufügen, entfernen.
 - **Verein bearbeiten** (ergänzt 26.09.2026, Migration stufe14_verein_aendern): Name, Kurzname, Adresse und Test-Kennzeichen; im Protokoll mit vorher → nachher. Logo und Vorgaben bleiben beim Vereins-Administrator. Dazu Spiellokal (Straße, PLZ, Ort), Homepage und Kontakt-E-Mail (Migration stufe14_verein_anschrift); die pflegt auch der Vereins-Administrator auf der Seite System. Das Feld slug heißt in der Oberfläche „Web-Adresse“ (cuedesk.de/…).
 - **Datenbank:** Größe im Verhältnis zur Tarifgrenze, größte Tabellen, aktive Verbindungen – über eine Funktion nur für Super-Admins.
-- **Sicherung:** Die Sicherung meldet jeden Lauf zurück (Zeit, Erfolg, Größe) in `system_ereignisse`; die Konsole zeigt den letzten Lauf und warnt, wenn er älter als 8 Tage ist oder fehlschlug.
+- **Sicherung:** Die Sicherung meldet jeden Lauf zurück (Zeit, Erfolg, Größe) in `system_ereignisse`; die Konsole zeigt den letzten Lauf und warnt, wenn er älter als 36 Stunden ist (Test-Datenbank: 8 Tage) oder fehlschlug.
 - **Protokoll** der Super-Admin-Aktionen.
 
 Alle Kennzahlen kommen aus Funktionen, die nur zählen – keine Namen, keine Ergebnisse.
@@ -89,10 +89,10 @@ Alle Kennzahlen kommen aus Funktionen, die nur zählen – keine Namen, keine Er
 - Eigener E-Mail-Absender für Anmeldelinks.
 - Zwei-Faktor-Anmeldung für Super-Admins.
 - Impressum, Datenschutzerklärung, Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO) mit jedem Verein – rechtlich prüfen lassen.
-- Überwachung: Hinweis per E-Mail, wenn die Sicherung fehlschlägt oder die Datenbank an ihre Grenze kommt.
+- Überwachung: Hinweis per E-Mail, wenn die Sicherung fehlschlägt oder die Datenbank an ihre Grenze kommt. **Gebaut mit 0.29.0** (Serverfunktion `waechter`), dazu Rating und nächtliche Aufgaben.
 
 ## Offene Fragen für später
 
 - Sollen Vereinsseiten eine eigene Adresse bekommen (cuedesk.de/verden) – etwa für Ranglisten oder den Fernseher?
 - Grenzen je Verein (Tische, Tablets, Konten)?
-- Wer bekommt die Warnungen der Überwachung?
+- Wer bekommt die Warnungen der Überwachung? **Entschieden 28.12.2026:** die Adresse des Kontaktformulars (`KONTAKT_AN`).

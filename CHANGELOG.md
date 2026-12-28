@@ -1,5 +1,13 @@
 # Änderungen an CueDesk
 
+## 0.29.0 – 28.12.2026
+
+- **Warnung per E-Mail**: CueDesk prüft jeden Morgen Sicherung, nächtliches Rating, die übrigen nächtlichen Aufgaben und die Größe der Datenbank. Bei einem Problem kommt sofort eine Mail, danach wöchentlich eine Erinnerung, nach der Behebung eine Entwarnung und einmal im Monat ein Lebenszeichen.
+- **Konsole**: neue Kachel **Überwachung** mit dem Knopf **Probemail senden**.
+- **Konsole, Nächtliches Rating**: Die Kachel zeigt jetzt, ob die Berechnung wirklich durchlief, und nicht nur, ob sie gestartet wurde. Scheitert sie, steht der Grund darunter.
+- Die Sicherung gilt nach 36 statt 48 Stunden als überfällig.
+- Braucht eine Datenbank-Migration und die Serverfunktionen `waechter` (neu) und `rating` (geändert).
+
 ## 0.28.1 – 26.12.2026
 
 - **Vertrag zur Auftragsverarbeitung**: Trainingsspiele sind aufgenommen. Zu den Tablets steht jetzt richtig, dass sie Spielernamen anzeigen.

@@ -3,6 +3,7 @@ import { supabase } from '../supabase';
 import { useSitzung } from '../sitzung';
 import { useRueckfrage } from '../rueckfrage';
 import { ANWENDUNGSADRESSE } from '../adresse';
+import { funktionsFehlerText } from '../funktionsfehler';
 import { VERSION, VERSION_TIPP } from '../version';
 import {
   DATENBANK_GRENZE_BYTES,
@@ -14,6 +15,7 @@ import {
   groesseText,
   ratingWarnung,
   sicherungsWarnung,
+  ueberwachungsWarnung,
   SICHERUNG_HOECHSTENS_TAGE_TEST
 } from '../mandanten';
 import { AUFRAEUMEN_ARTEN, datumText, loeschStand } from '../datenpflege';
@@ -92,6 +94,10 @@ export default function Konsole() {
   // Rueckmeldung direkt neben "Neu zaehlen": wird gezaehlt / Ergebnis mit Uhrzeit
   const [zaehlStand, setZaehlStand] = useState<'ruhe' | 'zaehlt' | Date>('ruhe');
   // Trainingsspiele in den Offline-Scoreboards; null: noch nicht geladen
+  // Juengste Meldungen: Ergebnis des Ratings, Ueberwachung, deren letzte Mail
+  const [ratingErgebnis, setRatingErgebnis] = useState<SystemEreignis | null>(null);
+  const [pruefung, setPruefung] = useState<SystemEreignis | null>(null);
+  const [warnmail, setWarnmail] = useState<SystemEreignis | null>(null);
   const [offlineTraining, setOfflineTraining] = useState<boolean | null>(null);
   const [auswahl, setAuswahl] = useState<Set<AufraeumenArt>>(
     () => new Set(AUFRAEUMEN_ARTEN.filter((a) => a.vorgewaehlt).map((a) => a.art))
@@ -150,7 +156,9 @@ export default function Konsole() {
       const antwort = await supabase.rpc(name);
       return antwort.error && istVerbindungsfehler(antwort.error.message) ? supabase.rpc(name) : antwort;
     };
-    const [v, r, k, e, p, z, d, s, a, o] = await Promise.all([
+    const letztes = (art: string) =>
+      supabase.from('system_ereignisse').select('*').eq('art', art).order('zeit', { ascending: false }).limit(1);
+    const [v, r, k, e, p, z, d, s, a, o, re, wp, wm] = await Promise.all([
       supabase.from('vereine').select('*').order('name'),
       supabase.from('benutzer_rollen').select('*').eq('rolle', 'vereinsadmin'),
       supabase.from('benutzer').select('*'),
@@ -158,15 +166,21 @@ export default function Konsole() {
       supabase.from('system_protokoll').select('*').order('zeit', { ascending: false }).limit(40),
       nochmal('konsole_vereine'),
       nochmal('konsole_datenbank'),
-      supabase.from('system_ereignisse').select('*').eq('art', 'sicherung').order('zeit', { ascending: false }).limit(1),
+      letztes('sicherung'),
       nochmal('aufraeumen_vorschau'),
-      supabase.from('oeffentliche_schalter').select('an').eq('name', 'offline_training').maybeSingle()
+      supabase.from('oeffentliche_schalter').select('an').eq('name', 'offline_training').maybeSingle(),
+      letztes('rating'),
+      letztes('waechter'),
+      letztes('waechter_mail')
     ]);
-    const erster = [v, r, k, e, p, z, d, s, a, o].find((x) => x.error)?.error;
+    const erster = [v, r, k, e, p, z, d, s, a, o, re, wp, wm].find((x) => x.error)?.error;
     setAufraeumen((a.data ?? null) as AufraeumenZahlen | null);
     setZahlen((z.data ?? []) as KonsoleVerein[]);
     setDatenbank((d.data ?? null) as KonsoleDatenbank | null);
     setSicherung(s.data?.[0] ?? null);
+    setRatingErgebnis(re.data?.[0] ?? null);
+    setPruefung(wp.data?.[0] ?? null);
+    setWarnmail(wm.data?.[0] ?? null);
     setOfflineTraining(o.data?.an ?? null);
     if (erster) setFehler(fehlerText(erster.message));
     setVereine(v.data ?? []);
@@ -406,13 +420,24 @@ export default function Konsole() {
     await laden();
   }
 
+  async function probemailSenden() {
+    setArbeitet(true);
+    const { error } = await supabase.functions.invoke('waechter', { body: {} });
+    const problem = error ? await funktionsFehlerText(error) : null;
+    setArbeitet(false);
+    await laden();
+    if (problem) return zeigeFehler(`Probemail nicht gesendet: ${problem}`);
+    erfolg('Probemail verschickt. Sie geht an dieselbe Adresse wie das Kontaktformular.');
+  }
+
   const superAdmins = konten.filter((k) => k.systemadmin);
   const jetzt = new Date();
   // Testfassung: die Test-Datenbank wird nur montags gesichert
   const testfassung = import.meta.env.VITE_TESTFASSUNG === '1';
   const warnungSicherung = sicherungsWarnung(sicherung, jetzt, testfassung ? SICHERUNG_HOECHSTENS_TAGE_TEST : undefined);
   const laeufe = datenbank?.rating_laeufe ?? [];
-  const warnungRating = ratingWarnung(laeufe, jetzt);
+  const warnungRating = ratingWarnung(laeufe, jetzt, ratingErgebnis);
+  const warnungUeberwachung = ueberwachungsWarnung(pruefung, warnmail, jetzt);
   const anteil = datenbank ? datenbank.groesse_bytes / DATENBANK_GRENZE_BYTES : 0;
 
   return (
@@ -773,8 +798,31 @@ export default function Konsole() {
           <div className={warnungRating ? 'warnkachel' : ''}>
             <span>Nächtliches Rating</span>
             <strong>{laeufe[0] ? zeit(laeufe[0].start) : '–'}</strong>
-            <small>{warnungRating ?? 'erfolgreich'}</small>
+            <small>{warnungRating ?? (ratingErgebnis ? 'erfolgreich' : 'gestartet, Ergebnis noch nicht gemeldet')}</small>
           </div>
+          <div className={warnungUeberwachung ? 'warnkachel' : ''}>
+            <span title="CueDesk prüft jeden Morgen Sicherung, Rating, nächtliche Aufgaben und Datenbankgröße und schickt bei Problemen eine E-Mail.">
+              Überwachung
+            </span>
+            <strong>{pruefung ? zeit(pruefung.zeit) : '–'}</strong>
+            <small>{warnungUeberwachung ?? 'alles in Ordnung'}</small>
+          </div>
+        </div>
+        {ratingErgebnis && !ratingErgebnis.erfolg && (
+          <p className="hinweis">Grund beim Rating ({zeit(ratingErgebnis.zeit)}): {ratingErgebnis.text}</p>
+        )}
+        {warnmail && !warnmail.erfolg && (
+          <p className="hinweis">Grund beim Mailversand ({zeit(warnmail.zeit)}): {warnmail.text}</p>
+        )}
+        <div className="knopfpaar">
+          <button
+            type="button"
+            disabled={arbeitet}
+            title="Prüft sofort und schickt das Ergebnis an die Adresse, an die auch das Kontaktformular geht."
+            onClick={() => void probemailSenden()}
+          >
+            Probemail senden
+          </button>
         </div>
         {laeufe.some((l) => l.status !== 'succeeded') && (
           <p className="hinweis">

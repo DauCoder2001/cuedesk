@@ -40,9 +40,9 @@ export function homepageLink(text: string): string {
 // ---------- Konsole: Zustand von Sicherung und Rating ----------
 
 export const TAG_MS = 24 * 60 * 60 * 1000;
-// Die Sicherung laeuft taeglich (app.cuedesk.de); nach 2 Tagen ohne Meldung stimmt
-// etwas nicht. Die Test-Datenbank wird nur montags gesichert: dort 8 Tage.
-export const SICHERUNG_HOECHSTENS_TAGE = 2;
+// Die Sicherung laeuft taeglich (app.cuedesk.de); nach 36 Stunden ohne Meldung
+// ist ein Lauf ausgefallen. Die Test-Datenbank wird nur montags gesichert: dort 8 Tage.
+export const SICHERUNG_HOECHSTENS_TAGE = 1.5;
 export const SICHERUNG_HOECHSTENS_TAGE_TEST = 8;
 // Grenze des Gratis-Tarifs von Supabase fuer die Datenbank
 export const DATENBANK_GRENZE_BYTES = 500 * 1024 * 1024;
@@ -59,17 +59,45 @@ export function sicherungsWarnung(
   if (!letzte) return 'Von der Sicherung ist noch keine Meldung angekommen.';
   if (!letzte.erfolg) return 'Die letzte Sicherung ist fehlgeschlagen.';
   const tage = (jetzt.getTime() - new Date(letzte.zeit).getTime()) / TAG_MS;
-  if (tage > hoechstensTage) return `Die letzte Sicherung ist ${Math.floor(tage)} Tage alt.`;
+  if (tage > hoechstensTage) return `Die letzte Sicherung ist ${tage < 2 ? `${Math.floor(tage * 24)} Stunden` : `${Math.floor(tage)} Tage`} alt.`;
   return null;
 }
 
-// Warnung zum naechtlichen Rating: der juengste Lauf zaehlt
-export function ratingWarnung(laeufe: RatingLauf[], jetzt: Date): string | null {
+// Warnung zum naechtlichen Rating: der juengste Lauf zaehlt. Der Lauf stoesst
+// die Rechnung nur an; ob sie durchlief, steht im gemeldeten Ergebnis. Ohne ein
+// einziges Ergebnis (vor 0.29.0) bleibt es beim Lauf.
+export function ratingWarnung(laeufe: RatingLauf[], jetzt: Date, ergebnis: SicherungsMeldung | null = null): string | null {
   if (laeufe.length === 0) return 'Das nächtliche Rating ist noch nie gelaufen.';
   const juengster = [...laeufe].sort((a, b) => b.start.localeCompare(a.start))[0];
   if (juengster.status !== 'succeeded') return 'Der letzte Lauf des nächtlichen Ratings ist fehlgeschlagen.';
   if ((jetzt.getTime() - new Date(juengster.start).getTime()) / TAG_MS > 2) return 'Das nächtliche Rating ist seit mehr als zwei Tagen nicht gelaufen.';
-  return null;
+  if (!ergebnis) return null;
+  if (new Date(ergebnis.zeit) < new Date(juengster.start)) {
+    // Fuenf Minuten Zeit zum Rechnen
+    const wartet = jetzt.getTime() - new Date(juengster.start).getTime() < 5 * 60 * 1000;
+    return wartet ? null : 'Der letzte Lauf hat kein Ergebnis gemeldet.';
+  }
+  return ergebnis.erfolg ? null : 'Die letzte Berechnung ist fehlgeschlagen.';
+}
+
+// Ueberwachung per E-Mail (Serverfunktion "waechter"): Kurztext der Kachel
+const WAECHTER_TEXT: Record<string, string> = {
+  sicherung: 'Sicherung',
+  rating: 'Rating',
+  aufgaben: 'nächtliche Aufgaben',
+  datenbank: 'Datenbank'
+};
+
+export function ueberwachungsWarnung(
+  pruefung: (SicherungsMeldung & { text: string | null }) | null,
+  mail: SicherungsMeldung | null,
+  jetzt: Date
+): string | null {
+  if (!pruefung) return 'Es wurde noch nie geprüft.';
+  if ((jetzt.getTime() - new Date(pruefung.zeit).getTime()) / TAG_MS > 1.5) return 'Die letzte Prüfung ist mehr als 36 Stunden her.';
+  if (mail && !mail.erfolg) return 'Die letzte Mail ließ sich nicht versenden.';
+  if (pruefung.erfolg) return null;
+  return `Auffällig: ${(pruefung.text ?? '').split(',').map((s) => WAECHTER_TEXT[s] ?? s).join(', ')}`;
 }
 
 // Groesse lesbar: 17058963 -> "16,3 MB"

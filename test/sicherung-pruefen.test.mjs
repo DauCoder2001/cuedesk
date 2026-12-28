@@ -64,6 +64,6 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
     expect(soll.echtzeit).toEqual(['chat_beitraege', 'live_stand', 'partien', 'turniere']);
     expect(nachher.ausloeser).toEqual(soll.ausloeser);
     expect(nachher.zeitplaene).toEqual(soll.zeitplaene);
-    expect(soll.zeitplaene).toHaveLength(4);
+    expect(soll.zeitplaene).toHaveLength(5);
   });
 });

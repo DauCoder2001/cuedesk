@@ -64,7 +64,7 @@ Entwürfe kann Claude schreiben. Sie ersetzen keine Rechtsberatung und müssen v
 | Zwei-Faktor-Anmeldung für Super-Admins | teilweise | Bei GitHub, Supabase, IONOS und Google für die Konten des Betreibers eingeschaltet (Matthias, 23.10.2026); damit stimmt die Zusage in AVV Anlage 1. Offen: Zwei-Faktor-Anmeldung in CueDesk selbst für Super-Admins. |
 | Anmeldung per SMS-Code | zurückgestellt | Verworfen: SMS kosten über einen Anbieter etwa 7–10 Cent je Nachricht. Stattdessen wahlweise ein Passwort (Mein Konto, bestätigt per Mail-Code). |
 | Passwort-Mindestlänge im Produktions-Projekt | erledigt | Steht im Supabase-Dashboard auf 10 (Matthias, 27.12.2026). „Allow new users to sign up“ bleibt an (Tablets). |
-| Überwachung per E-Mail (Sicherung, Datenbankgröße) | offen | Die Konsole warnt schon; eine Mail fehlt noch. |
+| Überwachung per E-Mail (Sicherung, Datenbankgröße) | teilweise | **28.12.2026, 0.29.0:** gebaut (Serverfunktion `waechter`, Zeitplan 05:00 UTC, Mail an `KONTAKT_AN`). Offen: auf app.cuedesk.de bereitstellen und dort eine Probemail aus der Konsole senden. |
 | Test-Verein auf app.cuedesk.de | offen | Mit „Demo zurücksetzen“. Stand 27.12.2026: keiner der zwei angelegten Vereine ist als Test-Verein markiert. |
 | Einladung eines Vereins-Administrators mit echter Mail prüfen | offen | Am besten mit dem Test-Verein auf cuedesk.de. Stand 27.12.2026: Auf app.cuedesk.de sind alle 4 Einladungen angenommen, 3 davon mit Administrator-Rolle, zuletzt am 07.11.2026. Offen ist nur, ob dabei die Einladungsmail bei jemand anderem als Matthias ankam. |
 | Tablet-Probe mit 14.1-Partie | erledigt | 27.12.2026 (Matthias): Nach dem Neuladen des Tablets läuft die 14.1-Partie normal weiter. |

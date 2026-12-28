@@ -417,10 +417,14 @@ enabled = true
 # CueDesk-Serverfunktionen: JWT-Pruefung wie im Test-Projekt.
 # einladung und rating pruefen die Rolle selbst (rating wird nachts auch vom
 # Zeitplan mit dem Dienstschluessel gerufen), kontakt laeuft ohne Anmeldung.
+# waechter prueft selbst (Zeitplan oder Super-Admin).
 [functions.einladung]
 verify_jwt = false
 
 [functions.rating]
+verify_jwt = false
+
+[functions.waechter]
 verify_jwt = false
 
 [functions.kontakt]

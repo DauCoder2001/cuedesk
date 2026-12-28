@@ -17,3 +17,4 @@ select cron.schedule('rating-nachts', '30 2 * * *', 'select public.rating_nachts
 select cron.schedule('vereine-loeschen', '0 3 * * *', 'select public.vereine_loeschen_faellig()');
 select cron.schedule('fristen-loeschen', '45 3 * * *', 'select public.fristen_loeschen()');
 select cron.schedule('tischstaende-loeschen', '45 3 * * *', 'select public.tischstaende_loeschen()');
+select cron.schedule('waechter-nachts', '0 5 * * *', 'select public.waechter_nachts()');

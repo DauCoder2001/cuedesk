@@ -10,6 +10,10 @@
 //
 // Rechte: Vereins-Administrator, Sportwart oder Turnierleiter des Vereins.
 // Zeitplaene melden sich stattdessen mit dem Dienstschluessel.
+//
+// Das Ergebnis des naechtlichen Laufs steht danach in system_ereignisse
+// (art "rating"): Der Zeitplan selbst weiss nur, dass er die Rechnung
+// angestossen hat. Konsole und Ueberwachung ("waechter") lesen es dort.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { berechnen, GESAMT } from './rating.ts';
@@ -63,6 +67,29 @@ async function istDienstschluessel(url: string, zeichen: string): Promise<boolea
 }
 
 Deno.serve(async (anfrage) => {
+  const lauf = { nachts: false };
+  let ergebnis: Response;
+  try {
+    ergebnis = await bearbeiten(anfrage, lauf);
+  } catch (e) {
+    console.error(e);
+    ergebnis = antwort({ fehler: `Abgebrochen: ${(e as Error).message}` }, 500);
+  }
+  if (lauf.nachts) {
+    const inhalt = await ergebnis.clone().json();
+    const { error } = await createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+      .from('system_ereignisse')
+      .insert({
+        art: 'rating',
+        erfolg: ergebnis.ok,
+        text: ergebnis.ok ? `Vereine: ${inhalt.vereine.length}` : String(inhalt.fehler).slice(0, 300)
+      });
+    if (error) console.error(error);
+  }
+  return ergebnis;
+});
+
+async function bearbeiten(anfrage: Request, lauf: { nachts: boolean }): Promise<Response> {
   if (anfrage.method === 'OPTIONS') return new Response('ok', { headers: KOPFZEILEN });
   if (anfrage.method !== 'POST') return antwort({ fehler: 'Nur POST' }, 405);
 
@@ -88,7 +115,9 @@ Deno.serve(async (anfrage) => {
   if (daten.verein_id) {
     vereine = [daten.verein_id];
   } else if (vomZeitplan) {
-    const { data } = await alsDienst.from('vereine').select('id').eq('aktiv', true);
+    lauf.nachts = true;
+    const { data, error } = await alsDienst.from('vereine').select('id').eq('aktiv', true);
+    if (error) return antwort({ fehler: error.message }, 400);
     vereine = (data ?? []).map((zeile: { id: string }) => zeile.id);
   } else {
     return antwort({ fehler: 'Verein fehlt' }, 400);
@@ -114,11 +143,12 @@ Deno.serve(async (anfrage) => {
 
   for (const vereinId of vereine) {
     // Einstellungen
-    const { data: einst } = await alsDienst
+    const { data: einst, error: fehlerEinst } = await alsDienst
       .from('rating_einstellungen')
       .select('*')
       .eq('verein_id', vereinId)
       .maybeSingle();
+    if (fehlerEinst) return antwort({ fehler: fehlerEinst.message }, 400);
 
     // Gewertete Partien (die Ansicht filtert Einzelspiele und Gaeste heraus)
     const { data: partienRoh, error: fehlerPartien } = await alsDienst
@@ -146,21 +176,23 @@ Deno.serve(async (anfrage) => {
       .filter((p) => p.wa + p.wb > 0 && p.a !== p.b);
 
     // Startwerte und ausgeblendete Spieler
-    const { data: intern } = await alsDienst
+    const { data: intern, error: fehlerIntern } = await alsDienst
       .from('personen_intern')
       .select('person_id, rating_startwert')
       .eq('verein_id', vereinId)
       .not('rating_startwert', 'is', null);
+    if (fehlerIntern) return antwort({ fehler: fehlerIntern.message }, 400);
 
     const startwerte: Record<string, number> = {};
     (intern ?? []).forEach((zeile: { person_id: string; rating_startwert: number }) => {
       startwerte[zeile.person_id] = zeile.rating_startwert;
     });
 
-    const { data: personen } = await alsDienst
+    const { data: personen, error: fehlerPersonen } = await alsDienst
       .from('personen')
       .select('id, status, rating_ausgeblendet')
       .eq('verein_id', vereinId);
+    if (fehlerPersonen) return antwort({ fehler: fehlerPersonen.message }, 400);
 
     const ausgeblendet = (personen ?? [])
       .filter((p: { rating_ausgeblendet: boolean; status: string }) =>
@@ -218,4 +250,4 @@ Deno.serve(async (anfrage) => {
   }
 
   return antwort({ stand: 'fertig', stichtag, vereine: bericht });
-});
+}
