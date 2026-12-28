@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.31.1 – 28.12.2026
+
+- **Gruppen mit KO-Runde**: Die Auswahl „Viertelfinale“ heißt jetzt „Halbfinale“, denn nur dort unterscheiden sich die beiden Möglichkeiten. Aus „Über Kreuz“ wurde „Gruppenweise“, und darunter steht, was die Wahl bedeutet. An den Paarungen ändert sich nichts.
+
 ## 0.31.0 – 28.12.2026
 
 - **System, Turnierarten**: Zu jeder Turnierart lässt sich eine kurze Erklärung eintragen. Für „Vereinsmeisterschaft“, „Freies Turnier“ und „Spaß Turnier“ schlägt CueDesk einen Text vor.

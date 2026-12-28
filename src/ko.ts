@@ -134,8 +134,9 @@ function baumReihenfolge(feld: number): [number, number][] {
 }
 
 // Erstrundenpaarungen als Positionen der Setzliste (v74 qfSlotPairs und
-// standardBracketPairs). Option 2 (ueber Kreuz) gibt es nur bei zwei Gruppen
-// und einem Feld mit acht Spielern.
+// standardBracketPairs). Option 2 (in der Oberflaeche "Gruppenweise") gibt es
+// nur bei zwei Gruppen und einem Feld mit acht Spielern. Die Viertelfinals sind
+// dieselben wie bei Option 1, nur anders auf die Halbfinals verteilt.
 export function erstrundenPaare(gruppenzahl: number, option: number, weiter: number): [number, number][] {
   if (gruppenzahl * weiter === 8) {
     if (gruppenzahl === 2) {

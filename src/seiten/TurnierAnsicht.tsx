@@ -4478,13 +4478,21 @@ function KoFeldWahl(props: {
         <span className="hinweis">(KO-Feld: {props.weiter * props.gruppenzahl})</span>
       </label>
       {props.gruppenzahl === 2 && props.weiter * props.gruppenzahl === 8 && (
-        <label>
-          Viertelfinale{' '}
+        <>
+        <label title="Die vier Viertelfinals sind in beiden Fällen gleich. Die Auswahl legt fest, welche Sieger im Halbfinale aufeinandertreffen.">
+          Halbfinale{' '}
           <select value={props.paarung} disabled={!props.bearbeitbar} onChange={(e) => props.setzen({ paarung: Number(e.target.value) })}>
-            <option value={1}>Standard: A1–B4, B2–A3, B1–A4, A2–B3</option>
-            <option value={2}>Über Kreuz: A1–B4, A2–B3, B1–A4, B2–A3</option>
+            <option value={1}>Standard: A1/B4 – B2/A3 und B1/A4 – A2/B3</option>
+            <option value={2}>Gruppenweise: A1/B4 – A2/B3 und B1/A4 – B2/A3</option>
           </select>
         </label>
+        {/* eigene Zeile unter der Auswahl */}
+        <span className="hinweis" style={{ flexBasis: '100%' }}>
+          {props.paarung === 2
+            ? 'Erster und Zweiter einer Gruppe können schon im Halbfinale wieder aufeinandertreffen.'
+            : 'Erster und Zweiter einer Gruppe treffen frühestens im Finale oder im Spiel um Platz 3 wieder aufeinander.'}
+        </span>
+        </>
       )}
     </>
   );

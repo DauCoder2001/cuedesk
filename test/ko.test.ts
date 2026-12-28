@@ -50,6 +50,14 @@ describe('KO-Einstellungen', () => {
     expect(weiterPassend(8, 2, 4)).toBe(2);
   });
 
+  test('Zwei Gruppen, Feld 8: gleiche Viertelfinals, andere Halbfinals (Texte in KoFeldWahl)', () => {
+    const namen = startplatzNamen(2, 4);
+    const vf = (option: number) => erstrundenPaare(2, option, 4).map((p) => p.map((x) => namen[x]).sort().join('/'));
+    expect(vf(1)).toEqual(['A1/B4', 'A3/B2', 'A4/B1', 'A2/B3']); // HF: A1/B4 - B2/A3 und B1/A4 - A2/B3
+    expect(vf(2)).toEqual(['A1/B4', 'A2/B3', 'A4/B1', 'A3/B2']); // HF: A1/B4 - A2/B3 und B1/A4 - B2/A3
+    expect([...vf(1)].sort()).toEqual([...vf(2)].sort());
+  });
+
   test('ab 6 Spielern: zwei Gruppen, je 2 weiter, KO-Feld 4', () => {
     expect(KO_MIN).toBe(6);
     expect(weiterOptionen(6, 2)).toEqual([2]);
