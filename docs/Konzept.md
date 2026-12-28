@@ -339,7 +339,8 @@ Zur Zeit keine. Das Konzept ist die Grundlage für Stufe 1.
 |---|---|---|
 | `veroeffentlichen.yml` | bei jedem Push auf `main` | Repository-Variablen `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` |
 | `datenbank-wachhalten.yml` | alle drei Tage | dieselben Variablen |
-| `sicherung.yml` | montags nachts | Geheimnisse `SUPABASE_DB_URL`, `SICHERUNG_TOKEN` |
+| `sicherung.yml` | täglich (Test-Datenbank montags) | Geheimnisse `SUPABASE_DB_URL`, `SUPABASE_DB_URL_PRODUKTION`, `SICHERUNG_TOKEN`, `SICHERUNG_SCHLUESSEL` |
+| `sicherung-pruefen.yml` | von Hand | Geheimnisse `SICHERUNG_TOKEN`, `SICHERUNG_SCHLUESSEL` |
 
 Adressen: Programm `https://daucoder2001.github.io/cuedesk/`, Geraeteansicht
 mit dem Zusatz `?geraet`. Die Sicherung liegt im privaten Repository

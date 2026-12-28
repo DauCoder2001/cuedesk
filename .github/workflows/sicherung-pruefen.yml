@@ -1,0 +1,90 @@
+name: Sicherung prüfen
+
+# Spielt die neueste Sicherung probeweise in eine leere Wegwerf-Datenbank auf
+# dem GitHub-Rechner ein und vergleicht sie mit dem Auszug. Die Datenbanken von
+# app.cuedesk.de und der Testfassung werden nicht angesprochen; ihre
+# Verbindungszeichenfolgen kommen hier nicht vor. Mit dem Ende des Laufs ist
+# alles weg.
+#
+# Das Protokoll ist oeffentlich: nur Pruefergebnisse, keine Inhalte und keine
+# Zeilenzahlen (skripte/sicherung-pruefen.mjs).
+#
+# Ablauf fuer den Ernstfall: docs/Sicherung-zurueckspielen.md
+#
+# Geheimnisse (wie sicherung.yml): SICHERUNG_TOKEN, SICHERUNG_SCHLUESSEL
+
+on:
+  workflow_dispatch:
+    inputs:
+      datenbank:
+        description: 'Welche Sicherung? produktion = app.cuedesk.de'
+        type: choice
+        options: [produktion, test]
+        default: produktion
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    name: pruefen (${{ inputs.datenbank }})
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      # Eigener leerer Ordner: im Projektordner wuerde "db start" die
+      # Migrationen einspielen, die Datenbank waere nicht leer.
+      - name: Leere Datenbank starten
+        run: |
+          mkdir "$RUNNER_TEMP/leer"
+          cd "$RUNNER_TEMP/leer"
+          supabase init
+          supabase db start
+
+      - name: Neueste Sicherung holen und entschluesseln
+        env:
+          TOKEN: ${{ secrets.SICHERUNG_TOKEN }}
+          SCHLUESSEL: ${{ secrets.SICHERUNG_SCHLUESSEL }}
+          DATENBANK: ${{ inputs.datenbank }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ] || [ -z "$SCHLUESSEL" ]; then
+            echo "::error::SICHERUNG_TOKEN oder SICHERUNG_SCHLUESSEL fehlt."
+            exit 1
+          fi
+          if [ "$DATENBANK" = "produktion" ]; then
+            quelle=DauCoder2001/cuedesk-sicherung-produktion; grenze=2
+          else
+            quelle=DauCoder2001/cuedesk-sicherung; grenze=8
+          fi
+          cd "$RUNNER_TEMP"
+          git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/${quelle}.git" sicherung
+          datei=$(ls -1 sicherung/sicherung-*.tar.gz.gpg | sort | tail -n 1)
+          tag=${datei#sicherung/sicherung-}
+          tag=${tag%.tar.gz.gpg}
+          alter=$(( ($(date -u +%s) - $(date -u -d "$tag" +%s)) / 86400 ))
+          echo "Sicherung vom $(date -u -d "$tag" +%d.%m.%Y) ($DATENBANK), $alter Tage alt"
+          echo "### Sicherung vom $(date -u -d "$tag" +%d.%m.%Y) ($DATENBANK), $alter Tage alt" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$alter" -gt "$grenze" ]; then
+            echo "::warning::Die neueste Sicherung ist $alter Tage alt."
+          fi
+          mkdir auszug
+          gpg --batch --quiet --decrypt --pinentry-mode loopback --passphrase-fd 3 "$datei" 3<<<"$SCHLUESSEL" \
+            | tar xz -C auszug --strip-components=1
+          rm -rf sicherung
+          for teil in schema.sql daten.sql konten.sql; do
+            if [ ! -s "auszug/$teil" ]; then echo "::error::$teil fehlt im Auszug."; exit 1; fi
+          done
+          echo "Entschluesselt, 3 Dateien"
+
+      - name: Einspielen und vergleichen
+        run: node skripte/sicherung-pruefen.mjs "$RUNNER_TEMP/auszug"
+
+      - name: Aufraeumen
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/auszug" "$RUNNER_TEMP/sicherung"
