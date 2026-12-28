@@ -26,7 +26,7 @@ import { useRueckfrage } from '../rueckfrage';
 import { TEAM_VORGABE, ZIEL_GRENZEN } from '../teamvergleich';
 import type { Reihenfolge } from '../reihenfolge';
 import { fuerTabletsZuAlt } from '../laufend';
-import { KEIN_FILTER, LIGA_ART, artInListe, artenFuerListe, auswahl, filterAktiv, passt } from '../turnierliste';
+import { KEIN_FILTER, LIGA_ART, artInListe, artenFuerListe, auswahl, filterAktiv, fruehereGegner, passt } from '../turnierliste';
 import type { ListenFilter } from '../turnierliste';
 import type { TeamvergleichEinstellungen } from '../teamvergleich';
 import type { Disziplin, Mannschaft, Serie, Turnier, TurnierModus, TurnierStatus } from '../datenbank.types';
@@ -547,6 +547,10 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
 
   if (!verein) return <p className="hinweis">Kein Verein zugeordnet.</p>;
 
+  const gegnerVorschlaege = fruehereGegner(
+    turniere.map((t) => ({ modus: t.modus, gegner: ((t.einstellungen ?? {}) as TurnierEinstellungen).liga?.gegner }))
+  );
+
   // Turnierarten fuer Spalte und Filter; Liga-Spieltage heissen dort immer "Liga"
   const artVon = (t: Turnier) => artInListe(t.modus, ((t.einstellungen ?? {}) as TurnierEinstellungen).art);
   const artenInListe = artenFuerListe(
@@ -693,6 +697,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                   setTvTeamB(TEAM_VORGABE.teams.B.name);
                   setMitDoppel(false);
                   setDoppelZeilen(DOPPEL_ZEILEN_STANDARD.map((z) => ({ ...z })));
+                  setGegner('');
                   setGegnerPass(null);
                   setGegnerAuswahl(null);
                   setLiga(vorgaben.liga.liga);
@@ -864,7 +869,19 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                   <label className="feld l">
                     <span>Gegner</span>
                     <span className="zeile">
-                      <input required value={gegner} onChange={(e) => setGegner(e.target.value)} placeholder="z. B. BC Achim 2" />
+                      <input
+                        required
+                        list="fruehere-gegner"
+                        title="Name der gegnerischen Mannschaft. Vorgeschlagen werden die Gegner eurer bisherigen Liga-Spieltage; ihre Spieler kommen dabei nicht mit, dafür gibt es „Aus Pass…“."
+                        value={gegner}
+                        onChange={(e) => setGegner(e.target.value)}
+                        placeholder="z. B. BC Achim 2"
+                      />
+                      <datalist id="fruehere-gegner">
+                        {gegnerVorschlaege.map((g) => (
+                          <option key={g} value={g} />
+                        ))}
+                      </datalist>
                       {!bearbeitet && verein && (
                         <GegnerPassKnopf
                           gelesen={(p) => {
@@ -898,7 +915,18 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                     <p className="hinweis gegnerpass">
                       Aus dem Mannschaftspass: {gegnerAuswahl.spieler.length} Spieler von {gegnerAuswahl.gegner}. Neue werden Gäste, sobald du
                       den Spieltag oben mit „Anlegen“ anlegst.{' '}
-                      <button type="button" className="klein entfernknopf" title="Die übernommenen Spieler wieder entfernen; der Gegner bleibt eingetragen" onClick={() => setGegnerAuswahl(null)}>
+                      {/* Feld geleert oder geaendert: Name aus dem Pass zurueckholen */}
+                      {gegner.trim() !== gegnerAuswahl.gegner && (
+                        <button
+                          type="button"
+                          className={gegner.trim() ? 'klein' : 'klein faellig'}
+                          title="Den Namen aus dem Mannschaftspass wieder ins Feld „Gegner“ schreiben"
+                          onClick={() => setGegner(gegnerAuswahl.gegner)}
+                        >
+                          „{gegnerAuswahl.gegner}“ eintragen
+                        </button>
+                      )}{' '}
+                      <button type="button" className="klein entfernknopf" title="Die übernommenen Spieler wieder entfernen; das Feld „Gegner“ bleibt, wie es ist" onClick={() => setGegnerAuswahl(null)}>
                         Entfernen
                       </button>
                     </p>

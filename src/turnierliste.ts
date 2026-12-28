@@ -53,3 +53,18 @@ export function artenFuerListe(vomVerein: string[], turniere: MitArt[]): string[
   if (eigene.length === 0) return [];
   return [...new Set([...eigene, ...(turniere.some((t) => t.modus === 'liga') ? [LIGA_ART] : [])])];
 }
+
+// ---------- Fruehere Gegner als Vorschlag im Feld "Gegner" ----------
+
+const GEGNER_HOECHSTENS = 30;
+
+// Gegner der bisherigen Liga-Spieltage in der Reihenfolge der Turniere
+// (neueste zuerst), jeder einmal
+export function fruehereGegner(turniere: { modus: string; gegner?: string }[]): string[] {
+  const liste: string[] = [];
+  for (const t of turniere) {
+    const name = t.modus === 'liga' ? (t.gegner ?? '').trim() : '';
+    if (name && !liste.some((x) => x.toLowerCase() === name.toLowerCase())) liste.push(name);
+  }
+  return liste.slice(0, GEGNER_HOECHSTENS);
+}

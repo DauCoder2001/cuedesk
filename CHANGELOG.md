@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.33.0 – 28.12.2026
+
+- **Neuer Liga-Spieltag, Gegner**: Steht nach „Aus Pass…“ ein anderer oder kein Name im Feld, trägt ein Knopf darunter den Gegner aus dem Pass wieder ein.
+- Das Feld „Gegner“ schlägt die Gegner der bisherigen Liga-Spieltage vor.
+- Behoben: Beim nächsten neuen Spieltag stand noch der Gegner des vorigen im Feld.
+
 ## 0.32.0 – 28.12.2026
 
 - **Neues Turnier und System, Modus**: Die Modi haben kurze Namen ohne Klammern. Was der gewählte Modus bedeutet, steht unter dem Feld, der Tooltip zeigt alle.
