@@ -29,6 +29,8 @@ export type VereinsEinstellungen = {
   // Turnierarten des Vereins, z. B. "Pokal", "Vereinsmeisterschaft".
   // Nur eine Bezeichnung - Spiel, Rating und Scoreboard bleiben unberuehrt.
   turnierarten: string[];
+  // Erklaerung je Turnierart (Schluessel: Bezeichnung), leer: keine
+  artErklaerungen: Record<string, string>;
   liga: {
     liga: LigaKennung;
     mannschaftRang: number | null; // Nummer im Mannschaftspass, null: erste der Saison
@@ -59,6 +61,7 @@ export const STANDARD_EINSTELLUNGEN: VereinsEinstellungen = {
     minutenJePartie: STANDARD_MINUTEN_JE_PARTIE
   },
   turnierarten: [],
+  artErklaerungen: {},
   liga: { liga: 'kreisliga', mannschaftRang: null },
   saisonbeginn: 7,
   chat: false,
@@ -90,6 +93,38 @@ function artenLesen(roh: unknown): string[] {
     if (name && !liste.some((x) => x.toLowerCase() === name.toLowerCase())) liste.push(name);
   }
   return liste.slice(0, TURNIERARTEN_HOECHSTENS);
+}
+
+export const ART_ERKLAERUNG_LAENGE = 160;
+
+// Vorgeschlagene Erklaerungen; der Name zaehlt ohne Leerzeichen, Bindestriche
+// und Gross-/Kleinschreibung ("Spaß Turnier" = "Spaßturnier")
+const ART_VORSCHLAEGE: Record<string, string> = {
+  vereinsmeisterschaft: 'Internes Vereinsturnier, auf Wunsch mit Gästen.',
+  freiesturnier: 'Öffentlich ausgeschrieben. Jeder kann mitmachen, bis die festgelegte Teilnehmerzahl erreicht ist.',
+  spaßturnier: 'Angelehnt an den Liga-Spieltag, mit Doppel. Dafür den Modus Liga-Spieltag mit der Spaß-Liga wählen.'
+};
+
+export function artVorschlag(name: string): string {
+  const text: unknown = ART_VORSCHLAEGE[name.toLowerCase().replace(/[\s-]/g, '')];
+  return typeof text === 'string' ? text : '';
+}
+
+// Erklaerung je Turnierart: gespeicherter Text (auch ein geleerter), sonst der Vorschlag
+function erklaerungenLesen(roh: unknown, arten: string[]): Record<string, string> {
+  const gespeichert = (roh && typeof roh === 'object' ? roh : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    arten.map((a) => {
+      const text = gespeichert[a];
+      return [a, typeof text === 'string' ? text.trim().slice(0, ART_ERKLAERUNG_LAENGE) : artVorschlag(a)];
+    })
+  );
+}
+
+// Tooltip am Feld Turnierart: alle Arten mit Erklaerung, je eine Zeile
+export function artenTooltip(e: VereinsEinstellungen): string | undefined {
+  const zeilen = e.turnierarten.filter((a) => e.artErklaerungen[a]).map((a) => `${a}: ${e.artErklaerungen[a]}`);
+  return zeilen.length > 0 ? zeilen.join('\n') : undefined;
 }
 
 // Neue Turnierart pruefen: Fehlertext oder null
@@ -129,6 +164,7 @@ export function vereinsEinstellungen(roh: unknown): VereinsEinstellungen {
       minutenJePartie: ganzeZahl(t.minutenJePartie, MINUTEN_JE_PARTIE_MIN, MINUTEN_JE_PARTIE_MAX) ?? s.turnier.minutenJePartie
     },
     turnierarten,
+    artErklaerungen: erklaerungenLesen(e.artErklaerungen, turnierarten),
     liga: {
       liga: auswahl(l.liga, LIGEN, s.liga.liga),
       mannschaftRang: ganzeZahl(l.mannschaftRang, 1, 20)

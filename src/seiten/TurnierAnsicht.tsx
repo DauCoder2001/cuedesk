@@ -82,7 +82,7 @@ import {
 } from '../doppelko';
 import type { DkoArt } from '../doppelko';
 import DkoBaum from './DkoBaum';
-import { ratingAn, vereinsEinstellungen } from '../vereinseinstellungen';
+import { artenTooltip, ratingAn, vereinsEinstellungen } from '../vereinseinstellungen';
 import { DISZIPLIN_TEXT, MODUS_TEXT, STATUS_TEXT } from './Turniere';
 import type { TurnierEinstellungen } from './Turniere';
 import type { Partie, Person, RatingQuelle, Turnier, TurnierAnmeldung, TurnierTeilnehmer } from '../datenbank.types';
@@ -383,7 +383,8 @@ export default function TurnierAnsicht({
   const disziplinOffen = Boolean(einstellungen.disziplinOffen);
   // Modus wird am Turniertag nach der Teilnehmerzahl festgelegt
   const modusOffen = Boolean(einstellungen.modusOffen);
-  const turnierarten = vereinsEinstellungen(verein?.einstellungen).turnierarten;
+  const { turnierarten } = vereinsEinstellungen(verein?.einstellungen);
+  const artenTipp = artenTooltip(vereinsEinstellungen(verein?.einstellungen));
   const raceTo = einstellungen.raceTo ?? 5;
   // Das Handicap haengt am Rating: ohne Vereins-Rating gibt es keine Vorgabe
   const vaGespeichert = einstellungen.vorgabe ?? { aktiv: false, staerke: 75, obergrenze: 0 };
@@ -2948,7 +2949,7 @@ export default function TurnierAnsicht({
         <div className="bearbeitenkopf">
           <div>
             {darfLeiten && (turnierarten.length > 0 || einstellungen.art) ? (
-              <label className="artwahl" title="Die Turnierart ändern. Gespielt und gewertet wird wie bisher.">
+              <label className="artwahl" title={`Die Turnierart ändern. Gespielt und gewertet wird wie bisher.${artenTipp ? `\n\n${artenTipp}` : ''}`}>
                 <span className="hinweis">Turnierart</span>
                 <select
                   value={einstellungen.art ?? ''}

@@ -274,6 +274,10 @@ h1.seitentitel { margin: 0 0 -4px; }
 /* Eingabe mit Knopf daneben (z. B. "Neue Turnierart"): Eingabe in L-Breite */
 .zeile.raster > input { flex: 0 1 380px; }
 .formzeile { align-items: flex-end; }
+/* Turnierarten auf der Seite System: Name, Erklaerung, Entfernen */
+.artzeile { display: grid; grid-template-columns: 180px minmax(0, 640px) auto; gap: 8px; align-items: center; margin: 6px 0; }
+.artzeile > span { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .artzeile { grid-template-columns: minmax(0, 1fr) auto; } .artzeile > span { grid-column: 1 / -1; } }
 /* Turnierart im Kopf der Turnieransicht */
 .artwahl { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
 .artwahl select { font-size: 14px; padding: 3px 8px; }

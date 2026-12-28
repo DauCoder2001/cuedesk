@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { STANDARD_EINSTELLUNGEN, trainingAn, ratingAn, ratingWertenVorbelegung, turnierartFehler, vereinsEinstellungen, vereinsKuerzel } from '../src/vereinseinstellungen';
+import { artenTooltip, artVorschlag, STANDARD_EINSTELLUNGEN, trainingAn, ratingAn, ratingWertenVorbelegung, turnierartFehler, vereinsEinstellungen, vereinsKuerzel } from '../src/vereinseinstellungen';
 import { saisonAus, saisonListe } from '../src/mannschaften';
 
 describe('Vereinseinstellungen', () => {
@@ -87,6 +87,24 @@ describe('Vereinseinstellungen', () => {
     expect(e.turnierarten).toEqual(['Liga-Spiel', 'Vereinsmeisterschaft']);
     expect(e.turnier.art).toBe('Vereinsmeisterschaft');
     expect(vereinsEinstellungen({ turnierarten: ['Pokal'], turnier: { art: 'Gibt es nicht' } }).turnier.art).toBeNull();
+  });
+
+  test('Erklaerung je Turnierart: gespeichert, sonst Vorschlag', () => {
+    const e = vereinsEinstellungen({
+      turnierarten: ['Vereinsmeisterschaft', 'Freies Turnier', 'Pokal', 'Nachtturnier'],
+      artErklaerungen: { 'Freies Turnier': '', Pokal: ' KO bis zum Finale ', Nachtturnier: 7, Fremd: 'x' }
+    });
+    expect(e.artErklaerungen).toEqual({
+      Vereinsmeisterschaft: 'Internes Vereinsturnier, auf Wunsch mit Gästen.',
+      'Freies Turnier': '', // vom Verein geleert: kein Vorschlag mehr
+      Pokal: 'KO bis zum Finale',
+      Nachtturnier: ''
+    });
+    expect(artenTooltip(e)).toBe('Vereinsmeisterschaft: Internes Vereinsturnier, auf Wunsch mit Gästen.\nPokal: KO bis zum Finale');
+    expect(artenTooltip(vereinsEinstellungen({}))).toBeUndefined();
+    expect(artVorschlag('Spaß Turnier')).toContain('Spaß-Liga');
+    expect(artVorschlag('spaß-turnier')).toBe(artVorschlag('Spaß Turnier'));
+    expect(artVorschlag('constructor')).toBe('');
   });
 
   test('neue Turnierart pruefen', () => {

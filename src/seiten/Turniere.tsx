@@ -16,7 +16,7 @@ import type { Ausspielziele, DoppelPartie, Dritt, LigaKennung } from '../liga';
 import type { Ausschreibung } from '../ausschreibung';
 import { saisonAus } from '../mannschaften';
 import { importMarke } from '../importquelle';
-import { ratingAn, ratingWertenVorbelegung, vereinsEinstellungen } from '../vereinseinstellungen';
+import { artenTooltip, ratingAn, ratingWertenVorbelegung, vereinsEinstellungen } from '../vereinseinstellungen';
 import { kurzesRaceHinweis } from '../vorgabe';
 import { Pflichthinweis, usePflicht } from '../pflicht';
 import { useUngespeichert, weichtAb } from '../ungespeichert';
@@ -784,7 +784,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                 </select>
               </label>
               {modus !== 'liga' && vorgaben.turnierarten.length > 0 && (
-                <label className="feld">
+                <label className="feld" title={artenTooltip(vorgaben)}>
                   <span>Turnierart</span>
                   <select value={art} onChange={(e) => setArt(e.target.value)}>
                     <option value="">keine</option>
@@ -794,6 +794,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                       </option>
                     ))}
                   </select>
+                  {vorgaben.artErklaerungen[art] && <small>{vorgaben.artErklaerungen[art]}</small>}
                 </label>
               )}
               {modus !== 'liga' && (

@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.31.0 – 28.12.2026
+
+- **System, Turnierarten**: Zu jeder Turnierart lässt sich eine kurze Erklärung eintragen. Für „Vereinsmeisterschaft“, „Freies Turnier“ und „Spaß Turnier“ schlägt CueDesk einen Text vor.
+- **Neues Turnier**: Unter dem Feld „Turnierart“ steht die Erklärung der gewählten Art, der Tooltip zeigt alle. Den Tooltip gibt es auch in der Turnieransicht.
+
 ## 0.30.4 – 28.12.2026
 
 - **Neues Turnier**: „Mit Vorgabe (Handicap)“ und „Zählt für das Vereins-Rating“ sind zunächst aus. Hat ein Verein auf der Seite System eigene Vorgaben gespeichert, gelten diese weiter.

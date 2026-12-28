@@ -4,7 +4,7 @@ import { useSitzung } from '../sitzung';
 import { LIGEN } from '../liga';
 import type { LigaKennung } from '../liga';
 import { saisonAus } from '../mannschaften';
-import { MINUTEN_JE_PARTIE_MAX, MINUTEN_JE_PARTIE_MIN, turnierartFehler, vereinsEinstellungen, vereinsKuerzel } from '../vereinseinstellungen';
+import { ART_ERKLAERUNG_LAENGE, artVorschlag, MINUTEN_JE_PARTIE_MAX, MINUTEN_JE_PARTIE_MIN, turnierartFehler, vereinsEinstellungen, vereinsKuerzel } from '../vereinseinstellungen';
 import { gemesseneMinutenJePartie, PROGNOSE_RACE_BASIS } from '../zeitprognose';
 import type { VereinsEinstellungen } from '../vereinseinstellungen';
 import type { Disziplin, Mannschaft, SupportFreigabe, TurnierModus, Vertragszustimmung } from '../datenbank.types';
@@ -90,6 +90,7 @@ type Formular = {
   zweiBis: string;
   minutenJePartie: string; // Zeitschaetzung, bei Race to 3
   turnierarten: string[];
+  artErklaerungen: Record<string, string>; // je Turnierart, leer: keine
   liga: LigaKennung;
   mannschaftRang: string; // leer: erste der Saison
   saisonbeginn: number;
@@ -149,6 +150,7 @@ function ausEinstellungen(
     zweiBis: String(e.turnier.zweiBis),
     minutenJePartie: String(e.turnier.minutenJePartie),
     turnierarten: e.turnierarten,
+    artErklaerungen: e.artErklaerungen,
     liga: e.liga.liga,
     mannschaftRang: e.liga.mannschaftRang === null ? '' : String(e.liga.mannschaftRang),
     saisonbeginn: e.saisonbeginn,
@@ -325,6 +327,7 @@ export default function System() {
         minutenJePartie
       },
       turnierarten: f.turnierarten,
+      artErklaerungen: Object.fromEntries(f.turnierarten.map((a) => [a, (f.artErklaerungen[a] ?? '').trim()])),
       liga: { liga: f.liga, mannschaftRang: zahl(f.mannschaftRang) },
       saisonbeginn: f.saisonbeginn,
       chat: f.chat,
@@ -618,12 +621,21 @@ export default function System() {
         <p className="hinweis">
           Eine Bezeichnung für die Art der Veranstaltung, z. B. „Pokal“ oder „Vereinsmeisterschaft“. Sie steht am
           Turnier und in der Turnierliste; gespielt und gewertet wird wie bisher. Liga-Spieltage brauchen keine, sie heißen
-          dort immer „Liga“. Übernommen wird mit „Speichern“.
+          dort immer „Liga“. Die Erklärung ist freiwillig und steht beim Anlegen eines Turniers unter dem Feld „Turnierart“.
+          Übernommen wird mit „Speichern“.
         </p>
-        <div className="filterzeile">
+        <div>
           {f.turnierarten.map((a) => (
-            <span key={a} className="chip">
-              {a}{' '}
+            <div key={a} className="artzeile">
+              <span>{a}</span>
+              <input
+                aria-label={`Erklärung zu „${a}“`}
+                placeholder="Erklärung (freiwillig)"
+                title="Steht beim Anlegen eines Turniers unter dem Feld „Turnierart“ und im Tooltip. Am Turnier selbst stellt sie nichts um."
+                maxLength={ART_ERKLAERUNG_LAENGE}
+                value={f.artErklaerungen[a] ?? ''}
+                onChange={(e) => setze({ artErklaerungen: { ...f.artErklaerungen, [a]: e.target.value } })}
+              />
               <button
                 type="button"
                 className="klein entfernknopf"
@@ -633,7 +645,7 @@ export default function System() {
               >
                 ✕
               </button>
-            </span>
+            </div>
           ))}
           {f.turnierarten.length === 0 && <span className="hinweis">Noch keine Turnierart angelegt.</span>}
         </div>
@@ -653,7 +665,8 @@ export default function System() {
             onClick={() => {
               const fehlerText = turnierartFehler(f.turnierarten, neueArt);
               if (fehlerText) return setArtFehler(fehlerText);
-              setze({ turnierarten: [...f.turnierarten, neueArt.trim()] });
+              const a = neueArt.trim();
+              setze({ turnierarten: [...f.turnierarten, a], artErklaerungen: { ...f.artErklaerungen, [a]: artVorschlag(a) } });
               setNeueArt('');
             }}
           >
