@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.32.0 – 28.12.2026
+
+- **Neues Turnier und System, Modus**: Die Modi haben kurze Namen ohne Klammern. Was der gewählte Modus bedeutet, steht unter dem Feld, der Tooltip zeigt alle.
+- „Einzelgruppe“ heißt jetzt überall „Eine Gruppe“, „Gruppen mit KO“ überall „Gruppen mit KO-Runde“. An den Turnieren selbst ändert sich nichts.
+
 ## 0.31.1 – 28.12.2026
 
 - **Gruppen mit KO-Runde**: Die Auswahl „Viertelfinale“ heißt jetzt „Halbfinale“, denn nur dort unterscheiden sich die beiden Möglichkeiten. Aus „Über Kreuz“ wurde „Gruppenweise“, und darunter steht, was die Wahl bedeutet. An den Paarungen ändert sich nichts.

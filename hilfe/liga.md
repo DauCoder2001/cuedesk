@@ -14,7 +14,7 @@ Ein Liga-Spieltag besteht immer aus zwei Begegnungen gegen dieselbe Mannschaft, 
 
 ## 2. Spieltag anlegen
 
-1. Reiter **Turniere**, **Neues Turnier**, Modus **Liga-Spieltag (Begegnung)**.
+1. Reiter **Turniere**, **Neues Turnier**, Modus **Liga-Spieltag**.
 2. **Name**, Liga, Spieltag, **Heimspiel** oder **Auswärtsspiel**, eigene Mannschaft und Gegner eintragen. Der Name steht in der Turnierliste, als Überschrift des Spieltags, auf dem Spielbericht und am Fernseher; Liga und Spieltag stehen darunter in der Infozeile.
    Statt den Gegner einzutippen, geht auch **Aus Pass…** neben dem Feld Gegner: den PDF-Mannschaftspass des gegnerischen Vereins (Club-Cloud, z. B. BLVN) wählen. CueDesk schlägt die Mannschaft vor, die in Liga und Staffel zu deiner eigenen passt (für „PBC Muster 3, Kreisklasse OH / B“ die Mannschaft aus „Kreisklasse OH / B“); passen mehrere oder keine, wählst du sie aus. Der grüne Knopf **Gegner eintragen** trägt den Gegner ein, z. B. „BC Beispiel 5“ (Verein und Nummer im Pass), und merkt die angehakten Spieler vor. Gespeichert wird noch nichts: Erst **Anlegen** oben im Formular legt den Spieltag an und die neuen Spieler als Gäste. Bricht man ab, entstehen keine Gäste. Solange der Pass-Kasten offen ist, ist **Anlegen** nicht grün, weil zuerst **Gegner eintragen** dran ist. Die Datei wird nur im Browser gelesen, nicht hochgeladen.
 3. Sollen die Ergebnisse ins Rating eingehen, **Zählt für das Rating der eigenen Spieler** anhaken; der Haken ist zunächst aus. Mehr dazu unter „Spielen“ bei **Fürs Rating werten**. Hat der Verein das Vereins-Rating ausgeschaltet, fehlt der Haken.

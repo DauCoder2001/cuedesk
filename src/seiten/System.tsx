@@ -4,6 +4,8 @@ import { useSitzung } from '../sitzung';
 import { LIGEN } from '../liga';
 import type { LigaKennung } from '../liga';
 import { saisonAus } from '../mannschaften';
+import { MODUS_ERKLAERUNG, modusName, modusTooltip } from '../modus-text';
+import type { ModusWahl } from '../modus-text';
 import { ART_ERKLAERUNG_LAENGE, artVorschlag, MINUTEN_JE_PARTIE_MAX, MINUTEN_JE_PARTIE_MIN, turnierartFehler, vereinsEinstellungen, vereinsKuerzel } from '../vereinseinstellungen';
 import { gemesseneMinutenJePartie, PROGNOSE_RACE_BASIS } from '../zeitprognose';
 import type { VereinsEinstellungen } from '../vereinseinstellungen';
@@ -73,6 +75,9 @@ function ratingZeilen(r: RatingWerte): [string, string, string][] {
 }
 
 // Formularstand: Zahlen als Text, damit man sie frei tippen kann
+// Modi, die sich fuer neue Turniere vorwaehlen lassen
+const VORWAHL_MODI: ModusWahl[] = ['einzelgruppe', 'zwei-gruppen', 'gruppen-ko', 'doppel-ko', 'liga'];
+
 type Formular = {
   name: string;
   kurzname: string;
@@ -301,7 +306,7 @@ export default function System() {
     const einzelBis = zahl(f.einzelBis);
     const zweiBis = zahl(f.zweiBis);
     if (einzelBis === null || !Number.isInteger(einzelBis) || einzelBis < 3 || einzelBis > 12) {
-      return vereinPflicht.melden('Einzelgruppe bis: zwischen 3 und 12 Teilnehmern.');
+      return vereinPflicht.melden('Eine Gruppe bis: zwischen 3 und 12 Teilnehmern.');
     }
     if (zweiBis === null || !Number.isInteger(zweiBis) || zweiBis <= einzelBis || zweiBis > 16) {
       return vereinPflicht.melden(`Zwei Gruppen bis: mehr als ${einzelBis} und höchstens 16 Teilnehmer.`);
@@ -519,15 +524,16 @@ export default function System() {
             <input inputMode="numeric" required value={f.raceTo} onChange={(e) => setze({ raceTo: e.target.value })} />
           </label>
           {/* Modus vor Disziplin, wie im Formular "Neues Turnier" */}
-          <label className="feld l">
+          <label className="feld l" title={modusTooltip(VORWAHL_MODI)}>
             <span>Modus</span>
             <select value={f.modus} onChange={(e) => setze({ modus: e.target.value as TurnierModus })}>
-              <option value="einzelgruppe">Einzelgruppe (jeder gegen jeden)</option>
-              <option value="zwei-gruppen">Zwei Gruppen mit Platzierungsduellen</option>
-              <option value="gruppen-ko">Gruppen mit KO-Runde</option>
-              <option value="doppel-ko">Doppel-KO (zwei Niederlagen, letzte 4 bzw. 8 im KO)</option>
-              <option value="liga">Liga-Spieltag (Begegnung)</option>
+              {VORWAHL_MODI.map((m) => (
+                <option key={m} value={m}>
+                  {modusName(m)}
+                </option>
+              ))}
             </select>
+            {MODUS_ERKLAERUNG[f.modus] && <small>{MODUS_ERKLAERUNG[f.modus]}</small>}
           </label>
           <label className="feld">
             <span>Disziplin</span>
@@ -602,13 +608,13 @@ export default function System() {
 
         <div className="feldkopf">Modus am Turniertag</div>
         <p className="hinweis">
-          Wird ein Turnier mit Modus „am Turniertag festlegen“ angelegt, schlägt CueDesk vor der Auslosung nach der
-          Teilnehmerzahl einen Modus vor: bis {f.einzelBis || '…'} Einzelgruppe, bis {f.zweiBis || '…'} Zwei Gruppen, darüber
-          Gruppen mit KO-Runde.
+          Wird ein Turnier mit Modus „Am Turniertag festlegen“ angelegt, schlägt CueDesk vor der Auslosung nach der
+          Teilnehmerzahl einen Modus vor: bis {f.einzelBis || '…'} „Eine Gruppe“, bis {f.zweiBis || '…'} „Zwei Gruppen“,
+          darüber „Gruppen mit KO-Runde“.
         </p>
         <div className="felder">
           <label className="feld s">
-            <span>Einzelgruppe bis (Teilnehmer)</span>
+            <span>Eine Gruppe bis (Teilnehmer)</span>
             <input inputMode="numeric" required value={f.einzelBis} onChange={(e) => setze({ einzelBis: e.target.value })} />
           </label>
           <label className="feld s">

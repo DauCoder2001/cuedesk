@@ -8,7 +8,7 @@ Beim Teamvergleich spielen zwei Teams im Mosconi-Format gegeneinander. Jedes Mat
 
 ## 1. Anlegen
 
-1. Reiter **Turniere**, **Neues Turnier**, Modus **Teamvergleich (Team gegen Team, Mosconi-Format)**.
+1. Reiter **Turniere**, **Neues Turnier**, Modus **Teamvergleich**.
 2. Name, Datum und Disziplin eintragen. Dann **Sieg bei Punkten** (1 bis 21, Vorgabe 7) und je Match-Art das Race to (Team-Match, Doppel, Einzel; Vorgabe je 5).
 3. Die Teamnamen unter **Team A (Rot)** und **Team B (Blau)** eintragen. Team A spielt an den Tablets immer auf der roten Seite.
 4. **Anlegen**.

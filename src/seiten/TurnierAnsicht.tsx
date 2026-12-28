@@ -83,7 +83,8 @@ import {
 import type { DkoArt } from '../doppelko';
 import DkoBaum from './DkoBaum';
 import { artenTooltip, ratingAn, vereinsEinstellungen } from '../vereinseinstellungen';
-import { DISZIPLIN_TEXT, MODUS_TEXT, STATUS_TEXT } from './Turniere';
+import { MODUS_TEXT } from '../modus-text';
+import { DISZIPLIN_TEXT, STATUS_TEXT } from './Turniere';
 import type { TurnierEinstellungen } from './Turniere';
 import type { Partie, Person, RatingQuelle, Turnier, TurnierAnmeldung, TurnierTeilnehmer } from '../datenbank.types';
 import { anmeldeLink, anmeldestand } from '../ausschreibung';
@@ -3295,8 +3296,8 @@ export default function TurnierAnsicht({
                       </label>
                     ))}
                     <p className="hinweis">
-                      Vorschlag nach den Grenzen auf der Seite System: bis {grenzenVerein.einzelBis} Einzelgruppe, bis{' '}
-                      {grenzenVerein.zweiBis} Zwei Gruppen, darüber Gruppen mit KO-Runde. Die Zahl der Spiele rechnet mit
+                      Vorschlag nach den Grenzen auf der Seite System: bis {grenzenVerein.einzelBis} „Eine Gruppe“, bis{' '}
+                      {grenzenVerein.zweiBis} „Zwei Gruppen“, darüber „Gruppen mit KO-Runde“. Die Zahl der Spiele rechnet mit
                       jeder Anmeldung mit; bei der KO-Runde ohne freiwillige Platzierungsspiele. Doppel-KO (BLVN-STO
                       Pool 3.3) wird nur vorgeschlagen, wenn sonst nichts passt; wählen lässt er sich ab {DKO_MIN} Teilnehmern.
                     </p>

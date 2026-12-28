@@ -26,7 +26,8 @@ import {
   teileVon
 } from '../archiv';
 import type { ArchivPartie, ArchivTeilnahme, ArchivTurnier, PartienListenFilter, RundenGruppe, TurnierListenFilter, Werte141 } from '../archiv';
-import { DISZIPLIN_TEXT, MODUS_TEXT, STATUS_TEXT } from './Turniere';
+import { MODUS_TEXT } from '../modus-text';
+import { DISZIPLIN_TEXT, STATUS_TEXT } from './Turniere';
 import type { TurnierModus } from '../datenbank.types';
 import type { TurnierEinstellungen } from './Turniere';
 import TurnierAnsicht from './TurnierAnsicht';

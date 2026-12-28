@@ -17,6 +17,8 @@ import type { Ausschreibung } from '../ausschreibung';
 import { saisonAus } from '../mannschaften';
 import { importMarke } from '../importquelle';
 import { artenTooltip, ratingAn, ratingWertenVorbelegung, vereinsEinstellungen } from '../vereinseinstellungen';
+import { MODUS_ERKLAERUNG, MODUS_TEXT, modusName, modusTooltip } from '../modus-text';
+import type { ModusWahl } from '../modus-text';
 import { kurzesRaceHinweis } from '../vorgabe';
 import { Pflichthinweis, usePflicht } from '../pflicht';
 import { useUngespeichert, weichtAb } from '../ungespeichert';
@@ -43,24 +45,10 @@ export const DISZIPLIN_TEXT: Record<Disziplin, string> = {
 // Serie ohne feste Disziplin bzw. Turnier, dessen Disziplin noch offen ist
 export const DISZIPLIN_OFFEN_TEXT = 'am Spieltag festgelegt';
 
-// Modus, der erst am Turniertag nach der Teilnehmerzahl festgelegt wird
-export const MODUS_OFFEN_TEXT = 'am Turniertag festlegen';
-
 // Disziplin eines Turniers fuer die Anzeige: offen, bis sie festgelegt ist
 export function turnierDisziplinText(t: Pick<Turnier, 'disziplin' | 'einstellungen'>): string {
   return (t.einstellungen as TurnierEinstellungen | null)?.disziplinOffen ? 'Disziplin offen' : DISZIPLIN_TEXT[t.disziplin];
 }
-
-export const MODUS_TEXT: Record<TurnierModus, string> = {
-  einzelgruppe: 'Einzelgruppe',
-  'zwei-gruppen': 'Zwei Gruppen',
-  'gruppen-ko': 'Gruppen mit KO',
-  'doppel-ko': 'Doppel-KO',
-  einzelspiel: 'Einzelspiel',
-  liga: 'Liga-Spieltag',
-  sonstiges: 'Sonstiges',
-  teamvergleich: 'Teamvergleich'
-};
 
 export const STATUS_TEXT: Record<TurnierStatus, string> = {
   geplant: 'in Vorbereitung',
@@ -288,6 +276,13 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
   const mitKoFeldern = modus === 'gruppen-ko' || modus === 'offen';
   const mitDkoFeldern = modus === 'doppel-ko' || modus === 'offen';
   const istTeam = modus === 'teamvergleich';
+  // Im Formular angebotene Modi. Ein Liga-Spieltag entsteht nur neu; ein
+  // Teamvergleich bleibt einer, denn Teams und Spielplan passen zu keinem anderen
+  const modi: ModusWahl[] = [
+    'einzelgruppe', 'zwei-gruppen', 'gruppen-ko', 'doppel-ko', 'offen',
+    ...(!bearbeitet ? (['liga'] as const) : []),
+    ...(!bearbeitet || bearbeitet.modus === 'teamvergleich' ? (['teamvergleich'] as const) : [])
+  ];
   const hinweisKurzesRace = kurzesRaceHinweis([
     Number(raceTo),
     ...(mitZwei ? [Number(racePhase2)] : []),
@@ -511,7 +506,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
     if (
       modusNeu &&
       !(await fragen(
-        `Modus von „${warOffen ? MODUS_OFFEN_TEXT : MODUS_TEXT[t.modus]}“ auf „${modus === 'offen' ? MODUS_OFFEN_TEXT : MODUS_TEXT[modus]}“ ändern?\nFeste Gruppen-Setzungen der Teilnehmer werden dabei gelöscht.`,
+        `Modus von „${modusName(warOffen ? 'offen' : t.modus)}“ auf „${modusName(modus)}“ ändern?\nFeste Gruppen-Setzungen der Teilnehmer werden dabei gelöscht.`,
         'Ändern'
       ))
     ) {
@@ -764,24 +759,20 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
               </label>
               {/* Erst der Modus: Er entscheidet, ob es eine Turnierart und eine Disziplin gibt
                   (Liga: die Art steht mit dem Modus fest, die Disziplin je Partie) */}
-              <label className="feld l">
+              <label className="feld l" title={modusTooltip(modi)}>
                 <span>Modus</span>
-                {/* Ein Teamvergleich bleibt einer: Teams und Spielplan passen zu keinem anderen Modus */}
                 <select
                   value={modus}
                   disabled={bearbeitet?.modus === 'teamvergleich'}
                   onChange={(e) => setModus(e.target.value as TurnierModus | 'offen')}
                 >
-                  <option value="einzelgruppe">Einzelgruppe (jeder gegen jeden)</option>
-                  <option value="zwei-gruppen">Zwei Gruppen mit Platzierungsduellen</option>
-                  <option value="gruppen-ko">Gruppen mit KO-Runde</option>
-                  <option value="doppel-ko">Doppel-KO (zwei Niederlagen, letzte 4 bzw. 8 im KO)</option>
-                  <option value="offen">{MODUS_OFFEN_TEXT} (nach Teilnehmerzahl)</option>
-                  {!bearbeitet && <option value="liga">Liga-Spieltag (Begegnung)</option>}
-                  {(!bearbeitet || bearbeitet.modus === 'teamvergleich') && (
-                    <option value="teamvergleich">Teamvergleich (Team gegen Team, Mosconi-Format)</option>
-                  )}
+                  {modi.map((m) => (
+                    <option key={m} value={m}>
+                      {modusName(m)}
+                    </option>
+                  ))}
                 </select>
+                {MODUS_ERKLAERUNG[modus] && <small>{MODUS_ERKLAERUNG[modus]}</small>}
               </label>
               {modus !== 'liga' && vorgaben.turnierarten.length > 0 && (
                 <label className="feld" title={artenTooltip(vorgaben)}>
@@ -922,7 +913,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                     : modus === 'doppel-ko'
                       ? 'Race to Gewinnerrunde'
                       : modus === 'offen'
-                        ? 'Race to (Einzelgruppe, Gruppenphase bzw. Gewinnerrunde)'
+                        ? 'Race to (Eine Gruppe, Gruppenphase bzw. Gewinnerrunde)'
                         : 'Race to Gruppenphase'}
                 </span>
                 <input inputMode="numeric" required value={raceTo} onChange={(e) => setRaceTo(e.target.value)} />
