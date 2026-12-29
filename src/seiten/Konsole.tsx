@@ -19,7 +19,7 @@ import {
   ueberwachungsWarnung,
   SICHERUNG_HOECHSTENS_TAGE_TEST
 } from '../mandanten';
-import type { EinladungsErgebnis } from '../mandanten';
+import type { EinladungsErgebnis, HinweisMail } from '../mandanten';
 import { AUFRAEUMEN_ARTEN, datumText, loeschStand } from '../datenpflege';
 import type { AufraeumenArt, AufraeumenZahlen } from '../datenpflege';
 import { exportHerunterladen } from '../vereinExport';
@@ -291,7 +291,7 @@ function KonsoleInhalt() {
   };
 
   // Einladung des Vereins-Administrators ueber die Serverfunktion
-  async function adminEinladen(vereinId: string, adresseMail: string): Promise<{ problem: string } | { ergebnis: EinladungsErgebnis }> {
+  async function adminEinladen(vereinId: string, adresseMail: string): Promise<{ problem: string } | { ergebnis: EinladungsErgebnis; hinweis?: HinweisMail }> {
     const { data, error } = await supabase.functions.invoke('einladung', {
       body: { verein_id: vereinId, email: adresseMail.trim(), rollen: ['vereinsadmin'], weiterleitung: ANWENDUNGSADRESSE }
     });
@@ -309,7 +309,7 @@ function KonsoleInhalt() {
       .eq('benutzer_id', konto.data.id)
       .eq('rolle', 'vereinsadmin');
     if (rolle.error) return { problem: rolle.error.message };
-    return { ergebnis: rolle.data.length > 0 ? 'konto_mit_rolle' : 'konto_ohne_rolle' };
+    return { ergebnis: rolle.data.length > 0 ? 'konto_mit_rolle' : 'konto_ohne_rolle', hinweis: data.hinweis };
   }
 
   async function vereinSpeichern() {
@@ -368,7 +368,7 @@ function KonsoleInhalt() {
       const antwort = await adminEinladen(id, adminMail);
       text += 'problem' in antwort
         ? ` Die Einladung ist gescheitert: ${antwort.problem}`
-        : ` ${einladungText(antwort.ergebnis, adminMail.trim())}`;
+        : ` ${einladungText(antwort.ergebnis, adminMail.trim(), antwort.hinweis)}`;
     }
     setArbeitet(false);
     setName('');
@@ -491,7 +491,7 @@ function KonsoleInhalt() {
     const antwort = await adminEinladen(einladen.id, einladen.email);
     setArbeitet(false);
     if ('problem' in antwort) return zeigeFehler(antwort.problem);
-    const text = einladungText(antwort.ergebnis, einladen.email.trim());
+    const text = einladungText(antwort.ergebnis, einladen.email.trim(), antwort.hinweis);
     if (antwort.ergebnis === 'konto_ohne_rolle') return zeigeFehler(text);
     setEinladen(null);
     erfolg(text);
@@ -611,7 +611,7 @@ function KonsoleInhalt() {
                           autoFocus
                           onChange={(e) => setEinladen({ id: v.id, email: e.target.value })}
                         />
-                        <button type="button" title="Einladung als Vereins-Administrator verschicken. Gibt es zu der Adresse schon ein Konto, bekommt es die Rolle ohne Mail." onClick={() => void einladenAbschicken()} disabled={arbeitet}>
+                        <button type="button" title="Einladung als Vereins-Administrator verschicken. Gibt es zu der Adresse schon ein Konto, bekommt es die Rolle und eine Hinweis-Mail." onClick={() => void einladenAbschicken()} disabled={arbeitet}>
                           Einladen
                         </button>
                         <button type="button" title="Nicht einladen" onClick={() => setEinladen(null)}>
@@ -1053,7 +1053,7 @@ function KonsoleInhalt() {
           <label className="feld l">
             <span>E-Mail des Vereins-Administrators</span>
             <input type="email" value={adminMail} placeholder="optional, z. B. name@verein.de" onChange={(e) => setAdminMail(e.target.value)} />
-            <small>Bekommt beim Anlegen gleich eine Einladung mit Anmeldelink. Gibt es zu der Adresse schon ein Konto, bekommt es nur die Rolle, ohne Mail.</small>
+            <small>Bekommt beim Anlegen gleich eine Einladung mit Anmeldelink. Gibt es zu der Adresse schon ein Konto, bekommt es die Rolle und eine Hinweis-Mail.</small>
           </label>
         </div>
         <label className="ankreuz">

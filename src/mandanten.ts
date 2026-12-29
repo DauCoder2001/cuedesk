@@ -39,16 +39,27 @@ export function homepageLink(text: string): string {
 
 // ---------- Konsole: Ergebnis einer Einladung ----------
 
-// Hat die Adresse schon ein Konto, verschickt die Serverfunktion keine Mail.
+// Hat die Adresse schon ein Konto, verschickt die Serverfunktion keine
+// Einladung, aber eine Hinweis-Mail, wenn das Konto neu in den Verein kommt.
 // Ob die Rolle da ist, sieht die Konsole danach in der Datenbank nach.
 export type EinladungsErgebnis = 'verschickt' | 'konto_mit_rolle' | 'konto_ohne_rolle';
 
-export function einladungText(ergebnis: EinladungsErgebnis, adresse: string): string {
+// Angabe "hinweis" der Serverfunktion (supabase/functions/einladung/hinweis.ts)
+export type HinweisMail = 'verschickt' | 'nicht_noetig' | 'fehler';
+
+export function einladungText(ergebnis: EinladungsErgebnis, adresse: string, hinweis?: HinweisMail): string {
   if (ergebnis === 'verschickt') return `Einladung an ${adresse} verschickt. Kommt nichts an, bitte die Schreibweise prüfen.`;
   const konto = `Zu ${adresse} gibt es schon ein Konto.`;
-  return ergebnis === 'konto_mit_rolle'
-    ? `${konto} Es ist jetzt Vereins-Administrator, eine Mail wurde nicht verschickt.`
-    : `${konto} Es ist aber nicht Vereins-Administrator geworden, und eine Mail wurde nicht verschickt.`;
+  if (ergebnis === 'konto_mit_rolle') {
+    const mail =
+      hinweis === 'verschickt'
+        ? 'eine Mail mit dem Hinweis ist unterwegs.'
+        : hinweis === 'fehler'
+          ? 'die Hinweis-Mail ließ sich aber nicht verschicken. Bitte sag selbst Bescheid.'
+          : 'eine Mail wurde nicht verschickt.';
+    return `${konto} Es ist jetzt Vereins-Administrator, ${mail}`;
+  }
+  return `${konto} Es ist aber nicht Vereins-Administrator geworden, und eine Mail wurde nicht verschickt.`;
 }
 
 // ---------- Konten und Rollen: eingeladen, aber noch nie angemeldet ----------

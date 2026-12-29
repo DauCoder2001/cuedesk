@@ -11,9 +11,18 @@
 // Wer nicht Vereins-Administrator ist, darf nur die Rolle "mitglied" vergeben.
 // Ausnahme: Ein Super-Admin ohne Rolle im Verein setzt dessen
 // Vereins-Administrator ein - und nur diesen (docs/Mandanten.md, Phase 1).
+//
+// Hat die Adresse schon ein Konto, verschickt Supabase keine Einladung. Wer
+// dadurch neu in den Verein kommt, bekommt von hier eine Hinweis-Mail
+// (hinweis.ts). Secrets wie bei "kontakt": SMTP_HOST, SMTP_USER, SMTP_PASS; im
+// Test-Projekt zusaetzlich MAIL_KENNUNG.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import nodemailer from 'npm:nodemailer@6.9.16';
 import { erneuteEinladung } from './erneut.ts';
+import { hinweisMail, hinweisNoetig, kontoVorhandenText, sichereAdresse } from './hinweis.ts';
+import type { HinweisMail } from './hinweis.ts';
 
 const KOPFZEILEN = {
   'Access-Control-Allow-Origin': '*',
@@ -33,6 +42,61 @@ type Anfrage = {
 
 function antwort(inhalt: unknown, status = 200) {
   return new Response(JSON.stringify(inhalt), { status, headers: KOPFZEILEN });
+}
+
+// Rollen, die das Konto zu dieser Adresse im Verein hat (0 auch ohne Konto)
+async function rollenZahl(dienst: SupabaseClient, vereinId: string, email: string): Promise<number> {
+  const { data: konto, error } = await dienst.from('benutzer').select('id').eq('email', email).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!konto) return 0;
+  const { count, error: zaehlFehler } = await dienst
+    .from('benutzer_rollen')
+    .select('rolle', { count: 'exact', head: true })
+    .eq('verein_id', vereinId)
+    .eq('benutzer_id', konto.id);
+  if (zaehlFehler) throw new Error(zaehlFehler.message);
+  return count ?? 0;
+}
+
+// Der Zugang ist zu diesem Zeitpunkt schon vergeben: Ein Fehler hier darf die
+// Einladung nicht scheitern lassen, er steht nur im Protokoll der Funktion.
+async function hinweisSchicken(
+  dienst: SupabaseClient,
+  vereinId: string,
+  email: string,
+  rollenVorher: number,
+  weiterleitung: string | undefined
+): Promise<HinweisMail> {
+  try {
+    if (!hinweisNoetig(rollenVorher, await rollenZahl(dienst, vereinId, email))) return 'nicht_noetig';
+    const host = Deno.env.get('SMTP_HOST');
+    const benutzer = Deno.env.get('SMTP_USER');
+    const passwort = Deno.env.get('SMTP_PASS');
+    if (!host || !benutzer || !passwort) throw new Error('Secrets fuer den Mailversand fehlen');
+    const { data: verein, error } = await dienst.from('vereine').select('name').eq('id', vereinId).single();
+    if (error) throw new Error(error.message);
+    const mail = hinweisMail(verein.name, sichereAdresse(weiterleitung), (Deno.env.get('MAIL_KENNUNG') ?? '').trim());
+    const versand = nodemailer.createTransport({
+      host,
+      port: 465,
+      secure: true,
+      auth: { user: benutzer, pass: passwort },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000
+    });
+    await versand.sendMail({
+      from: { name: mail.absender, address: benutzer },
+      to: email,
+      subject: mail.betreff,
+      text: mail.text,
+      html: mail.html
+    });
+    return 'verschickt';
+  } catch (e) {
+    console.error('Hinweis-Mail:', (e as Error).message);
+    return 'fehler';
+  }
 }
 
 Deno.serve(async (anfrage) => {
@@ -96,11 +160,18 @@ Deno.serve(async (anfrage) => {
     personId = person.id;
   }
 
+  // Vor dem Anlegen zaehlen: Der Trigger vergibt die Rollen sofort
+  const alsDienst = createClient(url, dienstSchluessel);
+  let rollenVorher: number;
+  try {
+    rollenVorher = await rollenZahl(alsDienst, daten.verein_id, email);
+  } catch (e) {
+    return antwort({ fehler: (e as Error).message }, 400);
+  }
+
   const { error: einladungsFehler } = await alsBenutzer
     .from('einladungen')
     .insert({ verein_id: daten.verein_id, email, rollen, person_id: personId });
-
-  const alsDienst = createClient(url, dienstSchluessel);
 
   if (einladungsFehler) {
     if (!einladungsFehler.message.includes('duplicate key')) {
@@ -145,10 +216,8 @@ Deno.serve(async (anfrage) => {
   if (mailFehler) {
     const text = mailFehler.message.toLowerCase();
     if (text.includes('already') || text.includes('registered')) {
-      return antwort({
-        stand: 'konto_vorhanden',
-        meldung: 'Zu dieser Adresse gibt es schon ein Konto. Die Rollen sind zugeordnet, eine Mail wurde nicht verschickt.'
-      });
+      const hinweis = await hinweisSchicken(alsDienst, daten.verein_id, email, rollenVorher, daten.weiterleitung);
+      return antwort({ stand: 'konto_vorhanden', hinweis, meldung: kontoVorhandenText(hinweis) });
     }
     return antwort({ fehler: mailFehler.message }, 400);
   }

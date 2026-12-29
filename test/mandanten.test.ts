@@ -38,6 +38,13 @@ describe('Konsole: Ergebnis einer Einladung', () => {
       'Zu a@b.de gibt es schon ein Konto. Es ist jetzt Vereins-Administrator, eine Mail wurde nicht verschickt.'
     );
   });
+  test('Konto vorhanden: Hinweis-Mail unterwegs oder gescheitert', () => {
+    expect(einladungText('konto_mit_rolle', 'a@b.de', 'verschickt')).toBe(
+      'Zu a@b.de gibt es schon ein Konto. Es ist jetzt Vereins-Administrator, eine Mail mit dem Hinweis ist unterwegs.'
+    );
+    expect(einladungText('konto_mit_rolle', 'a@b.de', 'fehler')).toContain('Bitte sag selbst Bescheid.');
+    expect(einladungText('konto_mit_rolle', 'a@b.de', 'nicht_noetig')).toContain('nicht verschickt');
+  });
   test('Konto vorhanden, Rolle nicht vergeben', () => {
     expect(einladungText('konto_ohne_rolle', 'a@b.de')).toBe(
       'Zu a@b.de gibt es schon ein Konto. Es ist aber nicht Vereins-Administrator geworden, und eine Mail wurde nicht verschickt.'

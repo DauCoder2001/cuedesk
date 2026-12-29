@@ -26,7 +26,7 @@ Das **Schutzwort** schützt Dinge, die nicht jeder am Tablet auslösen soll, etw
 
 Ein **Spieler** braucht kein Konto; ein **Konto** ist der Zugang einer Person zu CueDesk, und die **Rollen** sagen, was dieses Konto in eurem Verein darf.
 
-1. Unter **Einladen** E-Mail-Adresse, Vorname und Nachname eintragen, Rollen wählen und die Einladung schicken. Die Person bekommt eine Mail mit einem Link und klickt dort auf **Einladung annehmen**. Manche Mailfilter halten die Mail bis zu einer Viertelstunde zurück. Hat sie schon ein CueDesk-Konto, bekommt sie die Rollen sofort und **keine Mail**. Das gilt auch, wenn sie hier früher schon einmal eingeladen war.
+1. Unter **Einladen** E-Mail-Adresse, Vorname und Nachname eintragen, Rollen wählen und die Einladung schicken. Die Person bekommt eine Mail mit einem Link und klickt dort auf **Einladung annehmen**. Manche Mailfilter halten die Mail bis zu einer Viertelstunde zurück. Hat sie schon ein CueDesk-Konto, bekommt sie die Rollen sofort und statt der Einladung eine kurze **Hinweis-Mail**. Hatte sie in eurem Verein schon Zugang, geht keine Mail hinaus; die Meldung sagt das dazu.
    Solange sie sich nicht angemeldet hat, steht in der Liste **eingeladen am** mit Datum, nach drei Tagen orange hinterlegt. CueDesk erfährt nicht, ob die Mail ankam: Prüfe dann die Schreibweise der Adresse. War sie falsch, **Zugang entziehen** und die richtige Adresse einladen.
 2. Die Rollen:
    - **Lesezugang**: sieht Live, Zuschauen und Chat, Ranglisten, Auswertung und Archiv und die eigene Statistik.

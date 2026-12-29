@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.37.0 – 29.12.2026
+
+- **Einladen, Konto schon vorhanden**: Wer schon ein CueDesk-Konto hat und neu in einen Verein kommt, bekommt jetzt eine kurze Hinweis-Mail mit dem Vereinsnamen und einem Link zu CueDesk. Bisher erfuhr die Person nichts davon.
+- Hatte das Konto im Verein schon Zugang, geht keine Mail hinaus. Die Meldung nach dem Einladen sagt, ob eine Mail unterwegs ist, auch in der Konsole.
+- Datenschutzerklärung: Die Hinweis-Mail ist ergänzt.
+
 ## 0.36.0 – 29.12.2026
 
 - **Links aus Mails**: Einladung und Anmeldelink können jetzt auf CueDesk selbst zeigen statt auf eine Adresse von Supabase, die mancher Mailfilter erst einmal zurückhält. Dort bestätigt man mit **Einladung annehmen** oder **Anmelden**. Ein Mailfilter, der Links vorab öffnet, verbraucht den Link so nicht mehr.
