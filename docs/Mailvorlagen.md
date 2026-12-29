@@ -7,7 +7,7 @@ doppelten geschweiften Klammern setzt Supabase selbst ein:
 - `{{ .RedirectTo }}`: die Adresse von CueDesk, aus der die Mail angefordert
   wurde (Testfassung oder app.cuedesk.de)
 - `{{ .TokenHash }}`: der Einmalcode für den Link
-- `{{ .ConfirmationURL }}`: Link über supabase.co, nur noch beim Adresswechsel
+- `{{ .ConfirmationURL }}`: Link über supabase.co, seit 0.36.0 nicht mehr benutzt
 - `{{ .Token }}`: der Zahlencode (Länge unter Authentication → Providers → Email einstellbar)
 
 In das Feld „Subject“ kommt nur der Text des Betreffs, in das Feld für den
@@ -15,7 +15,7 @@ Inhalt nur der HTML-Block, ohne die Zeilen mit den drei Backticks.
 
 ## Links zeigen auf CueDesk (ab 0.36.0)
 
-Einladung und Anmeldelink führen auf CueDesk selbst, eingelöst wird erst mit dem
+Einladung, Anmeldelink und Adresswechsel führen auf CueDesk selbst, eingelöst wird erst mit dem
 Knopf auf der Seite. Gründe: Mailfilter halten die unbekannte Adresse von
 supabase.co zurück (NoSpamProxy/32Guards, 29.12.2026), und Filter, die Links
 vorab öffnen, verbrauchen sonst den Einmalcode.
@@ -91,10 +91,8 @@ Bei eingeschaltetem **Secure email change** (Authentication → Sign In / Provid
 Adresse, jede mit ihrem eigenen Link. Der Text passt deshalb für beide.
 `{{ .Email }}` ist die bisherige, `{{ .NewEmail }}` die neue Adresse.
 
-**Noch der alte Link:** Die Supabase-Anleitung nennt `{{ .RedirectTo }}` für den
-Adresswechsel nicht. Erst im Test-Projekt mit diesem Linkziel erproben, dann
-hier und in der Produktion umstellen:
-`{{ .RedirectTo }}?bestaetigen={{ .TokenHash }}&art=email_change`
+Die Supabase-Anleitung nennt `{{ .RedirectTo }}` für den Adresswechsel nicht, es
+funktioniert aber: am 29.12.2026 auf app.cuedesk.de mit beiden Mails erprobt.
 
 **Betreff:** `CueDesk: Neue E-Mail-Adresse bestätigen`
 
@@ -102,7 +100,7 @@ hier und in der Produktion umstellen:
 <h2>Neue E-Mail-Adresse für CueDesk</h2>
 <p>Für das CueDesk-Konto <strong>{{ .Email }}</strong> wurde ein Wechsel auf die Adresse <strong>{{ .NewEmail }}</strong> angefordert.</p>
 <p>Bitte bestätige den Wechsel mit einem Klick auf den Link:</p>
-<p><a href="{{ .ConfirmationURL }}">Wechsel bestätigen</a></p>
+<p><a href="{{ .RedirectTo }}?bestaetigen={{ .TokenHash }}&art=email_change">Wechsel bestätigen</a></p>
 <p>Je eine solche Mail geht an die bisherige und an die neue Adresse. Die neue Adresse gilt erst, wenn in beiden Mails der Link geklickt wurde. Bis dahin meldest du dich weiter mit der bisherigen Adresse an.</p>
 <p style="color:#666;font-size:13px">Du hast keinen Wechsel angefordert? Dann klicke den Link nicht an. Die Adresse bleibt, wie sie ist. Sag am besten deinem Verein Bescheid, vielleicht war jemand anderes mit deinem Konto angemeldet, zum Beispiel an einem Vereins-PC.</p>
 ```
