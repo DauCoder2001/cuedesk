@@ -157,6 +157,15 @@ export function istVerbindungsfehler(text: string | null | undefined): boolean {
   return /Failed to fetch|NetworkError|Load failed|Network request failed/i.test(text ?? '');
 }
 
+// Auf der Anmeldeseite hilft Neuladen nicht: Sie ist schon geladen, nur die
+// Anfragen kommen nicht durch (kein Netz, Werbeblocker, Schutz im Browser).
+export const ANMELDUNG_OHNE_VERBINDUNG =
+  'Keine Verbindung zum Server. Bitte die Internetverbindung prüfen. Klappt es in einem anderen Browser, blockiert hier eine Erweiterung oder der Schutz vor Aktivitätenverfolgung.';
+
+export function anmeldeFehlerText(text: string): string {
+  return istVerbindungsfehler(text) ? ANMELDUNG_OHNE_VERBINDUNG : text;
+}
+
 export function fehlerText(text: string): string {
   return istVerbindungsfehler(text) ? 'Keine Verbindung zum Server. Bitte die Seite neu laden.' : text;
 }

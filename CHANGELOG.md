@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.34.3 – 29.12.2026
+
+- **Anmeldung**: Erreicht der Browser den Server nicht, steht dort jetzt eine verständliche Meldung auf Deutsch statt „NetworkError when attempting to fetch resource.“, mit Hinweis auf Erweiterungen und den Schutz vor Aktivitätenverfolgung.
+- Behoben: Fehlte die Verbindung beim Prüfen des Zahlencodes, hieß es fälschlich „Der Code stimmt nicht oder ist abgelaufen.“
+
 ## 0.34.2 – 29.12.2026
 
 - **Konten und Rollen, Konsole**: Behoben: Wer im Verein schon einmal eingeladen war, bekam bei einer erneuten Einladung die gewählten Rollen nicht. Jetzt werden sie vergeben, auch wenn der Zugang zwischendurch entzogen war.

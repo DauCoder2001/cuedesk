@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { supabase } from '../supabase';
 import { ANWENDUNGSADRESSE } from '../adresse';
+import { ANMELDUNG_OHNE_VERBINDUNG, anmeldeFehlerText, istVerbindungsfehler } from '../mandanten';
 
 // Anmeldung per E-Mail oder wahlweise mit Passwort (festgelegt unter "Mein
 // Konto"). Die Mail enthaelt einen Link und einen Zahlencode
@@ -63,7 +64,7 @@ export default function Anmeldung() {
       setFehler(
         error.message.toLowerCase().includes('invalid login credentials')
           ? 'E-Mail oder Passwort stimmt nicht. Noch kein Passwort oder vergessen? Melde dich mit dem Anmeldelink an und lege es unter „Mein Konto“ fest.'
-          : error.message
+          : anmeldeFehlerText(error.message)
       );
     }
     // Bei Erfolg schaltet die Anwendung von selbst auf die Vereinsansicht um.
@@ -87,7 +88,7 @@ export default function Anmeldung() {
       setFehler(
         error.message.toLowerCase().includes('signups not allowed')
           ? 'Zu dieser Adresse gibt es kein Konto. Wende dich an den Vereins-Administrator.'
-          : error.message
+          : anmeldeFehlerText(error.message)
       );
       return;
     }
@@ -110,7 +111,7 @@ export default function Anmeldung() {
     });
     if (error) {
       setZustand('gesendet');
-      setFehler('Der Code stimmt nicht oder ist abgelaufen.');
+      setFehler(istVerbindungsfehler(error.message) ? ANMELDUNG_OHNE_VERBINDUNG : 'Der Code stimmt nicht oder ist abgelaufen.');
       return;
     }
     // Bei Erfolg schaltet die Anwendung von selbst auf die Vereinsansicht um.

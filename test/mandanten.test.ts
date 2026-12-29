@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   adresseAusName,
   aenderungText,
+  anmeldeFehlerText,
   einladungText,
   fehlerText,
   groesseText,
@@ -129,5 +130,10 @@ describe('Konsole: Warnungen', () => {
     expect(fehlerText('TypeError: Failed to fetch')).toBe('Keine Verbindung zum Server. Bitte die Seite neu laden.');
     expect(fehlerText('TypeError: Load failed')).toBe('Keine Verbindung zum Server. Bitte die Seite neu laden.');
     expect(fehlerText('permission denied')).toBe('permission denied');
+  });
+  test('Anmeldeseite nennt den Browser als mögliche Ursache', () => {
+    expect(anmeldeFehlerText('NetworkError when attempting to fetch resource.')).toContain('blockiert hier eine Erweiterung');
+    expect(anmeldeFehlerText('Failed to fetch')).toContain('Keine Verbindung zum Server.');
+    expect(anmeldeFehlerText('Email rate limit exceeded')).toBe('Email rate limit exceeded');
   });
 });
