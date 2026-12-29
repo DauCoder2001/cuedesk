@@ -23,7 +23,7 @@ Die Konsole öffnet sich nur mit einem sechsstelligen Code aus einer Authenticat
 ## Verein anlegen
 
 1. Unter **Neuer Verein** Name, Kurzname und Web-Adresse eintragen; **Test-Verein** markiert einen Test-Verein.
-2. Steht die **E-Mail des Vereins-Administrators** schon fest, gleich eintragen: Der Knopf heißt dann **Verein anlegen und einladen**, und der Vereins-Administrator bekommt sofort einen Anmeldelink. Sonst später unter **Vereine** bei der neuen Zeile **Admin einladen** klicken.
+2. Steht die **E-Mail des Vereins-Administrators** schon fest, gleich eintragen: Der Knopf heißt dann **Verein anlegen und einladen**, und der Vereins-Administrator bekommt sofort einen Anmeldelink. Sonst später unter **Vereine** bei der neuen Zeile **Admin einladen** klicken. Gibt es zu der Adresse schon ein CueDesk-Konto, bekommt es nur die Rolle und **keine Mail**; die Meldung sagt das dazu.
 3. Beim ersten Aufruf stimmt der Vereins-Administrator den Nutzungsbedingungen und dem Vertrag zur Auftragsverarbeitung zu. Die Spalte **Verträge** zeigt „✓ Fassung 1“ oder „offen“.
 
 ## Vereine verwalten

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   adresseAusName,
   aenderungText,
+  einladungText,
   fehlerText,
   groesseText,
   homepageLink,
@@ -21,6 +22,20 @@ describe('Web-Adresse und Homepage', () => {
     expect(homepageLink('www.pbc-bassum.de')).toBe('https://www.pbc-bassum.de');
     expect(homepageLink('http://alt.de')).toBe('http://alt.de');
     expect(homepageLink('  ')).toBe('');
+  });
+});
+
+describe('Konsole: Ergebnis einer Einladung', () => {
+  test('nur ohne Konto heißt es „verschickt“', () => {
+    expect(einladungText('verschickt', 'a@b.de')).toBe('Einladung an a@b.de verschickt.');
+  });
+  test('Konto vorhanden: Rolle ja, Mail nein', () => {
+    expect(einladungText('konto_mit_rolle', 'a@b.de')).toBe(
+      'Zu a@b.de gibt es schon ein Konto. Es ist jetzt Vereins-Administrator, eine Mail wurde nicht verschickt.'
+    );
+  });
+  test('Konto vorhanden, Rolle nicht vergeben', () => {
+    expect(einladungText('konto_ohne_rolle', 'a@b.de')).toContain('nicht Vereins-Administrator');
   });
 });
 

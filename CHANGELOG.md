@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.34.1 – 29.12.2026
+
+- **Konsole, Admin einladen**: Behoben: Gab es zu der Adresse schon ein Konto, meldete die Konsole „Einladung verschickt“, obwohl keine Mail hinausging. Jetzt steht dort, dass es das Konto schon gibt und ob es Vereins-Administrator geworden ist.
+- Scheitert eine Einladung, nennt die Konsole den Grund des Servers.
+
 ## 0.34.0 – 29.12.2026
 
 - **Zuschauen, Chat**: Eine rote Zahl am Reiter zählt nur noch die ungelesenen Nachrichten der anderen, nicht mehr alle Beiträge.
