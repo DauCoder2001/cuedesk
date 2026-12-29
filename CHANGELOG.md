@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.34.2 – 29.12.2026
+
+- **Konten und Rollen, Konsole**: Behoben: Wer im Verein schon einmal eingeladen war, bekam bei einer erneuten Einladung die gewählten Rollen nicht. Jetzt werden sie vergeben, auch wenn der Zugang zwischendurch entzogen war.
+- Gibt es zu der Adresse schon ein Konto, steht unter „Konten und Rollen“ jetzt dabei, dass keine Mail verschickt wurde.
+
 ## 0.34.1 – 29.12.2026
 
 - **Konsole, Admin einladen**: Behoben: Gab es zu der Adresse schon ein Konto, meldete die Konsole „Einladung verschickt“, obwohl keine Mail hinausging. Jetzt steht dort, dass es das Konto schon gibt und ob es Vereins-Administrator geworden ist.

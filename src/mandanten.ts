@@ -40,8 +40,7 @@ export function homepageLink(text: string): string {
 // ---------- Konsole: Ergebnis einer Einladung ----------
 
 // Hat die Adresse schon ein Konto, verschickt die Serverfunktion keine Mail.
-// Die Rolle fehlt dann, wenn es im Verein schon eine fruehere Einladung an die
-// Adresse gab (je Verein und Adresse gibt es nur eine).
+// Ob die Rolle da ist, sieht die Konsole danach in der Datenbank nach.
 export type EinladungsErgebnis = 'verschickt' | 'konto_mit_rolle' | 'konto_ohne_rolle';
 
 export function einladungText(ergebnis: EinladungsErgebnis, adresse: string): string {
@@ -49,7 +48,7 @@ export function einladungText(ergebnis: EinladungsErgebnis, adresse: string): st
   const konto = `Zu ${adresse} gibt es schon ein Konto.`;
   return ergebnis === 'konto_mit_rolle'
     ? `${konto} Es ist jetzt Vereins-Administrator, eine Mail wurde nicht verschickt.`
-    : `${konto} Es wurde nicht Vereins-Administrator und bekam keine Mail, weil es in diesem Verein schon einmal eingeladen war.`;
+    : `${konto} Es ist aber nicht Vereins-Administrator geworden, und eine Mail wurde nicht verschickt.`;
 }
 
 // ---------- Konsole: Zustand von Sicherung und Rating ----------

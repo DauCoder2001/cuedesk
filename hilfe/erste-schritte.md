@@ -26,7 +26,7 @@ Das **Schutzwort** schützt Dinge, die nicht jeder am Tablet auslösen soll, etw
 
 Ein **Spieler** braucht kein Konto; ein **Konto** ist der Zugang einer Person zu CueDesk, und die **Rollen** sagen, was dieses Konto in eurem Verein darf.
 
-1. Unter **Einladen** E-Mail-Adresse, Vorname und Nachname eintragen, Rollen wählen und die Einladung schicken. Die Person bekommt einen Anmeldelink.
+1. Unter **Einladen** E-Mail-Adresse, Vorname und Nachname eintragen, Rollen wählen und die Einladung schicken. Die Person bekommt einen Anmeldelink. Hat sie schon ein CueDesk-Konto, bekommt sie die Rollen sofort und **keine Mail**. Das gilt auch, wenn sie hier früher schon einmal eingeladen war.
 2. Die Rollen:
    - **Lesezugang**: sieht Live, Zuschauen und Chat, Ranglisten, Auswertung und Archiv und die eigene Statistik.
    - **Turnierleiter**: legt Turniere an und führt sie durch, koppelt Tablets.

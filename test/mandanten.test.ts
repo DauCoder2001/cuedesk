@@ -35,7 +35,9 @@ describe('Konsole: Ergebnis einer Einladung', () => {
     );
   });
   test('Konto vorhanden, Rolle nicht vergeben', () => {
-    expect(einladungText('konto_ohne_rolle', 'a@b.de')).toContain('nicht Vereins-Administrator');
+    expect(einladungText('konto_ohne_rolle', 'a@b.de')).toBe(
+      'Zu a@b.de gibt es schon ein Konto. Es ist aber nicht Vereins-Administrator geworden, und eine Mail wurde nicht verschickt.'
+    );
   });
 });
 

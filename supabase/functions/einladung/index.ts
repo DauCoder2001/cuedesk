@@ -13,6 +13,7 @@
 // Vereins-Administrator ein - und nur diesen (docs/Mandanten.md, Phase 1).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import { erneuteEinladung } from './erneut.ts';
 
 const KOPFZEILEN = {
   'Access-Control-Allow-Origin': '*',
@@ -99,11 +100,44 @@ Deno.serve(async (anfrage) => {
     .from('einladungen')
     .insert({ verein_id: daten.verein_id, email, rollen, person_id: personId });
 
-  if (einladungsFehler && !einladungsFehler.message.includes('duplicate key')) {
-    return antwort({ fehler: einladungsFehler.message }, 400);
+  const alsDienst = createClient(url, dienstSchluessel);
+
+  if (einladungsFehler) {
+    if (!einladungsFehler.message.includes('duplicate key')) {
+      return antwort({ fehler: einladungsFehler.message }, 400);
+    }
+    // Schon einmal eingeladen: die alte Einladung in einem Schritt aendern. Das
+    // Recht dazu und die Rollen sind oben geprueft; der Dienstschluessel ist
+    // noetig, weil Sportwarte Einladungen anlegen, aber nicht aendern duerfen.
+    const { data: alt, error: altFehler } = await alsDienst
+      .from('einladungen')
+      .select('id, rollen, person_id, angenommen_am')
+      .eq('verein_id', daten.verein_id)
+      .eq('email', email)
+      .single();
+    if (altFehler) return antwort({ fehler: altFehler.message }, 400);
+    const { error: aendernFehler } = await alsDienst
+      .from('einladungen')
+      .update({ ...erneuteEinladung(alt, rollen, personId), angenommen_am: null, erstellt_am: new Date().toISOString() })
+      .eq('id', alt.id);
+    if (aendernFehler) return antwort({ fehler: aendernFehler.message }, 400);
+
+    // Beim Anlegen vergibt ein Trigger die Rollen, beim Aendern nicht
+    const { data: vorhanden, error: kontoFehler } = await alsDienst
+      .from('benutzer')
+      .select('id')
+      .eq('email', email)
+      .maybeSingle();
+    if (kontoFehler) return antwort({ fehler: kontoFehler.message }, 400);
+    if (vorhanden) {
+      const { error: rollenFehler } = await alsDienst.rpc('einladungen_uebernehmen', {
+        p_benutzer: vorhanden.id,
+        p_email: email
+      });
+      if (rollenFehler) return antwort({ fehler: rollenFehler.message }, 400);
+    }
   }
 
-  const alsDienst = createClient(url, dienstSchluessel);
   const { error: mailFehler } = await alsDienst.auth.admin.inviteUserByEmail(email, {
     redirectTo: daten.weiterleitung
   });
@@ -113,7 +147,7 @@ Deno.serve(async (anfrage) => {
     if (text.includes('already') || text.includes('registered')) {
       return antwort({
         stand: 'konto_vorhanden',
-        meldung: 'Zu dieser Adresse gibt es bereits ein Konto. Rollen und Person sind zugeordnet.'
+        meldung: 'Zu dieser Adresse gibt es schon ein Konto. Die Rollen sind zugeordnet, eine Mail wurde nicht verschickt.'
       });
     }
     return antwort({ fehler: mailFehler.message }, 400);
