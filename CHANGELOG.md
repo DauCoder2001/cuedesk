@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.35.0 – 29.12.2026
+
+- **Konten und Rollen**: Bei Konten, die sich noch nie angemeldet haben, steht jetzt „eingeladen am“ mit Datum. Nach drei Tagen ohne Anmeldung ist die Marke orange hinterlegt, der Tooltip sagt, was zu prüfen ist.
+- Nach dem Einladen nennt die Meldung die Adresse und erinnert an die Schreibweise, auch in der Konsole. CueDesk erfährt nicht, ob eine Mail wirklich ankommt.
+
 ## 0.34.3 – 29.12.2026
 
 - **Anmeldung**: Erreicht der Browser den Server nicht, steht dort jetzt eine verständliche Meldung auf Deutsch statt „NetworkError when attempting to fetch resource.“, mit Hinweis auf Erweiterungen und den Schutz vor Aktivitätenverfolgung.

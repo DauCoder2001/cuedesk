@@ -44,11 +44,32 @@ export function homepageLink(text: string): string {
 export type EinladungsErgebnis = 'verschickt' | 'konto_mit_rolle' | 'konto_ohne_rolle';
 
 export function einladungText(ergebnis: EinladungsErgebnis, adresse: string): string {
-  if (ergebnis === 'verschickt') return `Einladung an ${adresse} verschickt.`;
+  if (ergebnis === 'verschickt') return `Einladung an ${adresse} verschickt. Kommt nichts an, bitte die Schreibweise prüfen.`;
   const konto = `Zu ${adresse} gibt es schon ein Konto.`;
   return ergebnis === 'konto_mit_rolle'
     ? `${konto} Es ist jetzt Vereins-Administrator, eine Mail wurde nicht verschickt.`
     : `${konto} Es ist aber nicht Vereins-Administrator geworden, und eine Mail wurde nicht verschickt.`;
+}
+
+// ---------- Konten und Rollen: eingeladen, aber noch nie angemeldet ----------
+
+// CueDesk erfaehrt nicht, ob eine Mail ankam (Unzustellbar-Meldungen gehen ans
+// Absender-Postfach). Nach drei Tagen ohne Anmeldung faellt das Konto deshalb auf.
+export const EINLADUNG_WARNUNG_TAGE = 3;
+
+export function einladungsMarke(eingeladenAm: string | null, jetzt: Date = new Date()): { text: string; warnung: boolean; tipp: string } {
+  if (!eingeladenAm) return { text: 'eingeladen', warnung: false, tipp: 'Hat sich noch nie angemeldet.' };
+  const am = new Date(eingeladenAm);
+  const tag = am.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  const datum = am.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const warnung = jetzt.getTime() - am.getTime() >= EINLADUNG_WARNUNG_TAGE * TAG_MS;
+  return {
+    text: `eingeladen am ${tag}`,
+    warnung,
+    tipp: warnung
+      ? `Eingeladen am ${datum}, seitdem nicht angemeldet. Stimmt die Schreibweise der Adresse? Sonst nachfragen oder den Link erneut schicken.`
+      : `Eingeladen am ${datum}, noch nicht angemeldet.`
+  };
 }
 
 // ---------- Konsole: Zustand von Sicherung und Rating ----------

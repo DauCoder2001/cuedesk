@@ -4,6 +4,7 @@ import {
   aenderungText,
   anmeldeFehlerText,
   einladungText,
+  einladungsMarke,
   fehlerText,
   groesseText,
   homepageLink,
@@ -28,7 +29,9 @@ describe('Web-Adresse und Homepage', () => {
 
 describe('Konsole: Ergebnis einer Einladung', () => {
   test('nur ohne Konto heißt es „verschickt“', () => {
-    expect(einladungText('verschickt', 'a@b.de')).toBe('Einladung an a@b.de verschickt.');
+    expect(einladungText('verschickt', 'a@b.de')).toBe(
+      'Einladung an a@b.de verschickt. Kommt nichts an, bitte die Schreibweise prüfen.'
+    );
   });
   test('Konto vorhanden: Rolle ja, Mail nein', () => {
     expect(einladungText('konto_mit_rolle', 'a@b.de')).toBe(
@@ -39,6 +42,24 @@ describe('Konsole: Ergebnis einer Einladung', () => {
     expect(einladungText('konto_ohne_rolle', 'a@b.de')).toBe(
       'Zu a@b.de gibt es schon ein Konto. Es ist aber nicht Vereins-Administrator geworden, und eine Mail wurde nicht verschickt.'
     );
+  });
+});
+
+describe('Marke „eingeladen am“', () => {
+  const am = '2026-12-29T11:13:45Z';
+  test('in den ersten drei Tagen ohne Warnung', () => {
+    const m = einladungsMarke(am, new Date('2027-01-01T11:13:44Z'));
+    expect(m.text).toBe('eingeladen am 29.12.');
+    expect(m.warnung).toBe(false);
+  });
+  test('ab drei Tagen Warnung mit Hinweis auf die Schreibweise', () => {
+    const m = einladungsMarke(am, new Date('2027-01-01T11:13:45Z'));
+    expect(m.warnung).toBe(true);
+    expect(m.tipp).toContain('29.12.2026');
+    expect(m.tipp).toContain('Schreibweise');
+  });
+  test('ohne Einladung nur „eingeladen“', () => {
+    expect(einladungsMarke(null)).toMatchObject({ text: 'eingeladen', warnung: false });
   });
 });
 

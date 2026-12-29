@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../supabase';
 import { ANWENDUNGSADRESSE } from '../adresse';
 import { funktionsFehlerText } from '../funktionsfehler';
+import { einladungText, einladungsMarke } from '../mandanten';
 import { useSitzung } from '../sitzung';
 import { Pflichthinweis, usePflicht } from '../pflicht';
 import { useUngespeichert } from '../ungespeichert';
@@ -13,12 +14,22 @@ type Konto = Benutzer & {
   rollen: Rolle[];
   person_id: string | null;
   darf_einladen: boolean;
+  eingeladen_am: string | null;
 };
 
 const STATUS_NAME: Record<string, string> = { mitglied: 'Mitglied', gast: 'Gast', ausgetreten: 'Ausgetreten' };
 // Spieler in den Auswahllisten mit Status, damit Gast und Ausgetreten auffallen
 // Wie auf der Seite Spieler: "Vorname Nachname", nach Vorname sortiert
 const spielerText = (p: Person) => `${personName(p)} · ${STATUS_NAME[p.status] ?? p.status}`;
+
+function EingeladenMarke({ am }: { am: string | null }) {
+  const marke = einladungsMarke(am);
+  return (
+    <span className={marke.warnung ? 'marke warnmarke' : 'marke'} title={marke.tipp}>
+      {marke.text}
+    </span>
+  );
+}
 
 // Seite "Konten und Rollen". "start": Konto, das gleich geoeffnet wird
 // (Sprung von der Spielerseite).
@@ -60,11 +71,12 @@ export default function BenutzerRollen({ start = null }: { start?: string | null
 
   async function laden() {
     if (!verein) return;
-    const [rollenAntwort, personenAntwort, rechteAntwort, verknuepfungAntwort] = await Promise.all([
+    const [rollenAntwort, personenAntwort, rechteAntwort, verknuepfungAntwort, einladungenAntwort] = await Promise.all([
       supabase.from('benutzer_rollen').select('benutzer_id, rolle').eq('verein_id', verein.id),
       supabase.from('personen').select('*').eq('verein_id', verein.id).order('vorname').order('nachname'),
       supabase.from('benutzer_rechte').select('*').eq('verein_id', verein.id),
-      supabase.from('benutzer_personen').select('benutzer_id, person_id').eq('verein_id', verein.id)
+      supabase.from('benutzer_personen').select('benutzer_id, person_id').eq('verein_id', verein.id),
+      supabase.from('einladungen').select('email, erstellt_am').eq('verein_id', verein.id)
     ]);
 
     if (rollenAntwort.error) {
@@ -87,7 +99,9 @@ export default function BenutzerRollen({ start = null }: { start?: string | null
         null,
       darf_einladen:
         (rechteAntwort.data ?? []).find((zeile) => zeile.benutzer_id === konto.id)?.darf_einladen ??
-        false
+        false,
+      eingeladen_am:
+        (einladungenAntwort.data ?? []).find((zeile) => zeile.email === konto.email?.toLowerCase())?.erstellt_am ?? null
     }));
 
     liste.sort((a, b) => (a.anzeigename ?? a.email ?? '').localeCompare(b.anzeigename ?? b.email ?? ''));
@@ -206,7 +220,7 @@ export default function BenutzerRollen({ start = null }: { start?: string | null
       setFehler(data.fehler);
       return;
     }
-    setMeldung(data?.meldung ?? 'Einladung verschickt.');
+    setMeldung(data?.stand === 'konto_vorhanden' ? data.meldung : einladungText('verschickt', adresse));
     setEmail('');
     setNeuVorname('');
     setNeuNachname('');
@@ -248,8 +262,8 @@ export default function BenutzerRollen({ start = null }: { start?: string | null
                 <span className="name">
                   {eintrag.anzeigename ?? eintrag.email}
                   <small>{rollenText(eintrag.rollen)}</small>
+                  {!eintrag.angemeldet_am && <EingeladenMarke am={eintrag.eingeladen_am} />}
                 </span>
-                {!eintrag.angemeldet_am && <span className="marke">eingeladen</span>}
               </button>
             </li>
           ))}
