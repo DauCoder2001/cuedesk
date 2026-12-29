@@ -8,7 +8,7 @@ Mit deinem Konto verfolgst du die Spiele deines Vereins, auch auf dem Handy, sie
 
 ## Anmelden
 
-- Auf der Anmeldeseite deine E-Mail-Adresse eintragen und **Anmeldelink schicken**. Du bekommst einen Link und einen Zahlencode per E-Mail. Steht dort **Keine Verbindung zum Server**, obwohl das Internet geht, blockiert meist eine Browser-Erweiterung oder der Schutz vor Aktivitätenverfolgung: für CueDesk ausschalten oder einen anderen Browser nehmen.
+- Auf der Anmeldeseite deine E-Mail-Adresse eintragen und **Anmeldelink schicken**. Du bekommst einen Link und einen Zahlencode per E-Mail. Der Link öffnet CueDesk, dort auf **Anmelden** klicken. Kommt die Mail nicht gleich, warte eine Viertelstunde: Manche Mailfilter halten sie so lange zurück. Steht auf der Anmeldeseite **Keine Verbindung zum Server**, obwohl das Internet geht, blockiert meist eine Browser-Erweiterung oder der Schutz vor Aktivitätenverfolgung: für CueDesk ausschalten oder einen anderen Browser nehmen.
 - Wer möchte, legt sich unter **Mein Konto** ein Passwort fest und meldet sich künftig mit **Mit Passwort anmelden** an. **Mein Konto** öffnest du nach der Anmeldung mit einem Klick auf deinen Namen oben rechts; ist noch kein Name hinterlegt, steht dort deine E-Mail-Adresse.
 - Ein Konto gibt es nur auf Einladung deines Vereins.
 - Tipp: CueDesk im Browser über **Teilen** → **Zum Home-Bildschirm** ablegen, dann startet es mit eigenem Icon wie eine App. Dort meldest du dich mit Passwort oder dem Zahlencode aus der Mail an; der Link in der Mail öffnet den normalen Browser.
@@ -42,7 +42,7 @@ Hat die Turnierleitung eine Ausschreibung mit Anmeldung geöffnet, steht das Tur
 
 Ein Klick auf deinen Namen oben rechts öffnet **Mein Konto**:
 
-- **E-Mail-Adresse ändern**: neue Adresse eintragen und **Bestätigungsmails schicken**. Je eine Mail geht an die bisherige und an die neue Adresse; erst wenn du in beiden den Link geklickt hast, gilt die neue. Bis dahin meldest du dich mit der bisherigen an. Kommst du an die bisherige Adresse nicht mehr heran, hilft der Vereins-Administrator.
+- **E-Mail-Adresse ändern**: neue Adresse eintragen und **Bestätigungsmails schicken**. Je eine Mail geht an die bisherige und an die neue Adresse; erst wenn du den Wechsel aus beiden bestätigt hast, gilt die neue. Bis dahin meldest du dich mit der bisherigen an. Kommst du an die bisherige Adresse nicht mehr heran, hilft der Vereins-Administrator.
 - **Passwort festlegen oder ändern**: Code an deine E-Mail schicken lassen, **Code aus der Mail** und **Neues Passwort** eintragen. Der Cursor steht danach gleich im Code-Feld; sind alle Felder ausgefüllt, wird **Passwort speichern** grün.
 - **Trainings-PIN**: 4 Ziffern, mit denen du dich am Tablet unter **Training** anmeldest (siehe Thema **Trainingsspiele am Tablet**). Den Abschnitt gibt es nur, wenn dein Verein die Trainingsspiele freigeschaltet hat.
 - **Meine Daten**: alles, was CueDesk über dich speichert, als PDF oder JSON herunterladen.

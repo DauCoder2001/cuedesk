@@ -2,6 +2,8 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { useSitzung } from './sitzung';
 import Anmeldung from './seiten/Anmeldung';
+import Bestaetigung from './seiten/Bestaetigung';
+import { bestaetigungAusSuche, sucheOhneBestaetigung } from './bestaetigung';
 import Personen from './seiten/Personen';
 import BenutzerRollen from './seiten/BenutzerRollen';
 import TischeGeraete from './seiten/TischeGeraete';
@@ -55,11 +57,18 @@ const istGeraet = new URLSearchParams(window.location.search).has('geraet');
 // Link aus einer Ausschreibung (?anmeldung=<Turnier>): startet auf der Seite
 // Turniere und hebt dieses Turnier hervor
 const startAnmeldung = new URLSearchParams(window.location.search).get('anmeldung');
+// Link aus einer Mail (?bestaetigen=…): Der Einmalcode verschwindet sofort aus
+// der Adresszeile und aus dem Verlauf
+const startBestaetigung = bestaetigungAusSuche(window.location.search);
+if (startBestaetigung) {
+  window.history.replaceState(null, '', window.location.pathname + sucheOhneBestaetigung(window.location.search));
+}
 
 export default function App() {
   const { laedt, sitzung, benutzer, verein, rollen, abmelden, darf, vereine, gesperrt, istSuperAdmin, vereinWaehlen } =
     useSitzung();
   const [bereich, setBereich] = useState<Bereich>(startAnmeldung ? 'turniere' : 'live');
+  const [bestaetigung, setBestaetigung] = useState(startBestaetigung);
   const wechselErlaubt = useWechsel();
   // Ohne nutzbaren Verein gibt es nur die Konsole (Super-Admin). Ist der
   // gewaehlte Verein gesperrt, steht zuerst der Hinweis da.
@@ -160,6 +169,7 @@ export default function App() {
 
   if (istGeraet || istAnonymesGeraet) return <Geraet />;
   if (laedt) return <p className="hinweis">Lädt.</p>;
+  if (bestaetigung) return <Bestaetigung angaben={bestaetigung} fertig={() => setBestaetigung(null)} />;
   if (!sitzung) return <Anmeldung />;
 
   // Ohne Zustimmung zur aktuellen Fassung der Vertraege bleibt die

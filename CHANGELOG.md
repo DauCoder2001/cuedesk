@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.36.0 – 29.12.2026
+
+- **Links aus Mails**: Einladung und Anmeldelink können jetzt auf CueDesk selbst zeigen statt auf eine Adresse von Supabase, die mancher Mailfilter erst einmal zurückhält. Dort bestätigt man mit **Einladung annehmen** oder **Anmelden**. Ein Mailfilter, der Links vorab öffnet, verbraucht den Link so nicht mehr.
+- Ein verbrauchter oder abgelaufener Link sagt, wie es weitergeht. Wer schon angemeldet ist, sieht, mit welchem Konto.
+- Wirksam wird das mit den neuen Mailvorlagen in Supabase (`docs/Mailvorlagen.md`). Bisherige Links funktionieren weiter.
+
 ## 0.35.0 – 29.12.2026
 
 - **Konten und Rollen**: Bei Konten, die sich noch nie angemeldet haben, steht jetzt „eingeladen am“ mit Datum. Nach drei Tagen ohne Anmeldung ist die Marke orange hinterlegt, der Tooltip sagt, was zu prüfen ist.

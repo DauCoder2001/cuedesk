@@ -126,8 +126,8 @@ export default function Anmeldung() {
         {zustand === 'gesendet' || zustand === 'prueft' ? (
           <form onSubmit={codePruefen}>
             <p className="hinweis">
-              Wir haben eine Mail an {email} geschickt. Klicke den Link darin einmal — oder tippe
-              den Zahlencode ein.
+              Wir haben eine Mail an {email} geschickt. Öffne den Link darin — oder tippe den
+              Zahlencode ein.
             </p>
             <label htmlFor="code">Code aus der Mail</label>
             <input

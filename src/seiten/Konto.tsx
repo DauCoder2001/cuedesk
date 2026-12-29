@@ -156,7 +156,7 @@ export default function Konto() {
     setWartend(adresse);
     setMailMeldung(
       `Bestätigungsmails sind unterwegs an ${benutzer?.email ?? 'deine bisherige Adresse'} und an ${adresse}. ` +
-        'Erst wenn du in beiden Mails den Link geklickt hast, gilt die neue Adresse; bis dahin meldest du dich mit der bisherigen an.'
+        'Erst wenn du den Wechsel aus beiden Mails bestätigt hast, gilt die neue Adresse; bis dahin meldest du dich mit der bisherigen an.'
     );
     return true;
   }
@@ -230,8 +230,8 @@ export default function Konto() {
         </div>
         {wartend && neueAdresse === null && (
           <p className="hinweis">
-            Wechsel auf {wartend} wartet auf Bestätigung: Klicke den Link in der Mail an deine bisherige und an die neue
-            Adresse.
+            Wechsel auf {wartend} wartet auf Bestätigung: Öffne den Link in der Mail an deine bisherige und in der an die
+            neue Adresse und bestätige dort.
           </p>
         )}
         {neueAdresse === null ? (
@@ -261,7 +261,7 @@ export default function Konto() {
           <>
             <p className="hinweis">
               Du bekommst zwei Mails: eine an deine bisherige und eine an die neue Adresse. Die neue Adresse gilt erst,
-              wenn du in beiden den Link geklickt hast. Kommst du an die bisherige nicht mehr heran, hilft der
+              wenn du den Wechsel aus beiden bestätigt hast. Kommst du an die bisherige nicht mehr heran, hilft der
               Vereins-Administrator.
             </p>
             <div className="knopfpaar">
