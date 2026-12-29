@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabase';
 import { useSitzung } from '../sitzung';
 import { vereinsEinstellungen } from '../vereinseinstellungen';
-import { anzeigeWaehlen, chatAn } from '../zuschauen';
+import { anzeigeWaehlen, chatAn, gelesenNach, lesestandAus, lesestandMerken, neueBeitraege } from '../zuschauen';
 import { TischeTeil, TurnierTeil } from './ZuschauenTeile';
 import type { Stand } from './ZuschauenTeile';
 import type { ChatBeitrag, Partie, Person, Tisch, Turnier, TurnierTeilnehmer } from '../datenbank.types';
@@ -14,7 +14,36 @@ import type { ChatBeitrag, Partie, Person, Tisch, Turnier, TurnierTeilnehmer } f
 type Ansicht = 'tische' | 'turnier' | 'chat';
 
 const CHAT_LAENGE = 300;
+const CHAT_ANZAHL = 300; // so viele Beitraege werden geladen, die juengsten
+const LESESTAND = 'cuedesk-chat-gelesen';
 const uhrzeit = (iso: string) => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+function lesestandLesen(schluessel: string): number {
+  try {
+    return lesestandAus(localStorage.getItem(LESESTAND), schluessel);
+  } catch {
+    return 0;
+  }
+}
+
+function lesestandSchreiben(schluessel: string, bis: number) {
+  try {
+    localStorage.setItem(LESESTAND, lesestandMerken(localStorage.getItem(LESESTAND), schluessel, bis, Date.now()));
+  } catch {
+    // ohne Speicher gilt der Lesestand nur, solange die Seite offen ist
+  }
+}
+
+// Die juengsten Beitraege, aelteste zuerst; null = nicht geladen
+async function chatLaden(chatId: string): Promise<ChatBeitrag[] | null> {
+  const { data } = await supabase
+    .from('chat_beitraege')
+    .select('*')
+    .eq('turnier_id', chatId)
+    .order('erstellt_am', { ascending: false })
+    .limit(CHAT_ANZAHL);
+  return data ? [...data].reverse() : null;
+}
 
 export default function Zuschauen({
   verlassen,
@@ -40,6 +69,11 @@ export default function Zuschauen({
   const [fehler, setFehler] = useState<string | null>(null);
   const [, setTakt] = useState(0);
   const chatEnde = useRef<HTMLDivElement>(null);
+  const chatNeuAb = useRef<HTMLDivElement>(null);
+  const ebenGeoeffnet = useRef(false);
+  const [gelesenBis, setGelesenBis] = useState(0);
+  const [markeAb, setMarkeAb] = useState(0); // Lesestand beim Oeffnen: danach gilt im offenen Chat als neu
+  const [sichtbar, setSichtbar] = useState(!document.hidden);
 
   const anzeige = useMemo(() => anzeigeWaehlen(turniere), [turniere]);
   const ids = anzeige ? anzeige.begegnungen.map((t) => t.id) : [];
@@ -187,15 +221,17 @@ export default function Zuschauen({
       return;
     }
     let vorbei = false;
-    void (async () => {
-      const { data } = await supabase
-        .from('chat_beitraege')
-        .select('*')
-        .eq('turnier_id', chatId)
-        .order('erstellt_am')
-        .limit(300);
-      if (!vorbei) setBeitraege(data ?? []);
-    })();
+    const laden = async () => {
+      const liste = await chatLaden(chatId);
+      if (!vorbei && liste) setBeitraege(liste);
+    };
+    void laden();
+    // Im Hintergrund trennt das Handy die Verbindung: beim Zurueckkommen nachladen
+    const wechsel = () => {
+      setSichtbar(!document.hidden);
+      if (!document.hidden) void laden();
+    };
+    document.addEventListener('visibilitychange', wechsel);
     const kanal = supabase
       .channel(`chat-${chatId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_beitraege', filter: `turnier_id=eq.${chatId}` }, (e) =>
@@ -207,12 +243,45 @@ export default function Zuschauen({
       .subscribe();
     return () => {
       vorbei = true;
+      document.removeEventListener('visibilitychange', wechsel);
       void supabase.removeChannel(kanal);
     };
   }, [chatId]);
 
+  // Neue Nachrichten: Lesestand je Konto und Chat, nur in diesem Browser
+  const benutzer = sitzung?.user.id;
+  const lesestandSchluessel = chatId && benutzer ? `${benutzer}:${chatId}` : null;
   useEffect(() => {
-    if (ansicht === 'chat') chatEnde.current?.scrollIntoView({ block: 'end' });
+    const bis = lesestandSchluessel ? lesestandLesen(lesestandSchluessel) : 0;
+    setGelesenBis(bis);
+    setMarkeAb(bis);
+  }, [lesestandSchluessel]);
+
+  useEffect(() => {
+    if (ansicht !== 'chat' || !sichtbar || !chatId || !lesestandSchluessel) return;
+    const bis = gelesenNach(beitraege, chatId, gelesenBis);
+    if (bis === gelesenBis) return;
+    setGelesenBis(bis);
+    lesestandSchreiben(lesestandSchluessel, bis);
+  }, [ansicht, sichtbar, chatId, lesestandSchluessel, beitraege, gelesenBis]);
+
+  const ungelesen = ansicht === 'chat' ? [] : neueBeitraege(beitraege, gelesenBis, benutzer);
+  const neueste = ungelesen[ungelesen.length - 1];
+  const markiert = ansicht === 'chat' ? neueBeitraege(beitraege, markeAb, benutzer) : [];
+
+  function chatOeffnen() {
+    if (ansicht === 'chat') return;
+    setMarkeAb(gelesenBis);
+    ebenGeoeffnet.current = true;
+    setAnsicht('chat');
+  }
+
+  // Beim Oeffnen zur ersten neuen Nachricht, danach immer ans Ende
+  useEffect(() => {
+    if (ansicht !== 'chat') return;
+    if (ebenGeoeffnet.current && chatNeuAb.current) chatNeuAb.current.scrollIntoView({ block: 'start' });
+    else chatEnde.current?.scrollIntoView({ block: 'end' });
+    ebenGeoeffnet.current = false;
   }, [ansicht, beitraege.length]);
 
   const name = useCallback(
@@ -230,8 +299,8 @@ export default function Zuschauen({
     if (error) return setFehler(error.message);
     setText('');
     // Falls Realtime hakt: neu laden
-    const { data } = await supabase.from('chat_beitraege').select('*').eq('turnier_id', chatId).order('erstellt_am').limit(300);
-    setBeitraege(data ?? []);
+    const liste = await chatLaden(chatId);
+    if (liste) setBeitraege(liste);
   }
 
   async function loeschen(b: ChatBeitrag) {
@@ -265,11 +334,32 @@ export default function Zuschauen({
           Turnier
         </button>
         {mitChat && (
-          <button type="button" className={ansicht === 'chat' ? 'aktiv' : ''} onClick={() => setAnsicht('chat')}>
-            Chat{beitraege.length > 0 ? ` ${beitraege.length}` : ''}
+          <button
+            type="button"
+            className={ansicht === 'chat' ? 'aktiv' : ''}
+            title={neueste ? 'Chat zum Turnier; die Zahl zählt die Nachrichten, die du noch nicht gelesen hast' : 'Chat zum Turnier'}
+            onClick={chatOeffnen}
+          >
+            Chat
+            {neueste && (
+              <span className="chatzaehler" aria-label={`${ungelesen.length} neu`}>
+                {ungelesen.length > 99 ? '99+' : ungelesen.length}
+              </span>
+            )}
           </button>
         )}
       </span>
+      {mitChat && neueste && (
+        <button type="button" className="chathinweis" title="Chat öffnen und die neuen Nachrichten lesen" onClick={chatOeffnen}>
+          <span className="chathinweistext">
+            <small>
+              Neu im Chat · {neueste.name} · {uhrzeit(neueste.erstellt_am)}
+            </small>
+            <span>{neueste.text}</span>
+          </span>
+          <span className="chathinweislesen">Lesen</span>
+        </button>
+      )}
       {fehler && <p className="fehler">{fehler}</p>}
 
       {ansicht === 'tische' && <TischeTeil tische={tische} staende={staende} turniere={turniere} />}
@@ -291,27 +381,35 @@ export default function Zuschauen({
           <h2>Chat · {chatTurnier.name}</h2>
           {beitraege.length === 0 && <p className="hinweis">Noch keine Beiträge.</p>}
           {beitraege.map((b) => {
-            const eigener = b.benutzer_id === sitzung?.user.id;
+            const eigener = b.benutzer_id === benutzer;
+            const neu = markiert.includes(b);
             return (
-              <div key={b.id} className={eigener ? 'chatbeitrag eigener' : 'chatbeitrag'}>
-                <div className="chatkopf">
-                  <span>
-                    <strong>{b.name}</strong> · {uhrzeit(b.erstellt_am)}
-                  </span>
-                  {(eigener || leitung) && (
-                    <button
-                      type="button"
-                      className="klein gefahrknopf"
-                      title="Diesen Beitrag löschen"
-                      aria-label={`Beitrag von ${b.name} löschen`}
-                      onClick={() => void loeschen(b)}
-                    >
-                      ✕
-                    </button>
-                  )}
+              <Fragment key={b.id}>
+                {b === markiert[0] && (
+                  <div ref={chatNeuAb} className="chatneulinie">
+                    {markiert.length === 1 ? '1 neue Nachricht' : `${markiert.length} neue Nachrichten`}
+                  </div>
+                )}
+                <div className={`chatbeitrag${eigener ? ' eigener' : ''}${neu ? ' neu' : ''}`}>
+                  <div className="chatkopf">
+                    <span>
+                      <strong>{eigener ? 'Du' : b.name}</strong> · {uhrzeit(b.erstellt_am)}
+                    </span>
+                    {(eigener || leitung) && (
+                      <button
+                        type="button"
+                        className="klein gefahrknopf"
+                        title="Diesen Beitrag löschen"
+                        aria-label={`Beitrag von ${b.name} löschen`}
+                        onClick={() => void loeschen(b)}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                  <div className="chattext">{b.text}</div>
                 </div>
-                <div className="chattext">{b.text}</div>
-              </div>
+              </Fragment>
             );
           })}
           <div ref={chatEnde} />

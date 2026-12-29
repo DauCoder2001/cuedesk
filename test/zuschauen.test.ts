@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { anzeigeWaehlen, chatAn, ligaStand, naechsteLage, ortsTag, spieltagGesamt, spiellage, tabellen } from '../src/zuschauen';
-import type { Partie, Turnier, TurnierTeilnehmer } from '../src/datenbank.types';
+import { anzeigeWaehlen, chatAn, gelesenNach, lesestandAus, lesestandMerken, LESESTAND_MS, ligaStand, naechsteLage, neueBeitraege, ortsTag, spieltagGesamt, spiellage, tabellen } from '../src/zuschauen';
+import type { ChatBeitrag, Partie, Turnier, TurnierTeilnehmer } from '../src/datenbank.types';
 
 const turnier = (id: string, weiteres: Partial<Turnier> = {}): Turnier => ({
   id,
@@ -248,5 +248,39 @@ describe('Als Naechstes (wie "Naechste Spiele" am Fernseher)', () => {
     const p = [partie('a', 'b', 5, 3), partie('b', 'c', 5, 3), partie('c', 'a', 5, 3)];
     const s = lage(t, p, tn);
     expect(s.stichkaempfe).toEqual([{ group: null, plaetze: 'Platz 1–3', names: ['A', 'B', 'C'] }]);
+  });
+});
+
+describe('Neue Nachrichten im Chat', () => {
+  const um = (zeit: string) => new Date(`2026-12-29T${zeit}Z`).getTime();
+  const beitrag = (id: string, benutzer: string | null, zeit: string, chat = 't'): ChatBeitrag => ({
+    id, verein_id: 'v', turnier_id: chat, benutzer_id: benutzer, name: 'X', text: 'x', erstellt_am: `2026-12-29T${zeit}Z`
+  });
+  const liste = [beitrag('1', 'anna', '10:00:00'), beitrag('2', 'ich', '10:01:00'), beitrag('3', null, '10:02:00'), beitrag('4', 'anna', '10:03:00')];
+
+  test('zaehlt nur Beitraege anderer nach dem Lesestand', () => {
+    expect(neueBeitraege(liste, 0, 'ich').map((b) => b.id)).toEqual(['1', '3', '4']);
+    expect(neueBeitraege(liste, um('10:02:00'), 'ich').map((b) => b.id)).toEqual(['4']);
+    expect(neueBeitraege(liste, um('10:03:00'), 'ich')).toEqual([]);
+  });
+
+  test('Lesestand geht nie zurueck und beachtet nur diesen Chat', () => {
+    expect(gelesenNach(liste, 't', 0)).toBe(um('10:03:00'));
+    expect(gelesenNach(liste.slice(0, 2), 't', um('10:03:00'))).toBe(um('10:03:00'));
+    expect(gelesenNach([...liste, beitrag('5', 'anna', '11:00:00', 'anderer')], 't', 0)).toBe(um('10:03:00'));
+    expect(gelesenNach([], 't', 7)).toBe(7);
+  });
+
+  test('merkt je Konto und Chat, alte Eintraege fallen weg', () => {
+    const jetzt = um('12:00:00');
+    const a = lesestandMerken(null, 'ich:t', jetzt - 1000, jetzt);
+    const b = lesestandMerken(a, 'du:t', jetzt, jetzt);
+    expect([lesestandAus(b, 'ich:t'), lesestandAus(b, 'du:t'), lesestandAus(b, 'ich:u')]).toEqual([jetzt - 1000, jetzt, 0]);
+    const c = lesestandMerken(b, 'ich:u', jetzt + LESESTAND_MS, jetzt + LESESTAND_MS);
+    expect(JSON.parse(c)).toEqual({ 'ich:u': jetzt + LESESTAND_MS });
+  });
+
+  test('kaputter Speicher gilt als nie gelesen', () => {
+    for (const roh of [null, '', 'kaputt', 'null', '[1]', '{"ich:t":"x"}']) expect(lesestandAus(roh, 'ich:t')).toBe(0);
   });
 });

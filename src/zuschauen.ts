@@ -9,7 +9,7 @@ import { KO_GRUPPEN, standardGruppenzahl } from './ko';
 import { doppelVon, drittWertung, istDoppelBegegnung, partnerVon, wertung } from './liga';
 import type { Ausspielziele, Dritt } from './liga';
 import type { RanglistenPartie } from './turnier';
-import type { Partie, Turnier, TurnierTeilnehmer } from './datenbank.types';
+import type { ChatBeitrag, Partie, Turnier, TurnierTeilnehmer } from './datenbank.types';
 import { mitSpielern } from './partie-spieler';
 import { begegnungenSpielplan, naechsteSpiele, offeneStichkaempfe } from '../scoreboards/js/turnier-plan';
 import type { NaechstesSpiel, TvStichkampf } from '../scoreboards/js/turnier-plan';
@@ -73,6 +73,39 @@ export function anzeigeWaehlen(turniere: Turnier[], jetzt = Date.now()): Anzeige
 // Chat nur mit Live-Uebertragung (Stufe 29); "chat" bleibt gespeichert und gilt
 // wieder, sobald Live an ist
 export const chatAn = (t: Turnier) => einstellungenVon(t).chat === true && einstellungenVon(t).live !== false;
+
+// ---------- Neue Nachrichten im Chat ----------
+
+const zeitpunkt = (b: ChatBeitrag) => new Date(b.erstellt_am).getTime();
+
+// Beitraege anderer nach dem Lesestand (Millisekunden, 0 = noch nie gelesen)
+export const neueBeitraege = (beitraege: ChatBeitrag[], gelesenBis: number, benutzer: string | undefined): ChatBeitrag[] =>
+  beitraege.filter((b) => b.benutzer_id !== benutzer && zeitpunkt(b) > gelesenBis);
+
+// Lesestand nach dem Ansehen: der juengste Beitrag dieses Chats, nie rueckwaerts
+export const gelesenNach = (beitraege: ChatBeitrag[], chatId: string, bisher: number): number =>
+  beitraege.reduce((max, b) => (b.turnier_id === chatId ? Math.max(max, zeitpunkt(b)) : max), bisher);
+
+// Der Lesestand liegt nur im Browser, ein Eintrag je Konto und Chat. Eintraege,
+// deren letzter gelesener Beitrag aelter ist, fallen beim naechsten Merken weg.
+export const LESESTAND_MS = 60 * 24 * 60 * 60 * 1000;
+
+function lesestaende(roh: string | null): Record<string, number> {
+  try {
+    const wert: unknown = JSON.parse(roh ?? '{}');
+    if (!wert || typeof wert !== 'object' || Array.isArray(wert)) return {};
+    return Object.fromEntries(Object.entries(wert).filter(([, bis]) => typeof bis === 'number')) as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+
+export const lesestandAus = (roh: string | null, schluessel: string): number => lesestaende(roh)[schluessel] ?? 0;
+
+export function lesestandMerken(roh: string | null, schluessel: string, bis: number, jetzt: number): string {
+  const alte = Object.entries(lesestaende(roh)).filter(([, wann]) => wann > jetzt - LESESTAND_MS);
+  return JSON.stringify({ ...Object.fromEntries(alte), [schluessel]: bis });
+}
 
 // ---------- Tabellen ----------
 

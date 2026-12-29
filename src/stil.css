@@ -717,7 +717,24 @@ button.aktivmarke { color: var(--gut); border-color: var(--gut); }
 .spieltagteile td.teilstand { text-align: center; white-space: nowrap; font-weight: 600; }
 .spieltagteile td.teilmp { text-align: right; white-space: nowrap; }
 .zuschauenchat .chatbeitrag { border: 1px solid var(--rand); border-radius: var(--radius); padding: 6px 10px; margin-bottom: 8px; }
-.zuschauenchat .chatbeitrag.eigener { background: var(--akzent-hell); }
+.zuschauenchat .chatbeitrag.eigener { background: var(--flaeche-2); margin-left: 40px; }
+/* Neue Nachrichten: Zaehler am Reiter, Hinweiszeile unter "Tische"/"Turnier", Trennlinie und Rahmen im Chat */
+.zuschauenchat .chatbeitrag.neu { background: var(--akzent-hell); border-color: var(--akzent); }
+.chatzaehler {
+  display: inline-block; min-width: 22px; margin-left: 7px; padding: 0 6px; border-radius: 11px;
+  background: var(--fehler); color: #fff; font-size: 14px; font-weight: 600; line-height: 22px; text-align: center;
+}
+button.chathinweis {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; margin-bottom: 14px;
+  text-align: left; background: var(--akzent-hell); border-color: var(--akzent);
+}
+button.chathinweis:hover:not(:disabled) { background: #d6e7f8; }
+.chathinweistext { min-width: 0; }
+.chathinweistext > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chathinweistext small { font-size: 14px; color: var(--text-leise); }
+.chathinweislesen { color: var(--akzent); font-weight: 600; }
+.chatneulinie { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; font-size: 14px; font-weight: 600; color: var(--fehler); }
+.chatneulinie::before, .chatneulinie::after { content: ''; flex: 1; height: 1px; background: var(--fehler); }
 .chatkopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--text-leise); }
 .chattext { white-space: pre-wrap; overflow-wrap: anywhere; }
 .chateingabe { display: flex; gap: 8px; margin: 10px 0 6px; }

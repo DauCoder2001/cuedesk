@@ -19,7 +19,7 @@ Die Seite **Zuschauen** ist fürs Handy gebaut. Oben wählst du:
 
 - **Tische**: alle Tische mit Spielstand, live bei jedem Stoß – solange ein Turnier oder Liga-Spieltag mit Live-Übertragung läuft. Sonst steht dort „Gerade keine Live-Übertragung“. Bei 14.1 öffnet **Protokoll live** die Aufnahmen der laufenden Partie, nur zum Ansehen.
 - **Turnier**: das laufende Turnier mit Gruppentabellen, KO-Runde, den nächsten Spielen und den heute beendeten Partien. **Als Nächstes** zeigt dieselben Spiele in derselben Reihenfolge wie **Nächste Spiele** am Fernseher, nur die ersten drei: mit Gruppe bzw. Begegnung, dahinter „bereit“ oder wer gerade noch an welchem Tisch spielt. Ein offener Stichkampf steht ganz oben. Spiele einer verborgenen Liga-Aufstellung, einer noch nicht gestarteten Runde oder eines noch nicht freigegebenen Blocks erscheinen erst, wenn sie auch an den Tablets stehen; das gilt genauso für den öffentlichen Link. Bei Zwei Gruppen, Gruppen mit KO-Runde und Doppel-KO steht oben die **Endtabelle (vorläufig)**, sobald Platzierungsduelle, KO-Runde bzw. Doppel-KO angesetzt sind: entschiedene Plätze fest, offene Spiele mit Platzbereich (z. B. „3.–4.“) und beiden Namen, laufende mit Tisch. Nach dem Abschließen heißt sie **Endtabelle**. Beim Liga-Spieltag stehen dort Partie- und Matchpunkte.
-- **Chat**: nur, wenn dein Verein ihn eingeschaltet hat, die Turnierleitung ihn für das Turnier eingeschaltet hat, das Turnier live übertragen wird und läuft.
+- **Chat**: nur, wenn dein Verein ihn eingeschaltet hat, die Turnierleitung ihn für das Turnier eingeschaltet hat, das Turnier live übertragen wird und läuft. Eine rote Zahl am Reiter zählt die Nachrichten, die du noch nicht gelesen hast.
 
 Wer nur Lesezugang hat, landet nach der Anmeldung am Handy direkt hier, am PC oder Tablet auf **Live**. **Weitere Seiten** führt zu Ranglisten, Auswertung und Archiv und Statistik.
 
@@ -29,6 +29,10 @@ Hat die Turnierleitung eine Ausschreibung mit Anmeldung geöffnet, steht das Tur
 
 ## Chat
 
+- **Neue Nachrichten**: Bist du gerade bei **Tische** oder **Turnier**, steht die neueste Nachricht in einer blauen Zeile darüber; ein Klick darauf öffnet den Chat. Dort trennt eine rote Linie die neuen Nachrichten von den gelesenen, und sie sind blau umrandet, bis du den Chat wieder verlässt.
+- Deine eigenen Beiträge stehen eingerückt unter **Du** und zählen nicht als neu.
+- Was du gelesen hast, merkt sich nur dieser Browser. Am Handy Gelesenes gilt am PC also noch als neu. Ist CueDesk geschlossen, kommt keine Benachrichtigung.
+- Zu sehen sind die letzten 300 Beiträge.
 - Schreiben kannst du, solange das Turnier läuft, bis zu 300 Zeichen je Beitrag.
 - Deine eigenen Beiträge löschst du mit dem ✕. Die Turnierleitung kann jeden Beitrag löschen.
 - Einen Tag nach Turnierende werden alle Beiträge automatisch gelöscht.

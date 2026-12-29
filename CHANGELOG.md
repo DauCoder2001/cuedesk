@@ -1,5 +1,14 @@
 # Änderungen an CueDesk
 
+## 0.34.0 – 29.12.2026
+
+- **Zuschauen, Chat**: Eine rote Zahl am Reiter zählt nur noch die ungelesenen Nachrichten der anderen, nicht mehr alle Beiträge.
+- Unter „Tische“ und „Turnier“ steht die neueste ungelesene Nachricht in einer eigenen Zeile; ein Klick öffnet den Chat.
+- Im Chat trennt eine Linie die neuen Nachrichten von den gelesenen, neue sind blau umrandet. Eigene Beiträge stehen eingerückt unter „Du“.
+- Behoben: Bei mehr als 300 Beiträgen fehlten nach dem Laden die neuesten. Jetzt erscheinen immer die letzten 300.
+- Kommt das Handy aus dem Hintergrund zurück, lädt der Chat verpasste Nachrichten nach.
+- Datenschutzerklärung: Der Lesestand des Chats, der nur im Browser liegt, ist ergänzt.
+
 ## 0.33.0 – 28.12.2026
 
 - **Neuer Liga-Spieltag, Gegner**: Steht nach „Aus Pass…“ ein anderer oder kein Name im Feld, trägt ein Knopf darunter den Gegner aus dem Pass wieder ein.
