@@ -104,8 +104,10 @@ Hier tippst du die **gefallene Kugel** an, nicht die Restkugeln. Sie verblasst d
 ## Zu zweit spielen
 
 1. **One Pocket** oder **Rotation** wählen, dann **Zu zweit**.
-2. Gegner wählen: ein **Vereinsspieler** meldet sich mit seiner eigenen Trainings-PIN an, ein **Gast** spielt ohne Anmeldung.
+2. Gegner wählen: ein **Vereinsspieler** meldet sich mit seiner eigenen Trainings-PIN an, ein **Gast** spielt ohne Anmeldung. In den Offline-Scoreboards entfällt dieser Schritt, dort spielst du immer gegen einen Gast.
 3. Antippen, wer anstößt.
+
+Ist dein letzter Gegner angemeldet oder hat er einen Namen, stehen beim nächsten Mal **Zu zweit mit …** und **Gegner wechseln** zur Wahl.
 
 Grün ist, wer dran ist. **Verschossen** und **Sicherheit** beenden die Aufnahme. Wer drei Fouls in Folge begeht, verliert die Partie. **Neue Partie** spielt mit demselben Gegner weiter.
 

@@ -915,14 +915,22 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   }
   function artZeichnen() {
     $('art-titel').textContent = SPIELE[vorhaben];
-    $('art-mit').hidden = !gegner;
-    $('art-mit').textContent = gegner ? `Zu zweit mit ${namen()[1]}` : '';
-    $('art-zweit').textContent = gegner ? 'Anderer Gegner' : 'Zu zweit';
+    // Einen Gast ohne Namen gegen einen anderen zu tauschen, aendert nichts
+    const bekannt = !!gegner && !ohneNamen(gegner);
+    $('art-mit').hidden = !bekannt;
+    $('art-mit').textContent = bekannt ? `Zu zweit mit ${gegner.name}` : '';
+    $('art-zweit').textContent = bekannt ? 'Gegner wechseln' : 'Zu zweit';
     $('art-text').textContent = vorhaben === 'one_pocket'
       ? `Allein: 5 Racks auf eine feste Tasche. Zu zweit: Wer zuerst ${ZIEL.one_pocket} Kugeln in der eigenen Tasche hat, gewinnt.`
       : `Allein: 5 Racks mit je einer Aufnahme. Zu zweit: Wer zuerst ${ZIEL.rotation} Punkte hat, gewinnt.`;
   }
+  function gastAlsGegner() {
+    gegner = { name: GAST, sitzung: null };
+    zeigen('anstoss');
+  }
   async function gegnerWechseln() {
+    // Ohne Anmeldung bleibt nur der Gast, da gibt es nichts auszuwaehlen
+    if (!mitAnmeldung) { gastAlsGegner(); return; }
     const alt = gegner?.sitzung;
     gegner = null;
     zeigen('gegner');
@@ -1266,7 +1274,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   $('art-zweit').addEventListener('click', () => void gegnerWechseln());
   $('art-zurueck').addEventListener('click', () => zeigen('wahl'));
   $('gegner-verein').addEventListener('click', () => void spielerLaden(true));
-  $('gegner-gast').addEventListener('click', () => { gegner = { name: GAST, sitzung: null }; zeigen('anstoss'); });
+  $('gegner-gast').addEventListener('click', gastAlsGegner);
   $('gegner-zurueck').addEventListener('click', () => zeigen('art'));
   for (const i of [0, 1]) $('stift' + i).addEventListener('click', () => void gastBenennen(i));
   for (const i of [0, 1]) $('anstoss-' + i).addEventListener('click', () => neuerDurchgang(vorhaben, true, i));

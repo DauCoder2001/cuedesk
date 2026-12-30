@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.39.2 – 30.12.2026
+
+- **Trainingsspiele**: Bei One Pocket und Rotation heißt **Anderer Gegner** jetzt **Gegner wechseln** und erscheint nur noch, wenn der letzte Gegner angemeldet ist oder einen Namen hat. Bei einem Gast ohne Namen steht dort einfach **Zu zweit**.
+- In den Offline-Scoreboards führt **Zu zweit** direkt zur Frage, wer anstößt.
+
 ## 0.39.1 – 30.12.2026
 
 - **Trainingsspiele**: Die Knopfleiste mit **Undo** und **Spielauswahl** steht jetzt weiter unten, mit mehr Abstand zu den Kugeln. Bei Equal Offense bleibt sie, wo sie war.
