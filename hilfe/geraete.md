@@ -75,7 +75,7 @@ Die bisherige Adresse daucoder2001.github.io/scoreboards funktioniert weiter und
 ### Android-Tablet umstellen (Chrome)
 
 1. In Chrome **scoreboards.cuedesk.de** öffnen. Laufende Spiele und Protokolle der bisherigen Adresse kommen beim ersten Öffnen von selbst mit.
-2. Auf der Startseite **Als App installieren** antippen. Fehlt der Knopf, die Seite etwa eine halbe Minute offen lassen und einmal antippen, oder im Menü von Chrome (⋮) die Installation wählen.
+2. Auf der Startseite **Als App installieren** antippen. Fehlt der Knopf, die Seite etwa eine halbe Minute offen lassen und einmal antippen, oder im Menü von Chrome (⋮) die Installation wählen. Den Knopf gibt es auch in Chrome und Edge am PC. Installieren ist freiwillig: Im Browser funktionieren die Boards genauso, und **✕** neben dem Knopf blendet ihn auf diesem Gerät aus.
 3. Die App über das neue Symbol mit der schwarzen 8 öffnen und prüfen, ob die Spielstände da sind.
 4. Das alte Symbol löschen.
 

@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.38.1 – 30.12.2026
+
+- **Offline-Scoreboards**: Der Knopf **Als App installieren** lässt sich mit **✕** auf dem Gerät ausblenden. Installieren geht danach weiter über das Menü des Browsers. Den Knopf gibt es auch in Chrome und Edge am PC, das steht jetzt in der Hilfe.
+
 ## 0.38.0 – 30.12.2026
 
 - **Offline-Scoreboards** laufen jetzt direkt unter **scoreboards.cuedesk.de** statt nur weiterzuleiten. Die bisherige Adresse funktioniert unverändert weiter. Beim ersten Öffnen der neuen Adresse kommen laufende Spiele, Protokolle und die Einstellung zum Training von der alten mit.

@@ -15,20 +15,38 @@ export function boardsAblegen(): void {
 
 type Angebot = Event & { prompt: () => Promise<{ outcome: string }> };
 
-// Chrome meldet, wenn die Seite installierbar ist. Andere Browser (Safari)
-// melden nichts, dort bleibt der Knopf verborgen.
-export function installierenAnbieten(knopf: HTMLElement): void {
+// Mit dem ✕ ausgeblendet, gilt nur fuer dieses Geraet
+const WEG = 'cuedesk-app-knopf-aus';
+const ausgeblendet = () => {
+  try {
+    return localStorage.getItem(WEG) === '1';
+  } catch {
+    return false;
+  }
+};
+
+// Chrome und Edge melden, wenn die Seite installierbar ist. Andere Browser
+// (Safari, Firefox) melden nichts, dort bleibt die Zeile verborgen.
+export function installierenAnbieten(zeile: HTMLElement, knopf: HTMLElement, weg: HTMLElement): void {
   if (!hier() || alsApp()) return;
   let angebot: Angebot | null = null;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     angebot = e as Angebot;
-    knopf.hidden = false;
+    zeile.hidden = ausgeblendet();
   });
-  window.addEventListener('appinstalled', () => { knopf.hidden = true; });
+  window.addEventListener('appinstalled', () => { zeile.hidden = true; });
+  weg.addEventListener('click', () => {
+    zeile.hidden = true;
+    try {
+      localStorage.setItem(WEG, '1');
+    } catch {
+      // Speicher gesperrt: nur bis zum naechsten Oeffnen
+    }
+  });
   knopf.addEventListener('click', () => {
     // Ein Angebot gilt nur einmal; Chrome meldet sich sonst von selbst neu
-    knopf.hidden = true;
+    zeile.hidden = true;
     void angebot?.prompt().catch(() => {});
     angebot = null;
   });
