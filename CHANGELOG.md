@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.38.2 – 30.12.2026
+
+- **Trainingsspiele**: Der Knopf **Spielauswahl** trägt jetzt dasselbe Pfeil-Symbol wie **Undo**.
+
 ## 0.38.1 – 30.12.2026
 
 - **Offline-Scoreboards**: Der Knopf **Als App installieren** lässt sich mit **✕** auf dem Gerät ausblenden. Installieren geht danach weiter über das Menü des Browsers. Den Knopf gibt es auch in Chrome und Edge am PC, das steht jetzt in der Hilfe.

@@ -349,7 +349,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     <div id="leiste">
       <button class="neben" id="undo" type="button" title="Letzte Eingabe zurücknehmen">↩️ Undo</button>
       <div id="aktionen"></div>
-      <button class="neben" id="zur-wahl" type="button">Spielauswahl</button>
+      <button class="neben" id="zur-wahl" type="button">↩️ Spielauswahl</button>
     </div>
     <p id="legende"></p>
   </div>
@@ -1154,7 +1154,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     $('nochmal').textContent = spiel === 'x_ball' && ende ? `Weiter mit ${weiter(danach.x_ball).klasse}-Ball` : zuZweit ? 'Neue Partie' : 'Neuer Durchgang';
     const neueStufe = spiel === 'equal_offense' && ende ? stufenStand(danach.equal_offense).stufe : stufe;
     const wechsel = neueStufe > stufe ? `Aufstieg in Stufe ${neueStufe}. ` : neueStufe < stufe ? `Zurück in Stufe ${neueStufe}. ` : '';
-    $('zur-wahl').textContent = angemeldet && spiel === 'x_ball' && !ende && !leer() ? 'Unterbrechen' : 'Spielauswahl';
+    $('zur-wahl').textContent = angemeldet && spiel === 'x_ball' && !ende && !leer() ? 'Unterbrechen' : '↩️ Spielauswahl';
     $('speichern').hidden = !angemeldet || !['offen', 'laeuft'].includes(speicherStand);
     $('speichern').disabled = speicherStand === 'laeuft';
     $('speichern').textContent = speicherStand === 'laeuft' ? 'Wird gespeichert …' : 'Ergebnis speichern';
