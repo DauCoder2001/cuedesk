@@ -197,6 +197,9 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 .act-safety { background: #2e7d32; }
 /* Legende am unteren Rand, mit Abstand zu den Knoepfen */
 #fuss { display: flex; align-items: flex-end; gap: 2vmin; margin-top: auto; padding-top: 1vmin; }
+/* Ausser bei Equal Offense steht die Knopfleiste unten direkt ueber der Legende */
+.tief #leiste { margin-top: auto; }
+.tief #fuss { margin-top: 0; }
 #fuss::before { content: ''; flex: 0 1 20vmin; }
 #legende { flex: 1 1 0; font-size: 2.2vmin; color: #444; text-align: center; margin: 0; }
 #logBtn { flex: none; font-size: 2.7vmin; padding: 1.1vmin 2.2vmin; }
@@ -1057,6 +1060,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     $('zeile').classList.remove('eng');
     $('stufen').hidden = true;
     $('s-spiel').classList.toggle('vorher', leer() && ['bowlliard', 'x_ball'].includes(spiel));
+    $('s-spiel').classList.toggle('tief', spiel !== 'equal_offense');
     $('spieler').classList.toggle('zweit', zuZweit);
     $('feld1').hidden = !zuZweit;
     $('gegen').hidden = !zuZweit;

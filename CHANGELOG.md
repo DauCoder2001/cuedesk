@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.39.1 – 30.12.2026
+
+- **Trainingsspiele**: Die Knopfleiste mit **Undo** und **Spielauswahl** steht jetzt weiter unten, mit mehr Abstand zu den Kugeln. Bei Equal Offense bleibt sie, wo sie war.
+
 ## 0.39.0 – 30.12.2026
 
 - **Trainingsspiele**: Neuer Knopf **📋 Protokoll** in allen fünf Spielen. Er zeigt die letzten 10 beendeten Partien des Spiels an diesem Tisch mit Ergebnis und Einzelheiten. Die Liste liegt nur auf dem Tablet und geht auch ohne Internet.
