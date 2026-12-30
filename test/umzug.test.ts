@@ -11,11 +11,13 @@ const speicher = (inhalt: Record<string, string> = {}) => ({
 });
 const spiel = (owner: string, mehr = {}) => JSON.stringify({ player1: 'Jörg & Co #1', score1: 3, owner, ...mehr });
 const protokoll = JSON.stringify([{ player1: 'A', player2: 'B', score1: 5, score2: 2 }]);
+const training = JSON.stringify([{ spiel: 'rotation', kennung: 'k', zeit: 1, namen: ['A'], ids: [], ergebnis: '21', einzelheiten: '' }]);
 const ALT = {
   boardId: 'alt',
   'cuedesk-scoreboard-tisch-1': spiel('alt'),
   'cuedesk-scoreboard-tisch-12': spiel('fremd'),
   'cuedesk-scoreboard-protokoll-tisch-1': protokoll,
+  'cuedesk-training-protokoll-tisch-1': training,
   'cuedesk-training-einblenden': '1',
   'sb-test-auth-token': 'geheim',
   'cuedesk-offline-training': '1'
@@ -51,7 +53,7 @@ describe('Uebergabe der Spielstaende', () => {
     expect(auspacken(paket, 'anderer')).toBeNull();
     expect(auspacken('#uebergabe=%7Bkaputt', 'abc')).toBeNull();
     const neu = speicher();
-    uebernehmen(neu, { 'cuedesk-scoreboard-tisch-1': 'kaputt', 'cuedesk-scoreboard-protokoll-tisch-1': '{}', 'sb-x-auth-token': 'y', 'cuedesk-training-einblenden': 'ja' });
+    uebernehmen(neu, { 'cuedesk-scoreboard-tisch-1': 'kaputt', 'cuedesk-scoreboard-protokoll-tisch-1': '{}', 'cuedesk-training-protokoll-tisch-1': '[{}]', 'sb-x-auth-token': 'y', 'cuedesk-training-einblenden': 'ja' });
     expect(neu.inhalt).toEqual({});
   });
   test('unbekannte Seite fuehrt zur Startseite, ein falscher Tisch entfaellt', () => {

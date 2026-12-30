@@ -196,11 +196,29 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 #aktionen button[aria-pressed=true] { box-shadow: 0 0 0 .7vmin #ffd400; }
 .act-safety { background: #2e7d32; }
 /* Legende am unteren Rand, mit Abstand zu den Knoepfen */
-#legende { font-size: 2.2vmin; color: #444; text-align: center; margin: auto 0 0; padding-top: 2.4vmin; }
+#fuss { display: flex; align-items: flex-end; gap: 2vmin; margin-top: auto; padding-top: 1vmin; }
+#fuss::before { content: ''; flex: 0 1 20vmin; }
+#legende { flex: 1 1 0; font-size: 2.2vmin; color: #444; text-align: center; margin: 0; }
+#logBtn { flex: none; font-size: 2.7vmin; padding: 1.1vmin 2.2vmin; }
 #legende span { display: inline-block; margin: 0 1.2vmin; }
 #ergebnis { display: flex; flex-direction: column; align-items: center; gap: 2vmin; padding: 1vmin 0; }
 .gross.rot { background: #d40000; }
 .gross.blau { background: #1717e0; }
+
+/* Protokoll: wie beim 8/9/10-Ball-Board */
+#log-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 130; display: flex; align-items: center; justify-content: center; padding: 2vmin; }
+#log-card { background: #fff; color: #222; width: 100%; max-width: 760px; max-height: 92vh; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+#log-head { background: #1f3b73; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: 18px; font-weight: bold; }
+#log-head button { background: rgba(255,255,255,.16); color: #fff; padding: 6px 12px; font-size: 14px; }
+#log-scroll { overflow-y: auto; padding: 6px 12px 12px; }
+#log-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: center; }
+#log-table th, #log-table td { padding: 6px 4px; }
+#log-table thead th { color: #555; font-size: 12px; border-bottom: 1px solid #ccc; }
+#log-table tbody tr:nth-child(even) { background: #fafafa; }
+#log-table .p1c { color: #cc0000; font-weight: bold; }
+#log-table .p2c { color: #1133cc; font-weight: bold; }
+#log-leer { color: #888; text-align: center; padding: 18px; margin: 0; }
+#log-hinweis { color: #555; font-size: 13px; text-align: center; margin: 10px 0 0; }
 
 /* Hilfe */
 #help-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 135; display: flex; align-items: center; justify-content: center; padding: 2vmin; }
@@ -351,9 +369,26 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       <div id="aktionen"></div>
       <button class="neben" id="zur-wahl" type="button">↩️ Spielauswahl</button>
     </div>
-    <p id="legende"></p>
+    <div id="fuss">
+      <p id="legende"></p>
+      <button class="neben" id="logBtn" type="button" title="Die letzten 10 beendeten Partien dieses Spiels an diesem Tisch">📋 Protokoll</button>
+    </div>
   </div>
 </main>
+
+<div id="log-overlay" hidden>
+  <div id="log-card" role="dialog" aria-modal="true" aria-labelledby="log-title">
+    <div id="log-head"><span id="log-title"></span><button id="logCloseBtn" type="button">✕ Schließen</button></div>
+    <div id="log-scroll">
+      <table id="log-table">
+        <thead><tr><th>Datum</th><th>Uhrzeit</th><th>Spieler</th><th>Ergebnis</th><th>Einzelheiten</th></tr></thead>
+        <tbody id="log-zeilen"></tbody>
+      </table>
+      <p id="log-leer">Noch keine beendete Partie.</p>
+      <p id="log-hinweis">Partien angemeldeter Spieler erscheinen nur, solange ein beteiligter Spieler angemeldet ist.</p>
+    </div>
+  </div>
+</div>
 
 <div id="help-overlay" hidden>
   <div id="help-card" role="dialog" aria-modal="true" aria-label="Hilfe zum Training">
@@ -364,7 +399,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
         <li><b>Vereinsspieler</b> – Namen antippen und die eigene <b>Trainings-PIN</b> eingeben. Das Ergebnis steht danach in CueDesk unter <b>Trainingsspiele</b>.</li>
         <li><b>Noch keine PIN?</b> In CueDesk unter <b>Mein Konto</b> bei <b>Trainings-PIN</b> festlegen. Bis dahin als <b>Gast</b> spielen.</li>
         <li>Nach 5 falschen Versuchen ist die PIN 15 Minuten gesperrt.</li>
-        <li><b>Gast</b> – Das Spiel läuft genauso, gespeichert wird nichts. Mit <b>✏️</b> neben dem Namen trägst du im Spiel einen Namen ein. Er bleibt nur auf dem Tablet, bis zum <b>Abmelden</b> oder bis du mit <b>🏠</b> zur Startseite gehst.</li>
+        <li><b>Gast</b> – Das Spiel läuft genauso, gespeichert wird nichts. Mit <b>✏️</b> neben dem Namen trägst du im Spiel einen Namen ein. Er bleibt nur auf dem Tablet, bis zum <b>Abmelden</b> oder bis du mit <b>🏠</b> zur Startseite gehst. In den Offline-Scoreboards steht er auch im <b>Protokoll</b>.</li>
         <li><b>Abmelden</b> nicht vergessen. Nach 30 Minuten ohne Eingabe meldet das Tablet von selbst ab.</li>
       </ul>
       <h3>Bowlliard: So wird gespielt</h3>
@@ -423,6 +458,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
         <li>Die magentafarbene <b>0</b> heißt: alles abgeräumt (beim Bowlliard Strike oder Spare). Die Kugel mit <b>Fehler</b> heißt: keine Kugel gefallen.</li>
         <li>Die <b>rote Leiste</b> oben heißt: Ein Turnier oder Liga-Spieltag läuft, der Tisch wird vielleicht gebraucht. <b>Training beenden</b> meldet dich ab und führt zurück zu den Kacheln.</li>
         <li><b>Undo</b> nimmt die letzte Eingabe zurück, auch am Ende, solange nicht gespeichert ist.</li>
+        <li><b>📋 Protokoll</b> zeigt die <b>letzten 10 beendeten Partien</b> des Spiels an diesem Tisch. Die Liste gibt es nur auf diesem Gerät. Am Vereinstablet erscheinen Partien angemeldeter Spieler nur, solange ein beteiligter Spieler angemeldet ist, und Gäste stehen dort nur als „Gast“.</li>
         <li>Ist die Verbindung beim Speichern weg, schickt das Tablet das Ergebnis nach, sobald sie wieder da ist (bis zu 4 Stunden).</li>
       </ul>
     </div>
@@ -435,6 +471,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     bogen, eintragen, endenDanach, endergebnis, foulText, FRAMES, istSerie, KLASSE_MAX, KLASSE_MIN, kugelnVonBis, lage, LEER, mitVorzeichen, nachFouls, nachSenden, offeneLesen, partieAus, partieStand, RACK_KUGELN, RACKS,
     rotationRacks, satzFertig, satzStand, sitzungen, standNach, standText, STUFEN, stufenStand, VERSUCHE, weiter, ZIEL, zurueck, zwischenstaende
   } from "./js/training-regeln.ts";
+  import { trainingsProtokollErgaenzen, trainingsProtokollFuer, trainingsProtokollLesen, trainingsProtokollOhne, trainingsProtokollSchluessel } from "./js/training-protokoll.ts";
   import { neueKennung } from "./js/kennung.ts";
   import { startIdleAction } from "./js/idle-timeout.js";
   import { keepScreenAwake } from "./js/wake-lock.js";
@@ -442,7 +479,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
   keepScreenAwake();
   setupFullscreenButton();
-  await starten();
+  const { tisch } = await starten();
 
   const $ = (id) => document.getElementById(id);
   const LEERLAUF_MS = 30 * 60 * 1000;
@@ -511,7 +548,51 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   }
   setInterval(() => { if (trainiert()) melden(); }, 60000);
 
+  // Protokoll auf diesem Geraet: beendete Partie eintragen, nach Undo wieder heraus
+  const PROTOKOLL = trainingsProtokollSchluessel(tisch);
+  function protokollHolen() {
+    try { return trainingsProtokollLesen(localStorage.getItem(PROTOKOLL)); } catch { return []; /* gesperrt */ }
+  }
+  function protokollieren() {
+    if (schirm !== 'spiel' || !kennung) return;
+    const alt = protokollHolen();
+    const e = fertig() ? ergebnis() : null;
+    if (!e && !alt.some((x) => x.kennung === kennung)) return;
+    const neu = e
+      ? trainingsProtokollErgaenzen(alt, { kennung, e, spieler: zuZweit ? [spieler, gegner] : [spieler], gastnamen: TRAINING_OFFLINE })
+      : trainingsProtokollOhne(alt, kennung);
+    try { localStorage.setItem(PROTOKOLL, JSON.stringify(neu)); } catch { /* voll oder gesperrt: ohne Protokoll */ }
+  }
+  function protokollZeigen() {
+    const angemeldet = [spieler, gegner].flatMap((p) => (p?.sitzung ? [p.id] : []));
+    const partien = trainingsProtokollFuer(protokollHolen(), spiel, angemeldet);
+    $('log-title').textContent = `📋 Protokoll — ${SPIELE[spiel]}, Tisch ${tisch}`;
+    $('log-table').hidden = !partien.length;
+    $('log-leer').hidden = partien.length > 0;
+    $('log-hinweis').hidden = TRAINING_OFFLINE;
+    $('log-zeilen').replaceChildren(...partien.map((p) => {
+      const zeit = new Date(p.zeit);
+      const zeile = document.createElement('tr');
+      const wer = zelle('td', '');
+      p.namen.forEach((name, i) => {
+        const s = document.createElement('span');
+        s.className = i ? 'p2c' : 'p1c';
+        s.textContent = name;
+        wer.append(i ? ' vs. ' : '', s);
+      });
+      const punkte = zelle('td', '');
+      const fett = document.createElement('b');
+      fett.textContent = p.ergebnis;
+      punkte.append(fett);
+      zeile.append(zelle('td', zeit.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })),
+        zelle('td', zeit.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })), wer, punkte, zelle('td', p.einzelheiten));
+      return zeile;
+    }));
+    $('log-overlay').hidden = false;
+  }
+
   function merken() {
+    protokollieren();
     if (trainiert() !== gemeldet) melden();
     try {
       if (!spieler) sessionStorage.removeItem(STAND);
@@ -666,6 +747,8 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     $('gesperrt-text').textContent = 'Einblenden kannst du es in der Hilfe von 8/9/10-Ball oder 14.1. Über 🏠 geht es zurück zur Startseite.';
   }
   function zeigen(neu) {
+    // Nach dem Abmelden darf die Liste nicht offen stehen bleiben
+    $('log-overlay').hidden = true;
     if (gesperrt && ['wer', 'spieler', 'pin'].includes(neu)) neu = 'gesperrt';
     schirm = neu;
     ['gesperrt', 'wer', 'spieler', 'pin', 'wahl', 'art', 'gegner', 'anstoss', 'spiel'].forEach((s) => { $('s-' + s).hidden = s !== neu; });
@@ -1202,6 +1285,9 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   for (const id of ['home-btn', 'ereignis-ende']) {
     $(id).addEventListener('click', async () => { if (await verlassenOk()) await zurStartseite(); });
   }
+  $('logBtn').addEventListener('click', protokollZeigen);
+  $('logCloseBtn').addEventListener('click', () => { $('log-overlay').hidden = true; });
+  $('log-overlay').addEventListener('click', (e) => { if (e.target === $('log-overlay')) $('log-overlay').hidden = true; });
   $('helpBtn').addEventListener('click', () => { $('help-overlay').hidden = false; });
   $('helpCloseBtn').addEventListener('click', () => { $('help-overlay').hidden = true; });
   $('help-overlay').addEventListener('click', (e) => { if (e.target === $('help-overlay')) $('help-overlay').hidden = true; });

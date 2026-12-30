@@ -68,7 +68,7 @@ Fällt das Internet aus, zählen die Scoreboards trotzdem weiter. Ergebnisse aus
 
 ## Offline-Scoreboards ohne CueDesk
 
-Unabhängig von CueDesk gibt es die Scoreboards als Offline-Fassung unter **scoreboards.cuedesk.de**. Dort merkt sich jedes Tablet im Pool-Scoreboard die letzten 10 beendeten Spiele seines Tisches (**📋 Protokoll**); die Liste gibt es nur auf diesem Gerät und in diesem Browser.
+Unabhängig von CueDesk gibt es die Scoreboards als Offline-Fassung unter **scoreboards.cuedesk.de**. Dort merkt sich jedes Tablet im Pool-Scoreboard die letzten 10 beendeten Spiele seines Tisches (**📋 Protokoll**) und im Training die letzten 10 beendeten Partien je Spiel; die Listen gibt es nur auf diesem Gerät und in diesem Browser.
 
 Die bisherige Adresse daucoder2001.github.io/scoreboards funktioniert weiter und bekommt dieselben Boards. Die Web-App und den Start ohne Internet gibt es nur unter scoreboards.cuedesk.de.
 

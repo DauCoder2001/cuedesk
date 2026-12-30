@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.39.0 – 30.12.2026
+
+- **Trainingsspiele**: Neuer Knopf **📋 Protokoll** in allen fünf Spielen. Er zeigt die letzten 10 beendeten Partien des Spiels an diesem Tisch mit Ergebnis und Einzelheiten. Die Liste liegt nur auf dem Tablet und geht auch ohne Internet.
+- Am Vereinstablet erscheinen Partien angemeldeter Spieler nur, solange ein beteiligter Spieler angemeldet ist. Gäste stehen dort nur als „Gast“, in den Offline-Scoreboards mit dem eingetragenen Namen.
+- Hilfe und Datenschutzerklärung sind ergänzt.
+
 ## 0.38.3 – 30.12.2026
 
 - **Trainingsspiele**: Für Gäste entfällt der Knopf **Beenden**, zurück geht es über **🏠**. Angemeldete Spieler haben weiter **Abmelden**.

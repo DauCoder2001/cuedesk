@@ -13,6 +13,7 @@
 
 import { NUR_OFFLINE, TRAINING_MERKER } from './offline-schalter';
 import { protokollLesen } from './protokoll-offline';
+import { trainingsProtokollLesen } from './training-protokoll';
 
 export const NEUER_RECHNER = 'scoreboards.cuedesk.de';
 export const ALTER_RECHNER = 'daucoder2001.github.io';
@@ -24,6 +25,7 @@ const GERAET = 'boardId';
 const ANKER = '#uebergabe=';
 const SPIEL = /^cuedesk-scoreboard-tisch-[1-9]\d*$/;
 const PROTOKOLL = /^cuedesk-scoreboard-protokoll-tisch-[1-9]\d*$/;
+const TRAININGSPROTOKOLL = /^cuedesk-training-protokoll-tisch-[1-9]\d*$/;
 // Laengere Adressen nimmt nicht jeder Browser an
 const HOECHSTENS_ZEICHEN = 1_000_000;
 
@@ -40,7 +42,7 @@ export function einpacken(speicher: Speicher, lauf: string, hoechstens = HOECHST
   for (let i = 0; i < speicher.length; i += 1) namen.push(speicher.key(i) ?? '');
   const werte: Record<string, string> = {};
   let text = encodeURIComponent(JSON.stringify({ lauf, werte }));
-  for (const name of [GERAET, TRAINING_MERKER, ...namen.filter((n) => SPIEL.test(n)), ...namen.filter((n) => PROTOKOLL.test(n))]) {
+  for (const name of [GERAET, TRAINING_MERKER, ...namen.filter((n) => SPIEL.test(n)), ...namen.filter((n) => PROTOKOLL.test(n) || TRAININGSPROTOKOLL.test(n))]) {
     const wert = speicher.getItem(name);
     if (wert === null) continue;
     const neu = encodeURIComponent(JSON.stringify({ lauf, werte: { ...werte, [name]: wert } }));
@@ -83,6 +85,7 @@ export function uebernehmen(speicher: Speicher, werte: Record<string, string>): 
     if (wert === null || speicher.getItem(name) !== null) continue;
     if (name === TRAINING_MERKER && (wert === '1' || wert === '0')) speicher.setItem(name, wert);
     else if (PROTOKOLL.test(name) && protokollLesen(wert).length) speicher.setItem(name, wert);
+    else if (TRAININGSPROTOKOLL.test(name) && trainingsProtokollLesen(wert).length) speicher.setItem(name, wert);
     else if (SPIEL.test(name)) {
       const spiel = spielLesen(wert);
       if (!spiel) continue;
