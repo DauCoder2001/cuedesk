@@ -23,7 +23,7 @@ Den Abschnitt gibt es nur, wenn der Verein die Trainingsspiele freigeschaltet ha
 ## Am Tablet anmelden
 
 - **Vereinsspieler**: Namen antippen und die PIN eingeben. Das Ergebnis wird gespeichert. Auswählbar sind Spieler mit dem Status **Mitglied**; wer noch keine PIN hat, ist grau.
-- **Gast**: Das Spiel läuft genauso, gespeichert wird nichts. Mit **✏️** neben dem Namen trägst du im Spiel einen Namen ein. Er bleibt nur auf dem Tablet, bis zum **Beenden** oder **Abmelden**.
+- **Gast**: Das Spiel läuft genauso, gespeichert wird nichts. Mit **✏️** neben dem Namen trägst du im Spiel einen Namen ein. Er bleibt nur auf dem Tablet, bis zum **Abmelden** oder bis du mit **🏠** zur Startseite gehst.
 - Nach 5 falschen Versuchen ist die PIN 15 Minuten gesperrt.
 - Nach dem Training **Abmelden** antippen, sonst spielt der Nächste unter deinem Namen. Nach 30 Minuten ohne Eingabe meldet das Tablet von selbst ab, nach 4 Stunden ist eine neue Anmeldung nötig.
 

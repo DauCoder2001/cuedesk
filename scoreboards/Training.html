@@ -364,7 +364,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
         <li><b>Vereinsspieler</b> – Namen antippen und die eigene <b>Trainings-PIN</b> eingeben. Das Ergebnis steht danach in CueDesk unter <b>Trainingsspiele</b>.</li>
         <li><b>Noch keine PIN?</b> In CueDesk unter <b>Mein Konto</b> bei <b>Trainings-PIN</b> festlegen. Bis dahin als <b>Gast</b> spielen.</li>
         <li>Nach 5 falschen Versuchen ist die PIN 15 Minuten gesperrt.</li>
-        <li><b>Gast</b> – Das Spiel läuft genauso, gespeichert wird nichts. Mit <b>✏️</b> neben dem Namen trägst du im Spiel einen Namen ein. Er bleibt nur auf dem Tablet, bis zum <b>Beenden</b> oder <b>Abmelden</b>.</li>
+        <li><b>Gast</b> – Das Spiel läuft genauso, gespeichert wird nichts. Mit <b>✏️</b> neben dem Namen trägst du im Spiel einen Namen ein. Er bleibt nur auf dem Tablet, bis zum <b>Abmelden</b> oder bis du mit <b>🏠</b> zur Startseite gehst.</li>
         <li><b>Abmelden</b> nicht vergessen. Nach 30 Minuten ohne Eingabe meldet das Tablet von selbst ab.</li>
       </ul>
       <h3>Bowlliard: So wird gespielt</h3>
@@ -672,8 +672,8 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     document.querySelector('main').classList.toggle('spielt', neu === 'spiel');
     ereignisZeigen();
     kopfName();
-    $('abmelden').hidden = !spieler;
-    $('abmelden').textContent = spieler?.sitzung || gegner?.sitzung ? 'Abmelden' : 'Beenden';
+    // Nur Gaeste: nichts abzumelden, zurueck geht es ueber das Haus
+    $('abmelden').hidden = !spieler?.sitzung && !gegner?.sitzung;
     $('hdr-title').textContent = neu === 'spiel' ? SPIELE[spiel].toUpperCase() : 'TRAINING';
     if (neu === 'spiel') zeichnen();
     if (neu === 'wahl') void wahlOeffnen();

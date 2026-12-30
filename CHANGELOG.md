@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.38.3 – 30.12.2026
+
+- **Trainingsspiele**: Für Gäste entfällt der Knopf **Beenden**, zurück geht es über **🏠**. Angemeldete Spieler haben weiter **Abmelden**.
+
 ## 0.38.2 – 30.12.2026
 
 - **Trainingsspiele**: Der Knopf **Spielauswahl** trägt jetzt dasselbe Pfeil-Symbol wie **Undo**.
