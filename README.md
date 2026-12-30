@@ -43,7 +43,7 @@ Workflow „Produktion“ in die Produktion.
 |---|---|---|
 | Auto Push Testfassung | bei jedem Push auf `main` | baut die Testfassung und veröffentlicht sie |
 | Produktion | von Hand, Modus `probelauf` oder `veroeffentlichen` | Probelauf zeigt ausstehende Migrationen; Veröffentlichen spielt sie ein und legt die App in `cuedesk-app` |
-| Scoreboards offline | bei Änderungen in `scoreboards/` | baut die Offline-Boards und legt sie in `DauCoder2001/scoreboards` |
+| Scoreboards offline | bei Änderungen in `scoreboards/` | baut die Offline-Boards und legt sie in `DauCoder2001/scoreboards` und, als Web-App, in `DauCoder2001/scoreboards-weiterleitung` (scoreboards.cuedesk.de) |
 | Sicherung | täglich 03:23 Uhr (UTC) | verschlüsselter Auszug der Produktion in das private Repo `cuedesk-sicherung-produktion`, montags auch der Test-Datenbank in `cuedesk-sicherung`; jeder Auszug bleibt 14 Tage, Montags-Auszüge 12 Wochen |
 | Datenbank-Tests | von Hand und bei Änderungen in `supabase/migrations/` oder `test/sql/` | prüft Rechte und die Funktionen, die Daten löschen oder umschreiben, gegen die Test-Datenbank; jede Datei in `test/sql/` läuft in eigener Transaktion mit Probeverein und endet mit `rollback` |
 | Datenbank wachhalten | alle drei Tage | verhindert, dass Supabase (Gratisstufe) die Datenbanken pausiert |
@@ -55,12 +55,13 @@ Workflow „Produktion“ in die Produktion.
     npm run pruefen    # Typprüfung
     npm test           # Tests
     npm run build      # Produktionsbau nach dist/
-    npm run offline    # Offline-Scoreboards nach offline/
+    npm run offline    # Offline-Scoreboards nach offline/ und offline-domain/
 
 ## Verwandte Repositorien
 
 - `cuedesk-app`: gebaute App für app.cuedesk.de (nicht von Hand ändern)
 - `scoreboards`: Offline-Scoreboards (nicht von Hand ändern)
+- `scoreboards-weiterleitung`: dieselben Boards als Web-App unter scoreboards.cuedesk.de (nicht von Hand ändern)
 - `cuedesk-sicherung`, `cuedesk-sicherung-produktion`: verschlüsselte Datenbank-Sicherungen (privat)
 
 ## Datenschutz

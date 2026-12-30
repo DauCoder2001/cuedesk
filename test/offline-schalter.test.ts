@@ -1,51 +1,48 @@
+import { JSDOM } from 'jsdom';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-// Je Test frisch geladen, weil sich das Modul die Antwort merkt
-const laden = async () => {
-  vi.resetModules();
-  return import('../scoreboards/js/offline-schalter');
-};
-const antwort = (zeilen: unknown, ok = true) => vi.fn(async () => ({ ok, json: async () => zeilen }));
+const HTML = '<button id="trainingKnopf" hidden></button><ul><li data-nur-offline hidden>Hilfe</li></ul>';
 
 describe('Training in den Offline-Scoreboards', () => {
-  let speicher: Record<string, string>;
+  let fenster: JSDOM;
+  const laden = async (nurOffline: string) => {
+    vi.stubEnv('VITE_NUR_OFFLINE', nurOffline);
+    vi.resetModules();
+    return import('../scoreboards/js/offline-schalter');
+  };
   beforeEach(() => {
-    speicher = {};
-    vi.stubGlobal('localStorage', {
-      getItem: (k: string) => speicher[k] ?? null,
-      setItem: (k: string, v: string) => void (speicher[k] = v)
-    });
+    fenster = new JSDOM(HTML, { url: 'https://scoreboards.cuedesk.de/' });
+    vi.stubGlobal('document', fenster.window.document);
+    vi.stubGlobal('localStorage', fenster.window.localStorage);
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+  const knopf = () => fenster.window.document.getElementById('trainingKnopf') as HTMLButtonElement;
 
-  test('noch nie abgefragt: aus', async () => {
-    const m = await laden();
-    expect(m.trainingGemerkt()).toBe(false);
-    expect(await m.trainingAbfragen(undefined, undefined)).toBeNull();
+  test('am Anfang aus, auch wenn die Konsole frueher eingeschaltet hatte', async () => {
+    localStorage.setItem('cuedesk-offline-training', '1');
+    expect((await laden('1')).trainingEingeblendet()).toBe(false);
   });
-  test('Antwort wird gemerkt und nur einmal geholt', async () => {
-    const holen = antwort([{ an: true }]);
-    vi.stubGlobal('fetch', holen);
-    const m = await laden();
-    expect(await m.trainingAbfragen('https://x', 'k')).toBe(true);
-    expect(await m.trainingAbfragen('https://x', 'k')).toBe(true);
-    expect(holen).toHaveBeenCalledTimes(1);
-    expect(m.trainingGemerkt()).toBe(true);
+  test('Knopf schaltet um und sagt, was er als Naechstes tut', async () => {
+    const m = await laden('1');
+    m.trainingKnopfEinrichten();
+    expect(knopf().hidden).toBe(false);
+    expect(knopf().textContent).toBe('Training einblenden');
+    knopf().click();
+    expect(m.trainingEingeblendet()).toBe(true);
+    expect(knopf().textContent).toBe('Training ausblenden');
+    knopf().click();
+    expect(m.trainingEingeblendet()).toBe(false);
+    expect(fenster.window.document.querySelector<HTMLElement>('[data-nur-offline]')?.hidden).toBe(false);
   });
-  test('ausgeschaltet ueberschreibt den alten Stand', async () => {
-    speicher['cuedesk-offline-training'] = '1';
-    vi.stubGlobal('fetch', antwort([{ an: false }]));
-    const m = await laden();
-    expect(await m.trainingAbfragen('https://x', 'k')).toBe(false);
-    expect(m.trainingGemerkt()).toBe(false);
+  test('mit CueDesk verbunden bleiben Knopf und Hilfetext verborgen', async () => {
+    (await laden('')).trainingKnopfEinrichten();
+    expect(knopf().hidden).toBe(true);
+    expect(fenster.window.document.querySelector<HTMLElement>('[data-nur-offline]')?.hidden).toBe(true);
   });
-  test('ohne Netz oder bei falscher Antwort bleibt der letzte Stand', async () => {
-    speicher['cuedesk-offline-training'] = '1';
-    for (const holen of [vi.fn(async () => Promise.reject(new Error('Netz'))), antwort([]), antwort({ message: 'x' }, false)]) {
-      vi.stubGlobal('fetch', holen);
-      const m = await laden();
-      expect(await m.trainingAbfragen('https://x', 'k')).toBeNull();
-      expect(m.trainingGemerkt()).toBe(true);
-    }
+  test('gesperrter Speicher: aus, ohne Fehler', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); } });
+    const m = await laden('1');
+    m.trainingEinblenden(true);
+    expect(m.trainingEingeblendet()).toBe(false);
   });
 });

@@ -64,6 +64,7 @@ const AKTION_TEXT: Record<string, string> = {
   vereinsadmin_entfernt: 'Vereins-Administrator entfernt',
   demo_zurueckgesetzt: 'Demo zurückgesetzt',
   aufgeraeumt: 'Aufgeräumt',
+  // Schalter bis 0.37.0, alte Eintraege bleiben lesbar
   offline_training_an: 'Training in den Offline-Scoreboards eingeschaltet',
   offline_training_aus: 'Training in den Offline-Scoreboards ausgeschaltet'
 };
@@ -170,14 +171,12 @@ function KonsoleInhalt() {
   const [aufraeumen, setAufraeumen] = useState<AufraeumenZahlen | null>(null);
   // Rueckmeldung direkt neben "Neu zaehlen": wird gezaehlt / Ergebnis mit Uhrzeit
   const [zaehlStand, setZaehlStand] = useState<'ruhe' | 'zaehlt' | Date>('ruhe');
-  // Trainingsspiele in den Offline-Scoreboards; null: noch nicht geladen
   // Juengste Meldungen: Ergebnis des Ratings, Ueberwachung, deren letzte Mail
   const [ratingErgebnis, setRatingErgebnis] = useState<SystemEreignis | null>(null);
   const [pruefung, setPruefung] = useState<SystemEreignis | null>(null);
   const [warnmail, setWarnmail] = useState<SystemEreignis | null>(null);
   // Eingerichtete Geraete der Zwei-Faktor-Anmeldung je Super-Admin
   const [zweifaktor, setZweifaktor] = useState<Record<string, number>>({});
-  const [offlineTraining, setOfflineTraining] = useState<boolean | null>(null);
   const [auswahl, setAuswahl] = useState<Set<AufraeumenArt>>(
     () => new Set(AUFRAEUMEN_ARTEN.filter((a) => a.vorgewaehlt).map((a) => a.art))
   );
@@ -237,7 +236,7 @@ function KonsoleInhalt() {
     };
     const letztes = (art: string) =>
       supabase.from('system_ereignisse').select('*').eq('art', art).order('zeit', { ascending: false }).limit(1);
-    const [v, r, k, e, p, z, d, s, a, o, re, wp, wm, zf] = await Promise.all([
+    const [v, r, k, e, p, z, d, s, a, re, wp, wm, zf] = await Promise.all([
       supabase.from('vereine').select('*').order('name'),
       supabase.from('benutzer_rollen').select('*').eq('rolle', 'vereinsadmin'),
       supabase.from('benutzer').select('*'),
@@ -247,13 +246,12 @@ function KonsoleInhalt() {
       nochmal('konsole_datenbank'),
       letztes('sicherung'),
       nochmal('aufraeumen_vorschau'),
-      supabase.from('oeffentliche_schalter').select('an').eq('name', 'offline_training').maybeSingle(),
       letztes('rating'),
       letztes('waechter'),
       letztes('waechter_mail'),
       supabase.rpc('zweifaktor_stand')
     ]);
-    const erster = [v, r, k, e, p, z, d, s, a, o, re, wp, wm, zf].find((x) => x.error)?.error;
+    const erster = [v, r, k, e, p, z, d, s, a, re, wp, wm, zf].find((x) => x.error)?.error;
     setAufraeumen((a.data ?? null) as AufraeumenZahlen | null);
     setZahlen((z.data ?? []) as KonsoleVerein[]);
     setDatenbank((d.data ?? null) as KonsoleDatenbank | null);
@@ -262,7 +260,6 @@ function KonsoleInhalt() {
     setPruefung(wp.data?.[0] ?? null);
     setWarnmail(wm.data?.[0] ?? null);
     setZweifaktor(Object.fromEntries((zf.data ?? []).map((g) => [g.benutzer_id, g.geraete])));
-    setOfflineTraining(o.data?.an ?? null);
     if (erster) setFehler(fehlerText(erster.message));
     setVereine(v.data ?? []);
     setRollen(r.data ?? []);
@@ -504,16 +501,6 @@ function KonsoleInhalt() {
     if (error) return zeigeFehler(error.message);
     setNeuerAdmin('');
     erfolg(ja ? `${adresseMail} ist jetzt Super-Admin.` : `${adresseMail} ist kein Super-Admin mehr.`);
-    await laden();
-  }
-
-  async function offlineTrainingSchalten(an: boolean) {
-    setArbeitet(true);
-    const { error } = await supabase.rpc('offline_training_setzen', { p_an: an });
-    setArbeitet(false);
-    if (error) return zeigeFehler(error.message);
-    setOfflineTraining(an);
-    erfolg(`Training ist in den Offline-Scoreboards ${an ? 'eingeschaltet' : 'ausgeschaltet'}. Die Tablets übernehmen es beim nächsten Öffnen.`);
     await laden();
   }
 
@@ -1124,28 +1111,6 @@ function KonsoleInhalt() {
           <Pflichthinweis hinweis={adminPflicht.hinweis} ohneLegende />
         </div>
         <p className="hinweis">Nur vorhandene Konten; wer noch keines hat, meldet sich zuerst einmal an oder wird in einen Verein eingeladen. Neue Super-Admins richten beim ersten Öffnen der Konsole ihre Zwei-Faktor-Anmeldung ein; bis dahin haben sie dort keinen Zugriff.</p>
-      </section>
-
-      <section className="block">
-        <h2>Trainingsspiele</h2>
-        <label className="ankreuz" title="Wirkt sofort, Speichern ist nicht nötig. Tablets übernehmen es beim nächsten Öffnen.">
-          <input
-            type="checkbox"
-            checked={offlineTraining === true}
-            disabled={offlineTraining === null || arbeitet}
-            onChange={(e) => void offlineTrainingSchalten(e.target.checked)}
-          />
-          <span>
-            Auch in den Offline-Scoreboards anzeigen
-            <small>
-              Gilt für alle Tablets mit den Offline-Scoreboards, unabhängig von den Vereinen. Ohne Haken fehlt dort der Knopf
-              „Training“. Tablets übernehmen es beim nächsten Öffnen mit Internet.
-            </small>
-          </span>
-        </label>
-        {testfassung && (
-          <p className="hinweis">Testfassung: Dieser Schalter wirkt hier nicht. Für die Offline-Scoreboards zählt nur der auf app.cuedesk.de.</p>
-        )}
       </section>
 
       <section className="block">

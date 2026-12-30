@@ -1,45 +1,43 @@
-// Bietet die Offline-Fassung die Trainingsspiele an? Das stellt der Super-Admin
-// in der Konsole ein. Einzige Abfrage der Offline-Boards nach draussen: ein
-// Ja/Nein aus der Tabelle oeffentliche_schalter, ohne Anmeldung und ohne etwas
-// zu senden. Ohne Netz gilt der letzte bekannte Stand, ganz ohne: aus.
-//
-// Adresse und oeffentlicher Schluessel kommen beim Bauen aus
-// skripte/offline-bauen.mjs.
+// Zeigt die Offline-Fassung die Trainingsspiele an? Das entscheidet, wer das
+// Tablet benutzt: Knopf in der Hilfe von 8/9/10-Ball und 14.1. Gemerkt wird es
+// nur im Browser dieses Geraets, am Anfang ist es aus.
 
 export const NUR_OFFLINE = import.meta.env.VITE_NUR_OFFLINE === '1';
 
-const MERKER = 'cuedesk-offline-training';
+// Eigener Name: Unter "cuedesk-offline-training" kann noch der Stand des
+// frueheren Schalters aus der Konsole liegen, der zaehlt nicht mehr.
+export const TRAINING_MERKER = 'cuedesk-training-einblenden';
 
-export function trainingGemerkt(): boolean {
+export function trainingEingeblendet(): boolean {
   try {
-    return localStorage.getItem(MERKER) === '1';
+    return localStorage.getItem(TRAINING_MERKER) === '1';
   } catch {
     return false;
   }
 }
 
-let gelesen: boolean | null = null;
+export function trainingEinblenden(an: boolean): void {
+  try {
+    localStorage.setItem(TRAINING_MERKER, an ? '1' : '0');
+  } catch {
+    // Speicher gesperrt: bleibt aus
+  }
+}
 
-// Fragt je Seitenaufruf hoechstens einmal erfolgreich; null: nicht erreichbar
-export async function trainingAbfragen(
-  adresse: string | undefined = import.meta.env.VITE_SCHALTER_ADRESSE,
-  schluessel: string | undefined = import.meta.env.VITE_SCHALTER_SCHLUESSEL
-): Promise<boolean | null> {
-  if (gelesen !== null) return gelesen;
-  if (!adresse || !schluessel) return null;
-  try {
-    const antwort = await fetch(adresse, { headers: { apikey: schluessel }, cache: 'no-store' });
-    const zeilen: unknown = antwort.ok ? await antwort.json() : null;
-    const an: unknown = Array.isArray(zeilen) ? zeilen[0]?.an : null;
-    if (typeof an !== 'boolean') return null;
-    gelesen = an;
-  } catch {
-    return null;
-  }
-  try {
-    localStorage.setItem(MERKER, gelesen ? '1' : '0');
-  } catch {
-    // Speicher gesperrt: gilt nur fuer diese Seite
-  }
-  return gelesen;
+// Knopf und Hilfetext in der Hilfe eines Boards. Beides ist im HTML verborgen
+// und erscheint nur in der Offline-Fassung; angebunden entscheidet der Verein.
+export function trainingKnopfEinrichten(): void {
+  if (!NUR_OFFLINE) return;
+  const knopf = document.getElementById('trainingKnopf');
+  if (!knopf) return;
+  const beschriften = () => {
+    knopf.textContent = trainingEingeblendet() ? 'Training ausblenden' : 'Training einblenden';
+  };
+  knopf.addEventListener('click', () => {
+    trainingEinblenden(!trainingEingeblendet());
+    beschriften();
+  });
+  beschriften();
+  knopf.hidden = false;
+  document.querySelectorAll<HTMLElement>('[data-nur-offline]').forEach((e) => { e.hidden = false; });
 }

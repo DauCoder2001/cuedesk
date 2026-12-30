@@ -585,6 +585,7 @@
   #help-title { font-size: 18px; font-weight: bold; }
   #help-head button { background: rgba(255,255,255,.16); color: #fff; border: none;
     border-radius: 7px; padding: 6px 11px; font-size: 14px; margin: 0; cursor: pointer; }
+  #help-head-actions { display: flex; align-items: center; gap: 8px; }
   #help-body { overflow-y: auto; padding: 4px 18px 16px; font-size: 15px; line-height: 1.5; color: #222; }
   #help-body h3 { color: #1f3b73; font-size: 15px; margin: 14px 0 4px; }
   #help-body ul { margin: 4px 0; padding-left: 20px; }
@@ -757,7 +758,10 @@
   <div id="help-card">
     <div id="help-head">
       <div id="help-title">❓ Bedienung – 14.1 Board &amp; Aufbauhilfe</div>
-      <button id="help-close" type="button" aria-label="Schließen">✕</button>
+      <div id="help-head-actions">
+        <button id="trainingKnopf" type="button" hidden>Training einblenden</button>
+        <button id="help-close" type="button" aria-label="Schließen">✕</button>
+      </div>
     </div>
     <div id="help-body">
       <h3>Punkte zählen</h3>
@@ -788,6 +792,7 @@
         <li><b>📋 Protokoll</b> zeigt den Spielzettel (F | Pkt. | Gesamt je Spieler) und lässt sich drucken.</li>
         <li><b>⚙️</b> ändert die Zielpunkte · <b>✏️</b> die Namen · <b>🔄 Neues Match</b> startet neu.</li>
         <li>Im Turnierspiel gibt es kein <b>Neues Match</b>: Das Ende bestätigst du mit <b>✅ Ergebnis bestätigen</b>, <b>✖ Spiel abbrechen</b> legt die Partie zurück in den Spielplan.</li>
+        <li data-nur-offline hidden><b>Training</b> – Mit <b>Training einblenden</b> oben in dieser Hilfe erscheint auf der Startseite der Knopf <b>Training</b> mit fünf Trainingsspielen, mit <b>Training ausblenden</b> verschwindet er wieder. Das gilt für dieses Tablet.</li>
       </ul>
 
       <h3 style="border-top:1px solid #eee;padding-top:14px;margin-top:16px;">📐 Aufbauhilfe – Wiederaufbau nach 14 Bällen</h3>
@@ -935,6 +940,7 @@
   import { setupFullscreenButton } from "./js/fullscreen.js";
   import { setupProtocolShare } from "./js/share-protocol.js";
   import { waehrendSpeichern } from "./js/knopf-warten.js";
+  import { trainingKnopfEinrichten } from "./js/offline-schalter.ts";
   import { startHinweisText, startHinweisAus } from "./js/start-hinweis.js";
 
   keepScreenAwake();          // Bildschirm im Kiosk-Betrieb anhalten
@@ -1965,6 +1971,7 @@
   /* Hilfe-Overlay */
   function openHelp() { document.getElementById("help-overlay").style.display = "flex"; }
   function closeHelp() { document.getElementById("help-overlay").style.display = "none"; }
+  trainingKnopfEinrichten();
   document.getElementById("help-close").addEventListener("click", closeHelp);
   document.getElementById("help-overlay").addEventListener("click", (e) => {
     if (e.target.id === "help-overlay") closeHelp();

@@ -39,7 +39,11 @@
     h1 { font-size: 6vmin; margin: 0 0 1vmin; text-align: center; text-shadow: 0 0.3vmin 0.8vmin rgba(0,0,0,.40); }
     .sub { color: #eaf3fb; font-size: 3vmin; margin-bottom: 6vmin; text-align: center; text-shadow: 0 0.2vmin 0.6vmin rgba(0,0,0,.35); }
     .boards { display: flex; gap: 4vmin; flex-wrap: wrap; justify-content: center; }
-    .board-btn[hidden] { display: none; }
+    .board-btn[hidden], .app-btn[hidden] { display: none; }
+    .app-btn {
+      margin-top: 6vmin; font: bold 3vmin Arial, sans-serif; color: #fff; padding: 2vmin 4vmin;
+      background: rgba(0,0,0,.18); border: 0.3vmin solid rgba(255,255,255,.7); border-radius: 1.5vmin; cursor: pointer;
+    }
     .board-btn {
       font-size: 4.5vmin; font-weight: bold; padding: 4vmin 6vmin; border-radius: 2vmin;
       border: none; cursor: pointer; color: #fff; line-height: 1.2;
@@ -60,6 +64,7 @@
     <a class="board-btn" style="background:#27ae60" href="14.1_Scoreboard.html">🎯 14.1 endlos</a>
     <a class="board-btn" id="training" style="background:#534ab7" href="Training.html">🏋️ Training</a>
   </div>
+  <button class="app-btn" id="installieren" type="button" hidden>Als App installieren</button>
 
   <!-- Tuch-Sponsor: Z9 Billiard Cloth (Tuch "Ocean Blue") -->
   <div class="z9-badge" title="Tuch-Sponsor: Z9 Billiard Cloth - Ocean Blue">
@@ -71,12 +76,20 @@
   </div>
 
   <script type="module">
-    // Offline-Fassung: Training nur, wenn der Super-Admin es eingeschaltet hat
-    import { NUR_OFFLINE, trainingAbfragen, trainingGemerkt } from './js/offline-schalter.ts';
+    import { NUR_OFFLINE, trainingEingeblendet } from './js/offline-schalter.ts';
+    import { umzugPruefen } from './js/umzug.ts';
+    import { boardsAblegen, installierenAnbieten } from './js/web-app.ts';
     if (NUR_OFFLINE) {
+      // Vor dem Warten, sonst geht die Meldung von Chrome verloren
+      installierenAnbieten(document.getElementById('installieren'));
+      // Offline-Fassung: Training nur, wenn es in der Hilfe eines Boards eingeblendet wurde
       const kachel = document.getElementById('training');
-      kachel.hidden = !trainingGemerkt();
-      void trainingAbfragen().then((an) => { if (an !== null) kachel.hidden = !an; });
+      const zeigen = () => { kachel.hidden = !trainingEingeblendet(); };
+      zeigen();
+      window.addEventListener('pageshow', zeigen); // auch nach "Zurueck" im Browser
+      await umzugPruefen();
+      zeigen();
+      boardsAblegen();
     }
   </script>
 

@@ -42,7 +42,6 @@ Die Konsole öffnet sich nur mit einem sechsstelligen Code aus einer Authenticat
 - **Aufräumen**: verwaiste Daten finden und entfernen. Tischstände, die 48 Stunden unverändert sind, löscht CueDesk ohnehin jede Nacht.
 - **Protokoll**: alle Aktionen der Super-Admins.
 - **Super-Admins**: weitere Super-Admins ernennen oder entfernen. Daneben steht, ob ihre Zwei-Faktor-Anmeldung eingerichtet ist; vorher haben sie keinen Zugriff auf die Konsole.
-- **Trainingsspiele**: legt fest, ob die Offline-Scoreboards den Knopf **Training** zeigen (siehe unten).
 
 Reißt beim Öffnen die Verbindung kurz ab, fragt die Konsole einmal selbst nach. Steht danach „Keine Verbindung zum Server“ da, die Seite neu laden.
 
@@ -59,11 +58,6 @@ Steht Supabase ganz still, kommt von dort auch keine Warnung. Mails der Testfass
 
 ## Scoreboards offline
 
-Die Offline-Fassung der Scoreboards (daucoder2001.github.io/scoreboards; scoreboards.cuedesk.de leitet über das Repo scoreboards-weiterleitung dorthin weiter) entsteht automatisch: Nach jedem Push, der die Scoreboards ändert, baut der Workflow **Scoreboards offline** auf GitHub sie neu und legt sie ab.
+Die Offline-Fassung der Scoreboards entsteht automatisch: Nach jedem Push, der die Scoreboards ändert, baut der Workflow **Scoreboards offline** auf GitHub sie neu und legt sie an beide Adressen, zuerst nach daucoder2001.github.io/scoreboards, dann nach **scoreboards.cuedesk.de** (Repo scoreboards-weiterleitung).
 
-Ob dort **Training** angeboten wird, stellst du unter **Trainingsspiele** mit **Auch in den Offline-Scoreboards anzeigen** ein. Der Haken wirkt sofort und gilt für alle Tablets mit den Offline-Scoreboards, unabhängig von den Vereinen; am Anfang ist er aus.
-
-- Ein Tablet übernimmt die Einstellung beim nächsten Öffnen oder Neuladen. Ohne Internet gilt der letzte bekannte Stand; hat ein Tablet noch nie nachgefragt, fehlt der Knopf.
-- Ist das Training aus, lässt sich ein laufender Durchgang noch zu Ende spielen.
-- Es zählt nur der Haken auf **app.cuedesk.de**, nicht der in der Testfassung.
-- Mit CueDesk verbundene Tablets richten sich nach der Einstellung ihres Vereins auf der Seite **System**.
+Ob dort **Training** erscheint, entscheidet jedes Tablet selbst in der Hilfe von 8/9/10-Ball und 14.1; am Anfang ist es aus. Mit CueDesk verbundene Tablets richten sich nach der Einstellung ihres Vereins auf der Seite **System**. Wie man ein Tablet auf die neue Adresse umstellt, steht im Thema **Tablets und Fernseher**.

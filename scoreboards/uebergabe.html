@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--
+  CueDesk — Scoreboards, Uebergabe der Spielstaende an scoreboards.cuedesk.de
+  (Ablauf: js/umzug.ts). Wirkt nur auf der alten Adresse.
+  Copyright (c) 2026 Matthias Haas
+  SPDX-License-Identifier: MIT
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Billard-Scoreboards</title>
+</head>
+<body style="font-family: Arial, sans-serif; text-align: center; margin-top: 20vh; background: #0d88d0; color: #fff;">
+  <p id="text">Spielstände werden übernommen …</p>
+  <p><a href="index.html" style="color: #fff;">Zur Startseite der Scoreboards</a></p>
+  <script type="module">
+    import { ALTER_RECHNER, rueckweg } from './js/umzug.ts';
+    if (location.hostname === ALTER_RECHNER) {
+      let ziel = 'https://scoreboards.cuedesk.de/';
+      try { ziel = rueckweg(location.search, localStorage); } catch { /* Speicher gesperrt */ }
+      location.replace(ziel);
+    } else {
+      document.getElementById('text').textContent = 'Diese Seite wird hier nicht gebraucht.';
+    }
+  </script>
+</body>
+</html>

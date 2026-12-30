@@ -1,5 +1,12 @@
 # Änderungen an CueDesk
 
+## 0.38.0 – 30.12.2026
+
+- **Offline-Scoreboards** laufen jetzt direkt unter **scoreboards.cuedesk.de** statt nur weiterzuleiten. Die bisherige Adresse funktioniert unverändert weiter. Beim ersten Öffnen der neuen Adresse kommen laufende Spiele, Protokolle und die Einstellung zum Training von der alten mit.
+- **Web-App** unter scoreboards.cuedesk.de: eigenes Symbol, Vollbild im Querformat, Start auch ohne Internet. In Chrome auf Android gibt es dafür den Knopf **Als App installieren**.
+- **Training** in den Offline-Scoreboards blendet jetzt jedes Tablet selbst ein oder aus, oben in der Hilfe von 8/9/10-Ball und 14.1. Am Anfang ist es aus. Der Schalter in der Konsole entfällt, die Offline-Scoreboards fragen keine Datenbank mehr.
+- Hilfe **Tablets und Fernseher**: Anleitungen zum Umstellen von Android-Tablets und iPads.
+
 ## 0.37.0 – 29.12.2026
 
 - **Einladen, Konto schon vorhanden**: Wer schon ein CueDesk-Konto hat und neu in einen Verein kommt, bekommt jetzt eine kurze Hinweis-Mail mit dem Vereinsnamen und einem Link zu CueDesk. Bisher erfuhr die Person nichts davon.

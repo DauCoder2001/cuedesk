@@ -659,11 +659,11 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     merken();
     if (schirm === 'spiel') zeichnen();
   }
-  // Vom Verein gesperrt (Seite "System"), in der Offline-Fassung vom Super-Admin
+  // Vom Verein gesperrt (Seite "System"), in der Offline-Fassung am Tablet ausgeblendet
   let gesperrt = trainingAnfangsGesperrt();
   if (TRAINING_OFFLINE) {
-    $('gesperrt-titel').textContent = 'Training ist hier zurzeit nicht verfügbar';
-    $('gesperrt-text').textContent = 'Über 🏠 geht es zurück zur Spielauswahl.';
+    $('gesperrt-titel').textContent = 'Training ist auf diesem Tablet ausgeblendet';
+    $('gesperrt-text').textContent = 'Einblenden kannst du es in der Hilfe von 8/9/10-Ball oder 14.1. Über 🏠 geht es zurück zur Startseite.';
   }
   function zeigen(neu) {
     if (gesperrt && ['wer', 'spieler', 'pin'].includes(neu)) neu = 'gesperrt';

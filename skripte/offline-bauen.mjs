@@ -4,18 +4,20 @@
 // frueher bei Pool-TS (Git_Standalone). So laufen die Boards auf GitHub Pages
 // und auch direkt als Datei vom Tablet, ohne Server. Gebaut wird mit
 // VITE_NUR_OFFLINE=1: anbindung.ts bleibt immer offline, der Zugang zur
-// Datenbank ist nicht enthalten. Einzige Ausnahme: Startseite und Training
-// lesen einen Ja/Nein-Schalter der Konsole (scoreboards/js/offline-schalter.ts).
-// Dafuer braucht der Bau SCHALTER_URL und SCHALTER_KEY (oeffentlicher
-// Schluessel); fehlen sie, bleibt Training in der Offline-Fassung aus. Die Namen bleiben die alten (index_pool.html,
+// Datenbank ist nicht enthalten. Die Namen bleiben die alten (index_pool.html,
 // index141.html), damit Lesezeichen auf den Tablets weiter stimmen.
 //
-// Ergebnis im Ordner offline/; der Workflow scoreboards-offline.yml legt ihn
-// ins Repository aus der Variable SCOREBOARDS_ZIEL. Neue Seiten, die offline
-// gebraucht werden, hier in SEITEN eintragen.
+// Zwei Ergebnisse, die der Workflow scoreboards-offline.yml verteilt:
+//   offline/         daucoder2001.github.io/scoreboards (Repository aus der
+//                    Variable SCOREBOARDS_ZIEL), daraus auch das ZIP der Homepage
+//   offline-domain/  scoreboards.cuedesk.de: dieselben Boards als Web-App, dazu
+//                    die Dateien aus scoreboards/domain/ (Symbole, sw.js, ...)
+// Neue Seiten, die offline gebraucht werden, hier in SEITEN eintragen, Boards
+// dazu in SEITEN von scoreboards/js/umzug.ts.
 
 import { build } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 const wurzel = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const quelle = join(wurzel, 'scoreboards');
 const ziel = join(wurzel, 'offline');
+const zielDomain = join(wurzel, 'offline-domain');
 const zwischen = join(wurzel, 'offline-bau');
 
 // Quelle in scoreboards/ -> Name in der Offline-Fassung
@@ -31,8 +34,11 @@ const SEITEN = [
   ['Pool_Scoreboard.html', 'index_pool.html'],
   ['14.1_Scoreboard.html', 'index141.html'],
   ['14.1_Log.html', '14.1_Log.html'],
-  ['Training.html', 'index_training.html']
+  ['Training.html', 'index_training.html'],
+  ['uebergabe.html', 'uebergabe.html']
 ];
+// Holt Spielstaende von der alten Adresse, auf der neuen hat sie nichts zu tun
+const NUR_ALTE_ADRESSE = ['uebergabe.html'];
 
 // Weitere Dateien: [Quelle relativ zur Wurzel, Name im Ziel]
 const BEIGABEN = [
@@ -42,18 +48,8 @@ const BEIGABEN = [
   ['scoreboards/offline-repo/.nojekyll', '.nojekyll']
 ];
 
-// Genau diese eine Adresse darf in den Seiten SCHALTER_SEITEN stehen
-const { SCHALTER_URL = '', SCHALTER_KEY = '' } = process.env;
-if (SCHALTER_KEY && !SCHALTER_KEY.startsWith('sb_publishable_')) {
-  console.error('SCHALTER_KEY ist kein öffentlicher Schlüssel (sb_publishable_...).');
-  process.exit(1);
-}
-const schalterAdresse = SCHALTER_URL && SCHALTER_KEY
-  ? `${SCHALTER_URL}/rest/v1/oeffentliche_schalter?name=eq.offline_training&select=an` : '';
-if (!schalterAdresse) console.warn('SCHALTER_URL oder SCHALTER_KEY fehlt: Training bleibt in dieser Offline-Fassung aus.');
-const SCHALTER_SEITEN = ['index.html', 'index_training.html'];
-
 await rm(ziel, { recursive: true, force: true });
+await rm(zielDomain, { recursive: true, force: true });
 await rm(zwischen, { recursive: true, force: true });
 await mkdir(ziel, { recursive: true });
 
@@ -65,9 +61,7 @@ for (const [datei] of SEITEN) {
     base: './',
     logLevel: 'warn',
     define: {
-      'import.meta.env.VITE_NUR_OFFLINE': JSON.stringify('1'),
-      'import.meta.env.VITE_SCHALTER_ADRESSE': JSON.stringify(schalterAdresse),
-      'import.meta.env.VITE_SCHALTER_SCHLUESSEL': JSON.stringify(schalterAdresse ? SCHALTER_KEY : '')
+      'import.meta.env.VITE_NUR_OFFLINE': JSON.stringify('1')
     },
     plugins: [viteSingleFile()],
     build: {
@@ -104,25 +98,47 @@ for (const [datei, neu] of SEITEN) {
 for (const [von, nach] of BEIGABEN) await copyFile(join(wurzel, von), join(ziel, nach));
 await rm(zwischen, { recursive: true, force: true });
 
-// Pruefung: keine Datenbank ausser dem Schalter, keine nachgeladenen Dateien
-const fehler = [];
+// scoreboards.cuedesk.de: dieselben Dateien als Web-App
+await mkdir(zielDomain);
 for (const name of await readdir(ziel)) {
-  if (!name.endsWith('.html')) continue;
-  let text = await readFile(join(ziel, name), 'utf8');
-  if (schalterAdresse && SCHALTER_SEITEN.includes(name)) {
-    if (!text.includes(schalterAdresse)) fehler.push(`${name}: fragt den Schalter für Training nicht ab`);
-    text = text.split(schalterAdresse).join('');
-  }
-  if (text.includes('supabase.co')) fehler.push(`${name}: enthält eine Datenbankadresse`);
-  if (/(src|href)="[^"]*assets\//.test(text)) fehler.push(`${name}: lädt Dateien aus assets/ nach`);
-  if (/<script[^>]+src="(?!https?:)/.test(text)) fehler.push(`${name}: bindet ein Skript als Datei ein`);
-  // Nur Verweise auf die eigenen Seiten und manifest.json sind erlaubt
-  for (const [, pfad] of text.matchAll(/(?:src|href)="\.?\/?([^"#?:]+\.[a-z0-9]+)"/g)) {
-    if (!pfad.endsWith('.html') && pfad !== 'manifest.json') fehler.push(`${name}: verweist auf die fehlende Datei ${pfad}`);
+  if (NUR_ALTE_ADRESSE.includes(name)) continue;
+  if (!name.endsWith('.html')) { await copyFile(join(ziel, name), join(zielDomain, name)); continue; }
+  const text = await readFile(join(ziel, name), 'utf8');
+  // Symbol fuer den Home-Bildschirm des iPads; Android nimmt das Manifest
+  await writeFile(join(zielDomain, name), text.replace(/<head>/i, '<head>\n<link rel="apple-touch-icon" href="icon-180.png">'));
+}
+for (const name of await readdir(join(quelle, 'domain'))) await copyFile(join(quelle, 'domain', name), join(zielDomain, name));
+// Was das Geraet fuer den Start ohne Internet ablegt. STAND haengt am Inhalt:
+// Nur bei einer Aenderung entsteht ein neues sw.js.
+const abzulegen = (await readdir(zielDomain)).filter((n) => /\.(html|json|png)$/.test(n) && n !== '404.html').sort();
+const summe = createHash('sha256');
+for (const name of abzulegen) summe.update(name).update(await readFile(join(zielDomain, name)));
+const sw = await readFile(join(zielDomain, 'sw.js'), 'utf8');
+await writeFile(join(zielDomain, 'sw.js'), sw
+  .replace("'__STAND__'", `'scoreboards-${summe.digest('hex').slice(0, 12)}'`)
+  .replace("'__DATEIEN__'", JSON.stringify(abzulegen)));
+
+// Pruefung: keine Datenbank, keine nachgeladenen Dateien
+const fehler = [];
+for (const ordner of [ziel, zielDomain]) {
+  const da = await readdir(ordner);
+  for (const name of da) {
+    if (!/\.(html|js)$/.test(name)) continue;
+    const text = await readFile(join(ordner, name), 'utf8');
+    const wo = `${ordner === ziel ? 'offline' : 'offline-domain'}/${name}`;
+    if (text.includes('supabase.co')) fehler.push(`${wo}: enthält eine Datenbankadresse`);
+    if (/__STAND__|__DATEIEN__/.test(text)) fehler.push(`${wo}: Platzhalter nicht ersetzt`);
+    if (/(src|href)="[^"]*assets\//.test(text)) fehler.push(`${wo}: lädt Dateien aus assets/ nach`);
+    if (/<script[^>]+src="(?!https?:)/.test(text)) fehler.push(`${wo}: bindet ein Skript als Datei ein`);
+    // Nur Verweise auf Dateien, die auch mitkommen
+    for (const [, pfad] of text.matchAll(/(?:src|href)="\.?\/?([^"#?:]+\.[a-z0-9]+)"/g)) {
+      if (!da.includes(pfad)) fehler.push(`${wo}: verweist auf die fehlende Datei ${pfad}`);
+    }
   }
 }
 if (fehler.length) {
   console.error(`Offline-Fassung fehlerhaft:\n${fehler.join('\n')}`);
   process.exit(1);
 }
-console.log(`Offline-Fassung in offline/: ${(await readdir(ziel)).join(', ')}`);
+console.log(`offline/: ${(await readdir(ziel)).join(', ')}`);
+console.log(`offline-domain/: ${(await readdir(zielDomain)).join(', ')}`);

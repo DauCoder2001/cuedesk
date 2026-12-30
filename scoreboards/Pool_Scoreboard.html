@@ -466,6 +466,7 @@ button:disabled { opacity: 0.4; }
     <div id="help-head">
       <div id="help-title">❓ Regeln – 8/9/10-Ball (Kurzfassung)</div>
       <div id="help-head-actions">
+        <button id="trainingKnopf" type="button" hidden>Training einblenden</button>
         <button id="helpCloseBtn" type="button">✕ Schließen</button>
       </div>
     </div>
@@ -481,6 +482,7 @@ button:disabled { opacity: 0.4; }
         <li><b>Namen</b> – Mit <b>✏️</b> neben dem Namen änderst du ihn.</li>
         <li><b>Im Turnierbetrieb</b> gilt immer Wechsel-Break, das <i>Race to</i> kommt aus dem Turnier und die Namen stehen fest – der Break-Knopf und <b>⚙️</b> wirken dann nicht. Ist das Ziel erreicht, erscheint <b>✅ Ergebnis bestätigen</b>.</li>
         <li><b>📋 Protokoll</b> zeigt die <b>letzten 10 beendeten Spiele an diesem Tisch</b> (Datum, Uhrzeit, Spielart, Begegnung, Ergebnis) – nicht den Verlauf des laufenden Spiels. Ohne CueDesk merkt sich das Tablet die Spiele selbst: Ein Spiel kommt beim <b>Neuen Match</b> hinein, wenn das Race erreicht ist (oder ohne Race-to gespielt wurde). Die Liste gibt es nur auf diesem Gerät.</li>
+        <li data-nur-offline hidden><b>Training</b> – Mit <b>Training einblenden</b> oben in dieser Hilfe erscheint auf der Startseite der Knopf <b>Training</b> mit fünf Trainingsspielen, mit <b>Training ausblenden</b> verschwindet er wieder. Das gilt für dieses Tablet.</li>
       </ul>
 
       <h3 style="border-top:1px solid #eee;padding-top:14px;margin-top:16px;">Allgemeine Regeln (für 8-, 9- und 10-Ball)</h3>
@@ -580,6 +582,7 @@ button:disabled { opacity: 0.4; }
   import { keepScreenAwake } from "./js/wake-lock.js";
   import { setupFullscreenButton } from "./js/fullscreen.js";
   import { waehrendSpeichern } from "./js/knopf-warten.js";
+  import { trainingKnopfEinrichten } from "./js/offline-schalter.ts";
   import { startHinweisText, startHinweisAus } from "./js/start-hinweis.js";
 
   keepScreenAwake();          // Bildschirm im Kiosk-Betrieb anhalten
@@ -1349,6 +1352,7 @@ async function newGame() {
   document.getElementById('helpBtn').addEventListener('click', () => {
     document.getElementById('help-overlay').style.display = 'flex';
   });
+  trainingKnopfEinrichten();
   document.getElementById('helpCloseBtn').addEventListener('click', () => {
     document.getElementById('help-overlay').style.display = 'none';
   });

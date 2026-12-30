@@ -7,6 +7,7 @@ dist/
 tsconfig.tsbuildinfo
 offline/
 offline-bau/
+offline-domain/
 # Original-Grafiken und Vereinslogos; die fertigen Icons liegen in public/
 Grafiken-Logos/
 # Echte Vereinsdaten (Excel-Serien, Exporte) nie ins Repository und nie nach

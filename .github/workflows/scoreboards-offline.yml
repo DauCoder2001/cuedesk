@@ -1,25 +1,24 @@
 name: Scoreboards offline
 
 # Baut die Offline-Fassung der Scoreboards (npm run offline, je Board eine
-# HTML-Datei) und legt sie in das Repository aus der Variable
-# SCOREBOARDS_ZIEL (DauCoder2001/scoreboards). Laeuft, wenn sich die
+# HTML-Datei) und legt sie an beide Adressen. Laeuft, wenn sich die
 # Scoreboards aendern, und auf Knopfdruck.
 #
-# Adresse bleibt daucoder2001.github.io/scoreboards (dort liegt auch der
-# Speicher der Tablets). scoreboards.cuedesk.de ist nur ein Wegweiser dorthin:
-# eigenes Repo DauCoder2001/scoreboards-weiterleitung mit der Datei CNAME und
-# einer Weiterleitungsseite (bei IONOS: CNAME scoreboards ->
-# daucoder2001.github.io). Hier deshalb KEINE Datei CNAME schreiben: Die
-# Domain gehoert dem Weiterleitungs-Repo, und mit CNAME leitete github.io
-# dauerhaft auf die Domain um.
+#   offline/        -> Repository aus der Variable SCOREBOARDS_ZIEL
+#                      (DauCoder2001/scoreboards): daucoder2001.github.io/scoreboards.
+#                      Hier KEINE Datei CNAME schreiben: Damit leitete github.io
+#                      sofort alle um, und der Parallelbetrieb waere vorbei.
+#   offline-domain/ -> DauCoder2001/scoreboards-weiterleitung: scoreboards.cuedesk.de.
+#                      Dessen Datei CNAME bleibt stehen, an ihr haengt die Domain
+#                      (bei IONOS: CNAME scoreboards -> daucoder2001.github.io).
+#
+# Der Browser speichert je Adresse getrennt. Beim ersten Oeffnen holt die neue
+# Adresse die Spielstaende einmal von der alten (scoreboards/js/umzug.ts).
 #
 # Einmalig in GitHub (Settings -> Secrets and variables -> Actions):
 #   Variable SCOREBOARDS_ZIEL  DauCoder2001/scoreboards
 #   Secret   SCOREBOARDS_TOKEN Fine-grained Token, nur Contents: Read and
-#                              write auf das Ziel-Repository
-#   Variablen PROD_SUPABASE_URL und PROD_SUPABASE_KEY (oeffentlicher
-#   Schluessel): Startseite und Training lesen damit den Schalter der Konsole
-#   auf app.cuedesk.de, ob die Trainingsspiele angeboten werden
+#                              write auf BEIDE Repositories
 
 on:
   push:
@@ -45,11 +44,9 @@ jobs:
         env:
           ZIEL: ${{ vars.SCOREBOARDS_ZIEL }}
           TOKEN_DA: ${{ secrets.SCOREBOARDS_TOKEN != '' }}
-          SCHALTER_DA: ${{ vars.PROD_SUPABASE_URL != '' && vars.PROD_SUPABASE_KEY != '' }}
         run: |
           if [ -z "$ZIEL" ]; then echo "::error::Variable SCOREBOARDS_ZIEL fehlt."; exit 1; fi
           if [ "$TOKEN_DA" != "true" ]; then echo "::error::Secret SCOREBOARDS_TOKEN fehlt."; exit 1; fi
-          if [ "$SCHALTER_DA" != "true" ]; then echo "::error::Variable PROD_SUPABASE_URL oder PROD_SUPABASE_KEY fehlt."; exit 1; fi
           echo "Ziel: $ZIEL"
 
       - uses: actions/checkout@v7
@@ -62,29 +59,40 @@ jobs:
       - run: npm ci
 
       - name: Offline-Fassung bauen
-        env:
-          SCHALTER_URL: ${{ vars.PROD_SUPABASE_URL }}
-          SCHALTER_KEY: ${{ vars.PROD_SUPABASE_KEY }}
         run: npm run offline
 
-      - name: Ziel-Repository holen
+      - name: Repository der alten Adresse holen
         uses: actions/checkout@v7
         with:
           repository: ${{ vars.SCOREBOARDS_ZIEL }}
           token: ${{ secrets.SCOREBOARDS_TOKEN }}
           path: ziel
 
+      - name: Repository von scoreboards.cuedesk.de holen
+        uses: actions/checkout@v7
+        with:
+          repository: DauCoder2001/scoreboards-weiterleitung
+          token: ${{ secrets.SCOREBOARDS_TOKEN }}
+          path: ziel-domain
+
+      # Erst die alte Adresse: Die neue holt dort die Spielstaende ab
       - name: Dateien ersetzen und pushen
         run: |
-          cd ziel
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a ../offline/. .
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Keine Aenderung an der Offline-Fassung."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Offline-Fassung aus CueDesk ${GITHUB_SHA::7}"
-          git push
+          ablegen() { # Quelle, Ziel
+            cd "$GITHUB_WORKSPACE/$2"
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name CNAME -exec rm -rf {} +
+            cp -a "$GITHUB_WORKSPACE/$1/." .
+            git add -A
+            if git diff --cached --quiet; then
+              echo "$2: keine Aenderung."
+              return 0
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Offline-Fassung aus CueDesk ${GITHUB_SHA::7}"
+            git push || { echo "::error::Push nach $2 abgelehnt. Darf SCOREBOARDS_TOKEN in beide Repositories schreiben?"; return 1; }
+          }
+          if [ -e ziel/CNAME ]; then echo "::error::Im Repository der alten Adresse liegt eine Datei CNAME."; exit 1; fi
+          if ! grep -qx "scoreboards.cuedesk.de" ziel-domain/CNAME; then echo "::error::CNAME fehlt oder ist falsch."; exit 1; fi
+          ablegen offline ziel
+          ablegen offline-domain ziel-domain

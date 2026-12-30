@@ -21,9 +21,11 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { leisteZeigen } from './hinweisleiste';
-import { NUR_OFFLINE, trainingAbfragen, trainingGemerkt } from './offline-schalter';
+import { NUR_OFFLINE, trainingEingeblendet } from './offline-schalter';
 import { PROTOKOLL_ANZAHL, protokollErgaenzen, protokollLesen, protokollSchluessel } from './protokoll-offline';
 import type { Offen, Stand } from './training-regeln';
+import { umzugPruefen } from './umzug';
+import { boardsAblegen } from './web-app';
 import { VERALTET_NACH_MS } from '../../src/live';
 import { trainingAn } from '../../src/vereinseinstellungen';
 import { spieltagGesamt } from '../../src/zuschauen';
@@ -63,6 +65,10 @@ function sitzungImBrowser(): boolean {
 
 // Muss vor allem anderen einmal aufgerufen werden (Top-Level-await im Scoreboard).
 export async function starten(): Promise<{ betriebsart: Betriebsart; tisch: string }> {
+  if (NUR_OFFLINE) {
+    await umzugPruefen(); // vor dem ersten Lesen des Browser-Speichers
+    boardsAblegen();
+  }
   const parameter = new URLSearchParams(window.location.search);
   const roh = parameter.get('table');
   const ausAdresse = roh && /^[1-9]\d*$/.test(roh) ? roh : null;
@@ -335,21 +341,18 @@ export function trainingMitAnmeldung(): boolean {
   return betriebsart === 'angebunden' && geraetKonto !== null;
 }
 
-// Offline-Fassung: Bis zur ersten Antwort gilt der gemerkte Stand
+// Offline-Fassung: ein- und ausgeblendet in der Hilfe von 8/9/10-Ball und 14.1
 export const TRAINING_OFFLINE = NUR_OFFLINE;
 export function trainingAnfangsGesperrt(): boolean {
-  return NUR_OFFLINE && !trainingGemerkt();
+  return NUR_OFFLINE && !trainingEingeblendet();
 }
 
 // Hat der Verein die Trainingsspiele gesperrt (Seite "System")? In der
-// Offline-Fassung entscheidet der Schalter der Konsole; ein Tablet ohne
+// Offline-Fassung entscheidet der Knopf in der Hilfe; ein Tablet ohne
 // Kopplung hat keinen Verein, dort ist Training immer moeglich.
 // null: nicht feststellbar.
 export async function trainingGesperrt(): Promise<boolean | null> {
-  if (NUR_OFFLINE) {
-    const an = await trainingAbfragen();
-    return an === null ? null : !an;
-  }
+  if (NUR_OFFLINE) return !trainingEingeblendet();
   if (!verbindung) return false;
   const { data, error } = await verbindung.supabase
     .from('vereine')

@@ -64,4 +64,31 @@ Nach der Rückfrage fährt das Gerät innerhalb von 30 Sekunden herunter. Der Be
 
 ## Ohne Internet
 
-Fällt das Internet aus, zählen die Scoreboards trotzdem weiter. Ergebnisse aus dieser Zeit trägst du danach in CueDesk nach. Unabhängig von CueDesk gibt es die Scoreboards auch als Offline-Fassung unter daucoder2001.github.io/scoreboards; kürzer geht es über scoreboards.cuedesk.de, das dorthin weiterleitet. Dort merkt sich jedes Tablet im Pool-Scoreboard die letzten 10 beendeten Spiele seines Tisches (**📋 Protokoll**); die Liste gibt es nur auf diesem Gerät und in diesem Browser.
+Fällt das Internet aus, zählen die Scoreboards trotzdem weiter. Ergebnisse aus dieser Zeit trägst du danach in CueDesk nach.
+
+## Offline-Scoreboards ohne CueDesk
+
+Unabhängig von CueDesk gibt es die Scoreboards als Offline-Fassung unter **scoreboards.cuedesk.de**. Dort merkt sich jedes Tablet im Pool-Scoreboard die letzten 10 beendeten Spiele seines Tisches (**📋 Protokoll**); die Liste gibt es nur auf diesem Gerät und in diesem Browser.
+
+Die bisherige Adresse daucoder2001.github.io/scoreboards funktioniert weiter und bekommt dieselben Boards. Die Web-App und den Start ohne Internet gibt es nur unter scoreboards.cuedesk.de.
+
+### Android-Tablet umstellen (Chrome)
+
+1. In Chrome **scoreboards.cuedesk.de** öffnen. Laufende Spiele und Protokolle der bisherigen Adresse kommen beim ersten Öffnen von selbst mit.
+2. Auf der Startseite **Als App installieren** antippen. Fehlt der Knopf, die Seite etwa eine halbe Minute offen lassen und einmal antippen, oder im Menü von Chrome (⋮) die Installation wählen.
+3. Die App über das neue Symbol mit der schwarzen 8 öffnen und prüfen, ob die Spielstände da sind.
+4. Das alte Symbol löschen.
+
+### iPad umstellen (Safari)
+
+Auf dem iPad hat jedes Symbol einen eigenen Speicher. Spielstände und Protokolle aus dem alten Symbol kommen deshalb nicht mit.
+
+1. Im alten Symbol laufende Spiele zu Ende spielen und Protokolle ansehen, die noch gebraucht werden.
+2. In Safari **scoreboards.cuedesk.de** öffnen.
+3. **Teilen** antippen, dann **Zum Home-Bildschirm** und **Hinzufügen**.
+4. Das neue Symbol einmal **mit WLAN** öffnen. Dabei legt das iPad die Boards ab und startet sie danach auch ohne Internet.
+5. Das alte Symbol löschen. Seine Protokolle sind damit weg.
+
+### Training ein- und ausblenden
+
+Der Knopf **Training** fehlt auf der Startseite zunächst. Einblenden lässt er sich an jedem Tablet selbst: im Board **8/9/10-Ball** oder **14.1 endlos** die **Hilfe** öffnen und oben **Training einblenden** antippen. **Training ausblenden** nimmt ihn wieder weg. Mit CueDesk verbundene Tablets haben diesen Knopf nicht, dort entscheidet der Verein auf der Seite **System**.
