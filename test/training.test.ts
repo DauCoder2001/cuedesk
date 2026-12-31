@@ -19,7 +19,7 @@ describe('Trainingsspiele', () => {
     expect(framesText(null)).toBe('');
     expect(framesText({ frames: 'x' })).toBe('');
   });
-  test('Equal Offense und X-Ball als Text; Unlesbares bleibt leer', () => {
+  test('Run-Out 15+ und X-Ball als Text; Unlesbares bleibt leer', () => {
     expect(verlaufText('equal_offense', { stufe: 2, versuche: [11, 8] })).toBe('Stufe 2: 11 · 8');
     expect(verlaufText('equal_offense', {})).toBe('');
     const x = { klasse: 5, start: -2, racks: [0, 3] };

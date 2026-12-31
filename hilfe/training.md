@@ -4,7 +4,7 @@ rollen: alle
 seiten: training
 reihenfolge: 62
 ---
-Am Tablet am Tisch gibt es neben **8/9/10-Ball** und **14.1 endlos** die Kachel **Training**. Dort gibt es **Bowlliard**, **Equal Offense**, **Progressive X-Ball**, **One Pocket** und **Rotation**; die beiden letzten auch zu zweit.
+Am Tablet am Tisch gibt es neben **8/9/10-Ball** und **14.1 endlos** die Kachel **Training**. Dort gibt es **Bowlliard**, **Run-Out 15+**, **Progressive X-Ball**, **One Pocket** und **Rotation**; die beiden letzten auch zu zweit.
 
 ## Freischalten
 
@@ -51,21 +51,22 @@ Nach jeder Aufnahme tippst du die Kugel an, die zeigt, **wie viele Kugeln noch a
 - Im Bogen steht hinter der Aufnahme ein **F**. Unter 0 fällt das Ergebnis nicht.
 - Die Einstellung gilt für diesen Durchgang, beim nächsten steht sie wieder auf **Aus**. Durchgänge mit und ohne Strafpunkte zählen für denselben Bestwert.
 
-## Equal Offense
+## Run-Out 15+
+
+Angelehnt an „Equal Offense“ von Jerry Briesath.
 
 Ein Durchgang hat 10 Versuche, jede versenkte Kugel zählt einen Punkt. Der Anstoß zählt nicht, dabei gefallene Kugeln kommen zurück auf den Tisch. Danach geht es mit Ball in Hand und mit Ansage los.
 
 | Stufe | Kugeln je Versuch | Erlaubte Fehler | Mindestwert | Ziel |
 |---|---|---|---|---|
 | 1 | 15 | 2 | – | 120 |
-| 2 | 15 | 1 | 80 | 120 |
-| 3 | 15 | 0 | 70 | 120 |
-| 4 | 20 (14.1-Serie) | 0 | 130 | 170 |
-| 5 | 30 (14.1-Serie) | 0 | 180 | 280 |
+| 2 | 15 | 1 | 60 | 120 |
+| 3 | 15 | 0 | 60 | 120 |
+| 4 | 20 (14.1-Serie) | 0 | 85 | 170 |
 
-- **Eingabe**: am Ende jedes Versuchs antippen, wie viele Kugeln noch auf dem Tisch liegen. In Stufe 4 und 5 wird zwischendurch neu aufgebaut, dort tippst du auf Zahlentasten an, wie viele Kugeln du **versenkt** hast.
+- **Eingabe**: am Ende jedes Versuchs antippen, wie viele Kugeln noch auf dem Tisch liegen. In Stufe 4 wird zwischendurch neu aufgebaut, dort tippst du auf Zahlentasten an, wie viele Kugeln du **versenkt** hast.
 - **Aufstieg**: wenn du das Ziel der Stufe zweimal erreicht hast.
-- **Abstieg**: nur wenn der erste Durchgang nach dem Aufstieg unter dem Mindestwert bleibt. Später bleibt die Stufe, auch an einem schlechten Tag.
+- **Abstieg**: nur wenn du im ersten Durchgang nach dem Aufstieg nicht einmal das halbe Ziel schaffst (den Mindestwert). Später bleibt die Stufe, auch an einem schlechten Tag.
 - Die Stufe ist vorgewählt, vor dem ersten Versuch kannst du sie ändern. Ab dann zählt die gewählte Stufe.
 
 ## Progressive X-Ball
@@ -127,4 +128,4 @@ Vereins-Administrator und Turnierleiter sehen auf der Seite **Live**, an welchem
 
 ## Ergebnisse ansehen
 
-Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Bei Equal Offense steht dort deine Stufe, verglichen werden nur Durchgänge derselben Stufe. Bei Progressive X-Ball stehen Kugelzahl, Stand und gewonnene Sätze; in der Liste siehst du je Rack, wie viele Kugeln liegen geblieben sind. Bei One Pocket und Rotation wechselst du zwischen **Allein** und **Zu zweit**; zu zweit stehen dort Gegner, Spielstand und deine Bilanz. Beim Bowlliard mit Fouls steht das Ergebnis mit Abzug, zum Beispiel „121 (122 − 1 Foul)“, beim X-Ball die Satzlänge ±5 oder ±10. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.
+Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Bei Run-Out 15+ steht dort deine Stufe, verglichen werden nur Durchgänge derselben Stufe. Bei Progressive X-Ball stehen Kugelzahl, Stand und gewonnene Sätze; in der Liste siehst du je Rack, wie viele Kugeln liegen geblieben sind. Bei One Pocket und Rotation wechselst du zwischen **Allein** und **Zu zweit**; zu zweit stehen dort Gegner, Spielstand und deine Bilanz. Beim Bowlliard mit Fouls steht das Ergebnis mit Abzug, zum Beispiel „121 (122 − 1 Foul)“, beim X-Ball die Satzlänge ±5 oder ±10. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.

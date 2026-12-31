@@ -7,7 +7,7 @@ import type { EqualOffense, Partie, XBall } from '../scoreboards/js/training-reg
 
 export const SPIEL_NAME: Record<TrainingsspielArt, string> = {
   bowlliard: 'Bowlliard',
-  equal_offense: 'Equal Offense',
+  equal_offense: 'Run-Out 15+',
   x_ball: 'Progressive X-Ball',
   one_pocket: 'One Pocket',
   rotation: 'Rotation'
@@ -73,7 +73,7 @@ export function bilanz(spiele: Trainingsspiel[], spiel: TrainingsspielArt) {
   return { partien: partien.length, siege: partien.filter((s) => s.gewonnen).length };
 }
 
-// Nur Gleiches laesst sich vergleichen: Equal Offense je Stufe, One Pocket und
+// Nur Gleiches laesst sich vergleichen: Run-Out 15+ je Stufe, One Pocket und
 // Rotation allein oder zu zweit. Leer: keine Unterteilung.
 export function gruppe(s: Pick<Trainingsspiel, 'spiel' | 'art' | 'daten'>): string {
   if (s.spiel === 'equal_offense') return `Stufe ${equalOffense(s.daten)?.stufe ?? '?'}`;

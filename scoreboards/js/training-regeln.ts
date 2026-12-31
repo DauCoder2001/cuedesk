@@ -121,25 +121,26 @@ export function zeichen(frame: number[]): string[] {
   });
 }
 
-// ---------- Equal Offense ----------
+// ---------- Run-Out 15+ (Kennung equal_offense) ----------
 //
+// Angelehnt an "Equal Offense" von Jerry Briesath; Stufen und Mindestwerte sind eigene.
 // 10 Versuche je Durchgang. Stufe 1 bis 3: 15 Kugeln mit 3, 2 bzw. 1 Aufnahme;
-// Stufe 4 und 5: 14.1-Serie bis 20 bzw. 30 ohne Fehler. Jede Kugel ein Punkt.
+// Stufe 4: 14.1-Serie bis 20 ohne Fehler. Jede Kugel ein Punkt.
 // Aufstieg, wenn das Ziel der Stufe zweimal erreicht ist. Abstieg nur, wenn der
-// erste Durchgang nach dem Aufstieg unter dem Mindestwert bleibt.
+// erste Durchgang nach dem Aufstieg unter dem Mindestwert (halbes Ziel) bleibt.
+// Eine Stufe 5 gab es bis 0.43.0; alte Ergebnisse daraus zaehlen nicht mehr mit.
 
 export const VERSUCHE = 10;
 
 export type Stufe = { kugeln: number; aufnahmen: number; mindest: number; ziel: number };
 export const STUFEN: Stufe[] = [
   { kugeln: 15, aufnahmen: 3, mindest: 0, ziel: 120 },
-  { kugeln: 15, aufnahmen: 2, mindest: 80, ziel: 120 },
-  { kugeln: 15, aufnahmen: 1, mindest: 70, ziel: 120 },
-  { kugeln: 20, aufnahmen: 1, mindest: 130, ziel: 170 },
-  { kugeln: 30, aufnahmen: 1, mindest: 180, ziel: 280 }
+  { kugeln: 15, aufnahmen: 2, mindest: 60, ziel: 120 },
+  { kugeln: 15, aufnahmen: 1, mindest: 60, ziel: 120 },
+  { kugeln: 20, aufnahmen: 1, mindest: 85, ziel: 170 }
 ];
 
-// Stufe 4 und 5 bauen mitten im Versuch neu auf: dort zaehlen die versenkten
+// Stufe 4 baut mitten im Versuch neu auf: dort zaehlen die versenkten
 // Kugeln, nicht die auf dem Tisch
 export const istSerie = (stufe: number) => STUFEN[stufe - 1].kugeln > 15;
 
@@ -318,7 +319,7 @@ export function standNach(stand: Stand, e: Ergebnis): Stand {
 export function standText(stand: Stand, spiel: Ergebnis['spiel']): string {
   if (spiel === 'bowlliard') return stand.bowlliard === null ? '10 Frames, höchstens 300 Punkte' : `bestes ${stand.bowlliard}`;
   if (spiel === 'equal_offense') {
-    if (!stand.equal_offense.length) return '5 Stufen, je 10 Versuche';
+    if (!stand.equal_offense.length) return `${STUFEN.length} Stufen, je ${VERSUCHE} Versuche`;
     const { stufe } = stufenStand(stand.equal_offense);
     const werte = stand.equal_offense.filter(([s]) => s === stufe).map(([, w]) => w);
     return `Stufe ${stufe}` + (werte.length ? ` · bestes ${Math.max(...werte)}` : ' · neu erreicht');

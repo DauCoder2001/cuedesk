@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.44.0 – 31.12.2026
+
+- **Trainingsspiele**: **Equal Offense** heißt jetzt **Run-Out 15+**, am Tablet, im Reiter **Trainingsspiele** und in der Hilfe. Regeln und Hilfe nennen die Herkunft: angelehnt an „Equal Offense“ von Jerry Briesath. Bisherige Ergebnisse bleiben erhalten.
+- **Run-Out 15+**: Stufe 5 entfällt, Stufe 4 ist die höchste. Zurück geht es nur noch, wenn der erste Durchgang nach dem Aufstieg nicht einmal das halbe Ziel schafft (Stufe 2 und 3: 60 statt 80 und 70, Stufe 4: 85 statt 130).
+
 ## 0.43.0 – 31.12.2026
 
 - **Neues Turnier**: Das Feld **Serie** steht jetzt oben neben Name und Datum. Statt „keine“ heißt es „ohne Serie“ oder, wenn es keine aktive Serie gibt, „keine Serie angelegt“.

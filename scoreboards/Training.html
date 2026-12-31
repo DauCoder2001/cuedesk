@@ -108,7 +108,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 #bogen .dran, #zeile .dran { background: #c4f0ae; }
 #ansage { font-size: 3vmin; font-weight: bold; text-align: center; color: #a00000; min-height: 4vmin; }
 #tasten { display: flex; justify-content: center; align-items: center; gap: .8vmin; padding: .8vmin 0 3.4vmin; --bs: min(9vmin, calc((100vw - 8vmin) / 16 - .9vmin)); }
-/* Zahlentasten, wo es mehr Schritte als Kugeln gibt (Equal Offense, Stufe 4 und 5) */
+/* Zahlentasten, wo es mehr Schritte als Kugeln gibt (Run-Out 15+, Stufe 4) */
 #tasten.zahlen { display: grid; grid-template-columns: repeat(var(--spalten, 11), 1fr); gap: 1vmin; padding-bottom: 0; }
 #tasten.zahlen button { font-size: 3.6vmin; font-weight: bold; height: 8.5vmin; background: #fff; border: 1px solid #999; }
 #tasten.zahlen button.alles { background: #534ab7; color: #fff; }
@@ -197,7 +197,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 .act-safety { background: #2e7d32; }
 /* Legende am unteren Rand, mit Abstand zu den Knoepfen */
 #fuss { display: flex; align-items: flex-end; gap: 2vmin; margin-top: auto; padding-top: 1vmin; }
-/* Ausser bei Equal Offense steht die Knopfleiste unten direkt ueber der Legende */
+/* Ausser bei Run-Out 15+ steht die Knopfleiste unten direkt ueber der Legende */
 .tief #leiste { margin-top: auto; }
 .tief #fuss { margin-top: 0; }
 #fuss::before { content: ''; flex: 0 1 20vmin; }
@@ -292,7 +292,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     <h1>Trainingsspiel wählen</h1>
     <div id="spiele">
       <button id="spiel-bowlliard" type="button"><span>Bowlliard</span><small></small></button>
-      <button id="spiel-equal_offense" type="button"><span>Equal Offense</span><small></small></button>
+      <button id="spiel-equal_offense" type="button"><span>Run-Out 15+</span><small></small></button>
       <button id="spiel-x_ball" type="button"><span>Progressive X-Ball</span><small></small></button>
       <button id="spiel-one_pocket" type="button"><span>One Pocket</span><small></small></button>
       <button id="spiel-rotation" type="button"><span>Rotation</span><small></small></button>
@@ -419,12 +419,13 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
         <li>Die Summe unter einem Frame erscheint erst, wenn der Bonus feststeht.</li>
         <li><b>Foul-Strafpunkte</b> – vor dem ersten Frame auf <b>An</b> stellen. Dann kostet jedes Foul am Ende einen Punkt, Strikes, Spares und Frame-Summen bleiben. Beim Foul zuerst <b>Foul −1</b> antippen, dann die Kugel für den Rest auf dem Tisch. Eine beim Foul gefallene Kugel kommt vorher zurück. Unter 0 fällt das Ergebnis nicht.</li>
       </ul>
-      <h3>Equal Offense</h3>
+      <h3>Run-Out 15+</h3>
       <ul>
         <li>15 Kugeln, der Anstoß zählt nicht, gefallene Kugeln kommen zurück auf den Tisch. Danach Ball in Hand auf dem ganzen Tisch und mit Ansage. Jede versenkte Kugel zählt einen Punkt, ein Durchgang hat 10 Versuche.</li>
         <li><b>Stufe 1</b> erlaubt 2 Fehler je Versuch, <b>Stufe 2</b> einen, <b>Stufe 3</b> keinen. Weiter geht es dort, wo die Weiße liegt; nach einem Foul mit gefallener Weißer mit Ball in Hand.</li>
-        <li><b>Stufe 4 und 5</b> – 14.1 ohne Fehler, eine Serie bis 20 bzw. 30, Beginn mit Ball in Hand im Kopffeld. Hier tippst du an, wie viele Kugeln du <b>versenkt</b> hast.</li>
-        <li><b>Aufstieg</b>, wenn das Ziel der Stufe zweimal erreicht ist (120, 120, 120, 170, 280). <b>Abstieg</b> nur, wenn der erste Durchgang danach unter dem Mindestwert bleibt (Stufe 2 bis 5: 80, 70, 130, 180).</li>
+        <li><b>Stufe 4</b> – 14.1 ohne Fehler, eine Serie bis 20, Beginn mit Ball in Hand im Kopffeld. Hier tippst du an, wie viele Kugeln du <b>versenkt</b> hast.</li>
+        <li><b>Aufstieg</b>, wenn das Ziel der Stufe zweimal erreicht ist (120, 120, 120, 170). <b>Abstieg</b> nur, wenn der erste Durchgang danach nicht einmal das halbe Ziel schafft (Stufe 2 bis 4: unter 60, 60, 85).</li>
+        <li>Angelehnt an „Equal Offense“ von Jerry Briesath.</li>
       </ul>
       <h3>Progressive X-Ball</h3>
       <ul>
@@ -457,7 +458,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       <h3>Bedienung</h3>
       <ul>
         <li><b>Stufe</b> und <b>Kugelzahl</b> lassen sich vor der ersten Eingabe ändern. Vorgewählt ist dein letzter Stand.</li>
-        <li>Beim Bowlliard, Equal Offense, Progressive X-Ball und One Pocket allein nach jeder Aufnahme die Kugel antippen, <b>wie viele Kugeln noch auf dem Tisch liegen</b> – wie bei 14.1 endlos. Beispiel: von 10 Kugeln sind 3 gefallen, also die <b>7</b>.</li>
+        <li>Beim Bowlliard, Run-Out 15+, Progressive X-Ball und One Pocket allein nach jeder Aufnahme die Kugel antippen, <b>wie viele Kugeln noch auf dem Tisch liegen</b> – wie bei 14.1 endlos. Beispiel: von 10 Kugeln sind 3 gefallen, also die <b>7</b>.</li>
         <li>Die magentafarbene <b>0</b> heißt: alles abgeräumt (beim Bowlliard Strike oder Spare). Die Kugel mit <b>Fehler</b> heißt: keine Kugel gefallen.</li>
         <li>Die <b>rote Leiste</b> oben heißt: Ein Turnier oder Liga-Spieltag läuft, der Tisch wird vielleicht gebraucht. <b>Training beenden</b> meldet dich ab und führt zurück zu den Kacheln.</li>
         <li><b>Undo</b> nimmt die letzte Eingabe zurück, auch am Ende, solange nicht gespeichert ist.</li>
@@ -501,9 +502,9 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
   let strafpunkte = false;   // Bowlliard: je Foul ein Punkt Abzug, gilt fuer diesen Durchgang
   let fouls = [];            // Bowlliard: Aufnahmen mit Foul, durchgezaehlt ab 0
   let foul = false;          // Bowlliard: Foul angetippt, die Kugel fehlt noch
-  let werte = [];            // Equal Offense: Punkte je Versuch; X-Ball: Restkugeln je Rack;
+  let werte = [];            // Run-Out 15+: Punkte je Versuch; X-Ball: Restkugeln je Rack;
                              // One Pocket allein: Kugeln je Rack; sonst One Pocket und Rotation: Zuege
-  let stufe = 1;             // Equal Offense: Stufe; X-Ball: Zahl der Kugeln
+  let stufe = 1;             // Run-Out 15+: Stufe; X-Ball: Zahl der Kugeln
   let satzStart = 0;         // X-Ball: Stand aus dem unterbrochenen Satz
   let bis = 5;               // X-Ball: Satz bis 5 oder 10
   let stand = LEER;          // bisherige Ergebnisse des Spielers
@@ -515,7 +516,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
   // Seite "Live": melden, dass hier trainiert wird - beim Beginnen, beim Ende
   // und dazwischen jede Minute. Der Reihe nach, damit "zu Ende" zuletzt ankommt.
-  const SPIELE = { bowlliard: 'Bowlliard', equal_offense: 'Equal Offense', x_ball: 'Progressive X-Ball', one_pocket: 'One Pocket', rotation: 'Rotation' };
+  const SPIELE = { bowlliard: 'Bowlliard', equal_offense: 'Run-Out 15+', x_ball: 'Progressive X-Ball', one_pocket: 'One Pocket', rotation: 'Rotation' };
   const ZWEIERSPIELE = ['one_pocket', 'rotation'];
   const summe = (z) => z.reduce((a, b) => a + b, 0);
   const partie = () => partieStand(spiel, anstoss, werte);
@@ -613,6 +614,8 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       if (speicherStand === 'laeuft') speicherStand = 'spaeter'; // liegt in der Nachsende-Liste
       // Beim Unterbrechen neu geladen: der Satz ist schon abgegeben
       if (schirm === 'spiel' && spiel === 'x_ball' && !fertig() && speicherStand !== 'offen') { schirm = 'wahl'; werte = []; }
+      // Stufe 5 gab es bis 0.43.0: ein angefangener Durchgang geht nicht weiter
+      if (spiel === 'equal_offense' && !STUFEN[stufe - 1]) { if (schirm === 'spiel') schirm = 'wahl'; stufe = 1; werte = []; speicherStand = 'offen'; }
     }
   } catch { /* unlesbar: von vorn */ }
 
@@ -1147,7 +1150,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     const serie = istSerie(stufe);
     const nrn = Array.from({ length: VERSUCHE }, (_, i) => i);
     schalterZeichnen(['Stufe:', vonBis(1, STUFEN.length), stufe, (n) => { stufe = n; }]);
-    $('zeile').setAttribute('aria-label', 'Wertungsbogen Equal Offense');
+    $('zeile').setAttribute('aria-label', 'Wertungsbogen Run-Out 15+');
     $('z-kopf').replaceChildren(...nrn.map((i) => zelle('th', String(i + 1))), zelle('th', 'Summe'));
     $('z-werte').replaceChildren(...nrn.map((i) => zelle('td', String(werte[i] ?? ''), i === werte.length)), zelle('td', String(summe(werte))));
     feld(0, spieler.name, '', String(summe(werte)), !fertig());

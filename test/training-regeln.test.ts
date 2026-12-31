@@ -65,7 +65,7 @@ describe('Nachsenden', () => {
   });
 });
 
-describe('Equal Offense', () => {
+describe('Run-Out 15+', () => {
   const stufe = (...d: [number, number][]) => stufenStand(d).stufe;
   test('Aufstieg erst nach zweimal Ziel, nicht unbedingt hintereinander', () => {
     expect(stufe()).toBe(1);
@@ -75,15 +75,22 @@ describe('Equal Offense', () => {
   });
   test('Abstieg nur im ersten Durchgang nach dem Aufstieg', () => {
     const auf: [number, number][] = [[1, 120], [1, 120]];
-    expect(stufe(...auf, [2, 79])).toBe(1);
-    expect(stufe(...auf, [2, 80], [2, 10])).toBe(2);
-    expect(stufe(...auf, [2, 79], [1, 120])).toBe(1); // Zaehlen beginnt neu
+    expect(stufe(...auf, [2, 59])).toBe(1);
+    expect(stufe(...auf, [2, 60], [2, 10])).toBe(2);
+    expect(stufe(...auf, [2, 59], [1, 120])).toBe(1); // Zaehlen beginnt neu
   });
-  test('von Hand gewaehlte Stufe gilt, ohne Probe-Durchgang; Stufe 5 ist das Ende', () => {
+  test('von Hand gewaehlte Stufe gilt, ohne Probe-Durchgang; Stufe 4 ist das Ende', () => {
     expect(stufe([3, 5])).toBe(3);
-    expect(stufe([4, 170], [4, 200])).toBe(5);
-    expect(stufe([5, 280], [5, 300], [5, 300])).toBe(5);
-    expect(STUFEN.map((s, i) => istSerie(i + 1))).toEqual([false, false, false, true, true]);
+    expect(stufe([4, 170], [4, 200], [4, 200])).toBe(4);
+    expect(STUFEN.map((s, i) => istSerie(i + 1))).toEqual([false, false, false, true]);
+  });
+  test('Mindestwert ist ab Stufe 2 das halbe Ziel', () => {
+    expect(STUFEN.map((s) => s.mindest)).toEqual([0, 60, 60, 85]);
+    expect(STUFEN.slice(1).every((s) => s.mindest === s.ziel / 2)).toBe(true);
+  });
+  test('alte Ergebnisse aus Stufe 5 aendern die Stufe nicht', () => {
+    expect(stufe([4, 170], [4, 200], [5, 280], [5, 100])).toBe(4);
+    expect(stufe([5, 280])).toBe(1);
   });
 });
 
