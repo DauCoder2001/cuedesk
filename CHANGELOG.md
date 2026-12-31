@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.40.1 – 31.12.2026
+
+- **Vertrag zur Auftragsverarbeitung**: Die Liste der Daten nennt jetzt auch Herkunftsverein und Weg der Anlage bei Gästen. Es bleibt bei Fassung 1.
+
 ## 0.40.0 – 31.12.2026
 
 - **Spieler**: Bei Gästen steht jetzt, woher sie kommen: neues Feld **Verein (Herkunft)**, dazu Datum und Weg der Anlage, zum Beispiel „aus Mannschaftspass“. Der Verein steht auch in der Liste, und die Suche findet ihn.
