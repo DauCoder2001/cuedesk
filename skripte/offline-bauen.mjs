@@ -118,6 +118,15 @@ await writeFile(join(zielDomain, 'sw.js'), sw
   .replace("'__STAND__'", `'scoreboards-${summe.digest('hex').slice(0, 12)}'`)
   .replace("'__DATEIEN__'", JSON.stringify(abzulegen)));
 
+// Die alte Adresse soll nicht mehr ueber Suchmaschinen gefunden werden, nur
+// scoreboards.cuedesk.de. Erst hier, damit es dort nicht mit ankommt.
+for (const name of await readdir(ziel)) {
+  if (!name.endsWith('.html')) continue;
+  const text = await readFile(join(ziel, name), 'utf8');
+  if (text.includes('name="robots"')) continue;
+  await writeFile(join(ziel, name), text.replace(/<head>/i, '<head>\n<meta name="robots" content="noindex, nofollow">'));
+}
+
 // Pruefung: keine Datenbank, keine nachgeladenen Dateien
 const fehler = [];
 for (const ordner of [ziel, zielDomain]) {
@@ -126,6 +135,8 @@ for (const ordner of [ziel, zielDomain]) {
     if (!/\.(html|js)$/.test(name)) continue;
     const text = await readFile(join(ordner, name), 'utf8');
     const wo = `${ordner === ziel ? 'offline' : 'offline-domain'}/${name}`;
+    if (name.endsWith('.html') && ordner === ziel && !text.includes('content="noindex')) fehler.push(`${wo}: noindex fehlt`);
+    if (ordner === zielDomain && name !== '404.html' && text.includes('content="noindex')) fehler.push(`${wo}: noindex gehört nur an die alte Adresse`);
     if (text.includes('supabase.co')) fehler.push(`${wo}: enthält eine Datenbankadresse`);
     if (/__STAND__|__DATEIEN__/.test(text)) fehler.push(`${wo}: Platzhalter nicht ersetzt`);
     if (/(src|href)="[^"]*assets\//.test(text)) fehler.push(`${wo}: lädt Dateien aus assets/ nach`);

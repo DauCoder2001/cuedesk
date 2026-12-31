@@ -1,6 +1,17 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
+
+// Die Testfassung soll nicht ueber Suchmaschinen gefunden werden. Kein Schutz:
+// Wer die Adresse kennt, kommt hinein. app.cuedesk.de bleibt ohne den Hinweis.
+// live.html traegt ihn ueberall selbst.
+const testfassungNichtFinden: Plugin = {
+  name: 'testfassung-noindex',
+  transformIndexHtml: (html) =>
+    process.env.VITE_TESTFASSUNG !== '1' || html.includes('name="robots"')
+      ? []
+      : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' }]
+};
 
 // Der Basispfad haengt davon ab, wo die Anwendung liegt:
 // GitHub Pages unter /cuedesk/, eine eigene Domain unter /.
@@ -13,7 +24,7 @@ import { resolve } from 'node:path';
 // Turniers (ohne Anmeldung, Daten nur ueber oeffentliche_ansicht).
 export default defineConfig(() => ({
   base: process.env.VITE_BASIS ?? '/',
-  plugins: [react()],
+  plugins: [react(), testfassungNichtFinden],
   server: { port: 5173 },
   build: {
     // Die Scoreboards warten beim Start auf CueDesk (await auf oberster Ebene).

@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.41.1 – 31.12.2026
+
+- **Suchmaschinen**: Die Testfassung und die alte Adresse der Offline-Scoreboards (daucoder2001.github.io/scoreboards) bitten Google und andere, sie nicht in die Suche aufzunehmen. app.cuedesk.de und scoreboards.cuedesk.de bleiben auffindbar.
+
 ## 0.41.0 – 31.12.2026
 
 - **Auswertung und Archiv**: Unter **gegen** stehen für den direkten Vergleich nur noch Spieler, gegen die der erste Spieler wirklich gespielt hat, mit der Zahl der Begegnungen. Saison, Disziplin und Turnierart zählen dabei mit, Doppel nicht.
