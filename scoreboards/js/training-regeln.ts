@@ -163,8 +163,9 @@ export function stufenStand(durchgaenge: [number, number][]): StufenStand {
   return s;
 }
 
-// ---------- Progressive X-Ball ----------
+// ---------- Run-Out X-Ball (Kennung x_ball) ----------
 //
+// Angelehnt an "Progressive X-Ball".
 // Gespielt wird mit 2 bis 15 Kugeln der Reihe nach in einer Aufnahme. Rack
 // geschafft (0 Restkugeln) +1, sonst -1. Bei +5 kommt eine Kugel dazu, bei -5
 // faellt eine weg; auf Wunsch geht der Satz bis +10 oder -10. Ein unterbrochener Satz geht mit seinem Stand weiter.

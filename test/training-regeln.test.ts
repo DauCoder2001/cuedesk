@@ -94,7 +94,7 @@ describe('Run-Out 15+', () => {
   });
 });
 
-describe('Progressive X-Ball', () => {
+describe('Run-Out X-Ball', () => {
   const satz = (klasse: number, start: number, ...racks: number[]) => ({ klasse, start, racks });
   test('0 Restkugeln +1, sonst -1; Klassenwechsel bei 5, Grenzen 2 und 15', () => {
     expect(weiter(null)).toEqual({ klasse: 3, start: 0, ziel: 5 });

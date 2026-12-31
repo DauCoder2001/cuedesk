@@ -8,7 +8,7 @@ import type { EqualOffense, Partie, XBall } from '../scoreboards/js/training-reg
 export const SPIEL_NAME: Record<TrainingsspielArt, string> = {
   bowlliard: 'Bowlliard',
   equal_offense: 'Run-Out 15+',
-  x_ball: 'Progressive X-Ball',
+  x_ball: 'Run-Out X-Ball',
   one_pocket: 'One Pocket',
   rotation: 'Rotation'
 };

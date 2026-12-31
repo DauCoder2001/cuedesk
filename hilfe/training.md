@@ -4,7 +4,7 @@ rollen: alle
 seiten: training
 reihenfolge: 62
 ---
-Am Tablet am Tisch gibt es neben **8/9/10-Ball** und **14.1 endlos** die Kachel **Training**. Dort gibt es **Bowlliard**, **Run-Out 15+**, **Progressive X-Ball**, **One Pocket** und **Rotation**; die beiden letzten auch zu zweit.
+Am Tablet am Tisch gibt es neben **8/9/10-Ball** und **14.1 endlos** die Kachel **Training**. Dort gibt es **Bowlliard**, **Run-Out 15+**, **Run-Out X-Ball**, **One Pocket** und **Rotation**; die beiden letzten auch zu zweit.
 
 ## Freischalten
 
@@ -69,7 +69,9 @@ Ein Durchgang hat 10 Versuche, jede versenkte Kugel zählt einen Punkt. Der Anst
 - **Abstieg**: nur wenn du im ersten Durchgang nach dem Aufstieg nicht einmal das halbe Ziel schaffst (den Mindestwert). Später bleibt die Stufe, auch an einem schlechten Tag.
 - Die Stufe ist vorgewählt, vor dem ersten Versuch kannst du sie ändern. Ab dann zählt die gewählte Stufe.
 
-## Progressive X-Ball
+## Run-Out X-Ball
+
+Angelehnt an „Progressive X-Ball“.
 
 Gespielt wird allein mit 2 bis 15 Kugeln, der Reihe nach wie beim 9-Ball und ohne Ansage. Bis 9 Kugeln zählst du von der 9 rückwärts: Beim 3-Ball liegen die 7, die 8 und die 9 auf dem Tisch.
 
@@ -128,4 +130,4 @@ Vereins-Administrator und Turnierleiter sehen auf der Seite **Live**, an welchem
 
 ## Ergebnisse ansehen
 
-Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Bei Run-Out 15+ steht dort deine Stufe, verglichen werden nur Durchgänge derselben Stufe. Bei Progressive X-Ball stehen Kugelzahl, Stand und gewonnene Sätze; in der Liste siehst du je Rack, wie viele Kugeln liegen geblieben sind. Bei One Pocket und Rotation wechselst du zwischen **Allein** und **Zu zweit**; zu zweit stehen dort Gegner, Spielstand und deine Bilanz. Beim Bowlliard mit Fouls steht das Ergebnis mit Abzug, zum Beispiel „121 (122 − 1 Foul)“, beim X-Ball die Satzlänge ±5 oder ±10. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.
+Der Reiter **Trainingsspiele** zeigt bestes Ergebnis, Durchschnitt, Entwicklung und alle Durchgänge. Bei Run-Out 15+ steht dort deine Stufe, verglichen werden nur Durchgänge derselben Stufe. Bei Run-Out X-Ball stehen Kugelzahl, Stand und gewonnene Sätze; in der Liste siehst du je Rack, wie viele Kugeln liegen geblieben sind. Bei One Pocket und Rotation wechselst du zwischen **Allein** und **Zu zweit**; zu zweit stehen dort Gegner, Spielstand und deine Bilanz. Beim Bowlliard mit Fouls steht das Ergebnis mit Abzug, zum Beispiel „121 (122 − 1 Foul)“, beim X-Ball die Satzlänge ±5 oder ±10. Mitglieder und Turnierleiter sehen nur sich selbst, Vereins-Administrator und Sportwart alle Spieler. Für Rating, Ranglisten und die anderen Statistiken zählen Trainingsspiele nicht.

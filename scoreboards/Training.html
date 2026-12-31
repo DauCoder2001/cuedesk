@@ -293,7 +293,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     <div id="spiele">
       <button id="spiel-bowlliard" type="button"><span>Bowlliard</span><small></small></button>
       <button id="spiel-equal_offense" type="button"><span>Run-Out 15+</span><small></small></button>
-      <button id="spiel-x_ball" type="button"><span>Progressive X-Ball</span><small></small></button>
+      <button id="spiel-x_ball" type="button"><span>Run-Out X-Ball</span><small></small></button>
       <button id="spiel-one_pocket" type="button"><span>One Pocket</span><small></small></button>
       <button id="spiel-rotation" type="button"><span>Rotation</span><small></small></button>
     </div>
@@ -427,13 +427,14 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
         <li><b>Aufstieg</b>, wenn das Ziel der Stufe zweimal erreicht ist (120, 120, 120, 170). <b>Abstieg</b> nur, wenn der erste Durchgang danach nicht einmal das halbe Ziel schafft (Stufe 2 bis 4: unter 60, 60, 85).</li>
         <li>Angelehnt an „Equal Offense“ von Jerry Briesath.</li>
       </ul>
-      <h3>Progressive X-Ball</h3>
+      <h3>Run-Out X-Ball</h3>
       <ul>
         <li>Gespielt wird mit 2 bis 15 Kugeln, bis 9 Kugeln von der 9 rückwärts gezählt (3-Ball: 7, 8 und 9). Nach dem Anstoß Ball in Hand auf dem ganzen Tisch, immer die niedrigste Kugel zuerst, ohne Ansage.</li>
         <li>Alles in einer Aufnahme versenkt (oder die höchste Kugel per Kombination): <b>+1</b>. Sonst <b>−1</b>.</li>
         <li>Bei <b>+5</b> kommt eine Kugel dazu, bei <b>−5</b> fällt eine weg. Vor dem ersten Rack kannst du <b>Satz bis ±10</b> wählen, dann braucht es dafür 10 Racks Unterschied. Eine andere Satzlänge beginnt bei 0.</li>
         <li>Beim Anstoß gefallene Kugeln bleiben unten, nur die höchste kommt bei weniger als 9 Kugeln zurück. Fällt die Weiße oder verlässt eine Kugel den Tisch, wird der Anstoß wiederholt.</li>
         <li><b>Unterbrechen</b> speichert den Stand, beim nächsten Mal geht es damit weiter, auch an einem anderen Tablet. Für Gäste geht er verloren.</li>
+        <li>Angelehnt an „Progressive X-Ball“.</li>
       </ul>
       <h3>One Pocket</h3>
       <ul>
@@ -458,7 +459,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
       <h3>Bedienung</h3>
       <ul>
         <li><b>Stufe</b> und <b>Kugelzahl</b> lassen sich vor der ersten Eingabe ändern. Vorgewählt ist dein letzter Stand.</li>
-        <li>Beim Bowlliard, Run-Out 15+, Progressive X-Ball und One Pocket allein nach jeder Aufnahme die Kugel antippen, <b>wie viele Kugeln noch auf dem Tisch liegen</b> – wie bei 14.1 endlos. Beispiel: von 10 Kugeln sind 3 gefallen, also die <b>7</b>.</li>
+        <li>Beim Bowlliard, Run-Out 15+, Run-Out X-Ball und One Pocket allein nach jeder Aufnahme die Kugel antippen, <b>wie viele Kugeln noch auf dem Tisch liegen</b> – wie bei 14.1 endlos. Beispiel: von 10 Kugeln sind 3 gefallen, also die <b>7</b>.</li>
         <li>Die magentafarbene <b>0</b> heißt: alles abgeräumt (beim Bowlliard Strike oder Spare). Die Kugel mit <b>Fehler</b> heißt: keine Kugel gefallen.</li>
         <li>Die <b>rote Leiste</b> oben heißt: Ein Turnier oder Liga-Spieltag läuft, der Tisch wird vielleicht gebraucht. <b>Training beenden</b> meldet dich ab und führt zurück zu den Kacheln.</li>
         <li><b>Undo</b> nimmt die letzte Eingabe zurück, auch am Ende, solange nicht gespeichert ist.</li>
@@ -516,7 +517,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
 
   // Seite "Live": melden, dass hier trainiert wird - beim Beginnen, beim Ende
   // und dazwischen jede Minute. Der Reihe nach, damit "zu Ende" zuletzt ankommt.
-  const SPIELE = { bowlliard: 'Bowlliard', equal_offense: 'Run-Out 15+', x_ball: 'Progressive X-Ball', one_pocket: 'One Pocket', rotation: 'Rotation' };
+  const SPIELE = { bowlliard: 'Bowlliard', equal_offense: 'Run-Out 15+', x_ball: 'Run-Out X-Ball', one_pocket: 'One Pocket', rotation: 'Rotation' };
   const ZWEIERSPIELE = ['one_pocket', 'rotation'];
   const summe = (z) => z.reduce((a, b) => a + b, 0);
   const partie = () => partieStand(spiel, anstoss, werte);
@@ -1179,7 +1180,7 @@ h1 { font-size: 5vmin; margin: 0; color: #1f3b73; text-align: center; }
     };
     schalterZeichnen(['Kugeln:', vonBis(KLASSE_MIN, KLASSE_MAX), stufe, (n) => waehlen(n, bis)],
       ['Satz bis:', [['±5', 5], ['±10', 10]], bis, (n) => waehlen(stufe, n)]);
-    $('zeile').setAttribute('aria-label', 'Stand Progressive X-Ball');
+    $('zeile').setAttribute('aria-label', 'Stand Run-Out X-Ball');
     $('zeile').classList.toggle('eng', bis === 10);
     const staende = Array.from({ length: 2 * bis + 1 }, (_, i) => i - bis);
     const breite = bis === 10 ? 2 : 1;
