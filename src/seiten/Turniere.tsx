@@ -17,7 +17,7 @@ import type { Ausschreibung } from '../ausschreibung';
 import { saisonAus } from '../mannschaften';
 import { importMarke } from '../importquelle';
 import { artenTooltip, ratingAn, ratingWertenVorbelegung, vereinsEinstellungen } from '../vereinseinstellungen';
-import { MODUS_ERKLAERUNG, MODUS_TEXT, modusName, modusTooltip } from '../modus-text';
+import { MODUS_ERKLAERUNG, MODUS_OFFEN_TEXT, MODUS_TEXT, modusName, modusTooltip } from '../modus-text';
 import type { ModusWahl } from '../modus-text';
 import { kurzesRaceHinweis } from '../vorgabe';
 import { Pflichthinweis, usePflicht } from '../pflicht';
@@ -124,7 +124,7 @@ export type TurnierEinstellungen = {
   handReihenfolge?: Record<string, number[]>;
   pausiert?: boolean; // Tablets starten keine neuen Spiele
   art?: string; // Turnierart (Bezeichnung aus der Liste des Vereins, beim Anlegen festgehalten)
-  // Disziplin wird erst am Spieltag festgelegt (Serie ohne feste Disziplin).
+  // Disziplin wird erst am Turniertag festgelegt (nicht bei Serien mit fester Disziplin).
   // turniere.disziplin traegt bis dahin einen Platzhalter; Auslosen geht erst danach.
   disziplinOffen?: boolean;
   // Modus wird am Turniertag nach der Teilnehmerzahl festgelegt (Vorschlag nach
@@ -176,7 +176,7 @@ export default function Turniere({
   // Formularfelder
   const [name, setName] = useState('');
   const [datum, setDatum] = useState(heute());
-  // 'offen': Disziplin wird am Spieltag festgelegt (nur bei Serien ohne feste Disziplin)
+  // 'offen': Disziplin wird am Turniertag festgelegt (nicht bei Serien mit fester Disziplin)
   const [disziplin, setDisziplin] = useState<Disziplin | 'offen'>('9-ball');
   // 'offen': Modus wird am Turniertag nach der Teilnehmerzahl festgelegt
   const [modus, setModus] = useState<TurnierModus | 'offen'>('einzelgruppe');
@@ -290,6 +290,8 @@ export default function Turniere({
   const mitKoFeldern = modus === 'gruppen-ko' || modus === 'offen';
   const mitDkoFeldern = modus === 'doppel-ko' || modus === 'offen';
   const istTeam = modus === 'teamvergleich';
+  // Eine Serie mit fester Disziplin gibt sie vor; der Teamvergleich kennt kein spaeteres Festlegen
+  const disziplinSpaeter = !istTeam && (!gewaehlteSerie || gewaehlteSerie.disziplin === null);
   // Im Formular angebotene Modi. Ein Liga-Spieltag entsteht nur neu; ein
   // Teamvergleich bleibt einer, denn Teams und Spielplan passen zu keinem anderen
   const modi: ModusWahl[] = [
@@ -802,11 +804,11 @@ export default function Turniere({
                   disabled={serien.length === 0 && !serieId}
                   onChange={(e) => {
                     setSerieId(e.target.value);
-                    // Serie mit fester Disziplin bringt sie mit; "offen" gibt es nur bei Serien ohne
+                    // Serie mit fester Disziplin bringt sie mit; "offen" gibt es dann nicht
                     const s = serien.find((x) => x.id === e.target.value);
                     const fest = festeDisziplin(s);
                     if (fest) setDisziplin(fest);
-                    else if (disziplin === 'offen' && !(s && s.disziplin === null)) setDisziplin(vorgaben.turnier.disziplin);
+                    else if (disziplin === 'offen' && s && s.disziplin !== null) setDisziplin(vorgaben.turnier.disziplin);
                   }}
                 >
                   <option value="">{geladen && serien.length === 0 ? 'keine Serie angelegt' : 'ohne Serie'}</option>
@@ -828,7 +830,11 @@ export default function Turniere({
                 <select
                   value={modus}
                   disabled={bearbeitet?.modus === 'teamvergleich'}
-                  onChange={(e) => setModus(e.target.value as TurnierModus | 'offen')}
+                  onChange={(e) => {
+                    const neu = e.target.value as TurnierModus | 'offen';
+                    setModus(neu);
+                    if (neu === 'teamvergleich' && disziplin === 'offen') setDisziplin(vorgaben.turnier.disziplin);
+                  }}
                 >
                   {modi.map((m) => (
                     <option key={m} value={m}>
@@ -859,11 +865,9 @@ export default function Turniere({
                   <option value="8-ball">8-Ball</option>
                   <option value="9-ball">9-Ball</option>
                   <option value="10-ball">10-Ball</option>
-                  {(disziplin === 'offen' || (gewaehlteSerie && gewaehlteSerie.disziplin === null)) && (
-                    <option value="offen">noch offen</option>
-                  )}
+                  {(disziplin === 'offen' || disziplinSpaeter) && <option value="offen">{MODUS_OFFEN_TEXT}</option>}
                 </select>
-                {disziplin === 'offen' && <small>wird {DISZIPLIN_OFFEN_TEXT}</small>}
+                {disziplin === 'offen' && <small>Vor der Auslosung im Turnier wählen.</small>}
               </label>
               )}
               {modus === 'liga' && (

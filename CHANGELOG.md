@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.46.0 – 31.12.2026
+
+- **Neues Turnier**: Auch die **Disziplin** lässt sich jetzt ohne Serie „Am Turniertag festlegen“, wie der Modus. Bisher ging das nur bei Serien ohne feste Disziplin und hieß dort „noch offen“. Gewählt wird sie vor der Auslosung im Turnier.
+
 ## 0.45.1 – 31.12.2026
 
 - **Neues Turnier**: Bei **Disziplin** „noch offen“ steht „wird am Spieltag festgelegt“ jetzt unter dem Feld, wie die Erklärung beim Modus. Im Feld war der Text abgeschnitten.
