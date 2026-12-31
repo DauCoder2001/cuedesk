@@ -2675,6 +2675,7 @@ export default function TurnierAnsicht({
       zuviel.length === 0 &&
       (!mitKo || weiter !== null)
     : teilnehmer.length >= 3;
+  const zuWenige = teilnehmer.length < (dko ? DKO_MIN : mehrgruppig ? grenzen[0] : 3);
   // Zeitschaetzung im Kopf, Schaetzung vor der Auslosung, Zaehler mit kommenden Partien
   const zeitStand = turnier.quelle !== 'import' ? zeitDaten() : null;
   const dauerVorStart =
@@ -2685,19 +2686,27 @@ export default function TurnierAnsicht({
 
   // Naechster Schritt gruen hinterlegt (faellig), immer nur einer. Die
   // Platzierungsspiele bei Gruppen mit KO sind freiwillig und bleiben ohne.
-  const naechsterSchritt: 'disziplin' | 'modus' | 'auslosen' | 'stichkampf' | 'duelle' | 'ko' | 'abschliessen' | null =
-    !bearbeitbar || ungespeichert
+  // Vor der Auslosung: Teilnehmer, Disziplin (erst die Auswahl, dann der Knopf),
+  // Modus, Auslosen. Im Fenster "Anwesende ankreuzen" gilt dessen eigenes Gruen.
+  const naechsterSchritt: 'gast' | 'teilnehmer' | 'disziplinwahl' | 'disziplin' | 'modus' | 'auslosen' | 'stichkampf' | 'duelle' | 'ko' | 'abschliessen' | null =
+    !bearbeitbar || ungespeichert || ankreuzen
       ? null
       : stichkaempfe.length > 0
         ? 'stichkampf'
         : turnier.status === 'geplant'
-        ? disziplinOffen && festDisziplin
-          ? 'disziplin'
-          : modusOffen
-            ? 'modus'
-            : !disziplinOffen && teilnehmerOk
-              ? 'auslosen'
-              : null
+        ? gastName.trim()
+          ? 'gast'
+          : disziplinOffen && festDisziplin
+            ? 'disziplin'
+            : zuWenige
+              ? 'teilnehmer'
+              : disziplinOffen
+                ? 'disziplinwahl'
+                : modusOffen
+                  ? 'modus'
+                  : teilnehmerOk
+                    ? 'auslosen'
+                    : null
         : turnier.status !== 'laeuft'
           ? null
           : zwei && !einstellungen.phase2
@@ -2974,6 +2983,7 @@ export default function TurnierAnsicht({
                   <>
                     <select
                       aria-label="Disziplin"
+                      className={faellig('disziplinwahl')}
                       value={festDisziplin}
                       onChange={(e) => setFestDisziplin(e.target.value as typeof festDisziplin)}
                     >
@@ -3246,6 +3256,7 @@ export default function TurnierAnsicht({
               <div className="zeile">
                 <button
                   type="button"
+                  className={faellig('teilnehmer')}
                   title="Öffnet die Liste aller Mitglieder und Gäste zum Anhaken. Übernehmen fügt die Angehakten hinzu und entfernt, wer keinen Haken mehr hat."
                   onClick={() => setAnkreuzen({ ids: new Set(teilnehmer.map((t) => t.person_id)), suche: '', gast: '' })}
                 >
@@ -3267,7 +3278,7 @@ export default function TurnierAnsicht({
               )}
               <div className="zeile raster">
                 <input placeholder="Neuer Gast: Vor- und Nachname" value={gastName} onChange={(e) => setGastName(e.target.value)} />
-                <button type="button" title="Legt den Namen als Gast an und nimmt ihn in die Teilnehmerliste auf." onClick={() => void gastAnlegen()}>
+                <button type="button" title="Legt den Namen als Gast an und nimmt ihn in die Teilnehmerliste auf." className={faellig('gast')} onClick={() => void gastAnlegen()}>
                   Gast hinzufügen
                 </button>
               </div>
@@ -4179,6 +4190,7 @@ export default function TurnierAnsicht({
               />
               <button
                 type="button"
+                className={ankreuzen.gast.trim() ? 'faellig' : undefined}
                 disabled={arbeitet}
                 title="Legt den Namen als Gast an und hakt ihn gleich an."
                 onClick={() => void ankreuzGastAnlegen()}

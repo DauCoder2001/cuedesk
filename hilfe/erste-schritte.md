@@ -45,7 +45,7 @@ Wer vorher mit TurnierPilot gearbeitet hat, liest dessen Datenbestand unter **Sy
 
 ## Später wichtig
 
-- **Grüner Knopf**: zeigt den nächsten Schritt, immer nur einen. Hast du etwas geändert, ist es **Speichern** (bzw. **Anlegen**), sobald alle Pflichtfelder ausgefüllt sind; solange etwas ungespeichert ist, wird kein anderer Schritt grün. In Turnier und Liga-Spieltag führt er sonst durch den Ablauf (Auslosen, Abschließen …). Blau ist das Bestätigen in einem Fenster, Rot heißt: Es geht etwas verloren.
+- **Grüner Knopf**: zeigt den nächsten Schritt, immer nur einen. Hast du etwas geändert, ist es **Speichern** (bzw. **Anlegen**), sobald alle Pflichtfelder ausgefüllt sind; solange etwas ungespeichert ist, wird kein anderer Schritt grün. In Turnier und Liga-Spieltag führt er sonst durch den Ablauf (Anwesende ankreuzen, Auslosen, Abschließen …). Ist im Turnier die Disziplin noch offen, wird auch das Auswahlfeld dafür grün. Blau ist das Bestätigen in einem Fenster, Rot heißt: Es geht etwas verloren.
 - **Chat**: auf der Seite System einschalten, wenn Mitglieder während eines Turniers schreiben sollen. Beiträge werden 1 Tag nach Turnierende gelöscht.
 - **Trainingsspiele**: auf der Seite System freischalten, wenn eure Spieler am Tablet trainieren sollen. Zu Beginn sind sie gesperrt. Mehr dazu im Thema **Trainingsspiele am Tablet**.
 - **Support-Zugang**: Braucht der Betreiber von CueDesk Einblick, um zu helfen, gebt ihr ihm hier für einige Tage Lesezugriff. Ändern kann er nichts.

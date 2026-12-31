@@ -539,10 +539,14 @@ export default function TeamvergleichAnsicht({
   const letzterBlock = partien.reduce((m, p) => Math.max(m, p.runde ?? 1), 0);
   const naechsterBlock = laeuftJetzt && !teamStand.sieger && freigegeben < letzterBlock ? freigegeben + 1 : null;
   // Der naechste Schritt wird gruen hervorgehoben (faellig), immer nur einer
-  const naechsterSchritt: 'vorschlag' | 'uebernehmen' | 'starten' | 'freigeben' | 'abschliessen' | null = ungespeichert
+  const naechsterSchritt: 'gastA' | 'gastB' | 'vorschlag' | 'uebernehmen' | 'starten' | 'freigeben' | 'abschliessen' | null = ungespeichert
     ? null
     : vorbereitung
-    ? plan
+    ? gastName.A.trim()
+      ? 'gastA'
+      : gastName.B.trim()
+      ? 'gastB'
+      : plan
       ? 'uebernehmen'
       : partien.length > 0 && !planVeraltet
         ? teamFehler.length === 0 ? 'starten' : null
@@ -664,7 +668,7 @@ export default function TeamvergleichAnsicht({
                 value={gastName[seite]}
                 onChange={(e) => setGastName({ ...gastName, [seite]: e.target.value })}
               />
-              <button type="button" title={`Legt den Namen als Gast an und nimmt ihn in ${k.name} auf.`} onClick={() => void gastAnlegen(seite)}>
+              <button type="button" className={faellig(seite === 'A' ? 'gastA' : 'gastB')} title={`Legt den Namen als Gast an und nimmt ihn in ${k.name} auf.`} onClick={() => void gastAnlegen(seite)}>
                 Gast hinzufügen
               </button>
             </div>

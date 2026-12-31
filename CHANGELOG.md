@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.47.0 – 31.12.2026
+
+- **Turnier**: Vor der Auslosung ist jetzt immer der nächste Schritt grün: **Anwesende ankreuzen**, bis genug Teilnehmer da sind, dann die Auswahl der **Disziplin** (falls noch offen) und **Disziplin festlegen**, **Modus festlegen** und **Auslosen und starten**.
+- **Gast hinzufügen** wird grün, sobald ein Name im Feld steht, auch im Fenster „Anwesende ankreuzen“ und beim Teamvergleich.
+
 ## 0.46.0 – 31.12.2026
 
 - **Neues Turnier**: Auch die **Disziplin** lässt sich jetzt ohne Serie „Am Turniertag festlegen“, wie der Modus. Bisher ging das nur bei Serien ohne feste Disziplin und hieß dort „noch offen“. Gewählt wird sie vor der Auslosung im Turnier.
