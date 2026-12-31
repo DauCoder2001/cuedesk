@@ -211,7 +211,13 @@ export default function ExcelSerie({ vereinId, schliessen }: { vereinId: string;
         const { vorname, nachname } = nameZerlegen(name);
         const { data, error } = await supabase
           .from('personen')
-          .insert({ verein_id: vereinId, vorname, nachname, anzeigename: name, status: wahl === 'neu-gast' ? 'gast' : 'mitglied' })
+          .insert({
+            verein_id: vereinId,
+            vorname,
+            nachname,
+            anzeigename: name,
+            ...(wahl === 'neu-gast' ? { status: 'gast', gast_weg: 'excel' } : { status: 'mitglied' })
+          })
           .select('id')
           .single();
         if (error || !data) throw new Error(`Spieler ${name}: ${error?.message}`);

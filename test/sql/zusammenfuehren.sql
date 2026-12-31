@@ -18,8 +18,8 @@ declare
   v_t      uuid;
   v_erg    jsonb;
 begin
-  insert into public.personen (verein_id, vorname, nachname, status) values (v_verein, 'Max', 'Muster', 'gast') returning id into v_bleibt;
-  insert into public.personen (verein_id, vorname, nachname, status) values (v_verein, 'Max', 'Muster', 'gast') returning id into v_weg;
+  insert into public.personen (verein_id, vorname, nachname, status, gast_weg) values (v_verein, 'Max', 'Muster', 'gast', 'tablet') returning id into v_bleibt;
+  insert into public.personen (verein_id, vorname, nachname, status, gast_verein, gast_weg) values (v_verein, 'Max', 'Muster', 'gast', 'BC Probe', 'mannschaftspass') returning id into v_weg;
   insert into public.personen (verein_id, vorname, nachname, status) values (v_verein, 'Gegen', 'Spieler', 'mitglied') returning id into v_gegner;
   insert into public.personen_intern (person_id, verein_id, dbu_nummer, passnummer) values (v_weg, v_verein, '999002', 'P-1');
 
@@ -56,6 +56,9 @@ begin
   perform pg_temp.erwarte(
     (select dbu_nummer = '999002' and passnummer = 'P-1' from public.personen_intern where person_id = v_bleibt),
     'Verbandsnummern sind uebernommen');
+  perform pg_temp.erwarte(
+    (select gast_verein = 'BC Probe' and gast_weg = 'tablet' from public.personen where id = v_bleibt),
+    'Herkunft: Luecke gefuellt, Vorhandenes bleibt');
 
   -- Beide im selben Turnier: abgelehnt, nichts geaendert
   insert into public.personen (verein_id, vorname, nachname, status) values (v_verein, 'Doppelt', 'Eins', 'gast') returning id into v_c;

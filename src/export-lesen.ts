@@ -7,7 +7,8 @@
 // Die Freigabe "Name oeffentlich" wird nicht uebernommen: Sie braucht einen
 // Nachweis (einwilligung_setzen) und steht nicht im Export.
 
-import type { PersonenStatus } from './datenbank.types';
+import type { GastWeg, PersonenStatus } from './datenbank.types';
+import { gastVereinSauber, gastWegLesen } from './gast';
 import { personName } from './namen';
 
 export const EXPORT_FORMAT = 'cuedesk-export';
@@ -22,6 +23,8 @@ export type ExportPerson = {
   kuerzel: string | null;
   status: PersonenStatus;
   rating_ausgeblendet: boolean;
+  gast_verein: string | null; // fehlt in Exporten vor 0.40.0
+  gast_weg: GastWeg | null;
   // personen_intern; null, wenn der Export keine Zeile dazu hat
   intern: {
     eintritt: string | null;
@@ -105,6 +108,8 @@ export function stammdatenAuswerten(inhalt: unknown): ExportStammdaten {
       kuerzel: text(p.kuerzel),
       status: STATUS.includes(p.status as PersonenStatus) ? (p.status as PersonenStatus) : 'mitglied',
       rating_ausgeblendet: p.rating_ausgeblendet === true,
+      gast_verein: gastVereinSauber(text(p.gast_verein)),
+      gast_weg: gastWegLesen(p.gast_weg),
       intern: i
         ? {
             eintritt: text(i.eintritt),

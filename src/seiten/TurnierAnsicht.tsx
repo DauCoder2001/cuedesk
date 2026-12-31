@@ -821,7 +821,7 @@ export default function TurnierAnsicht({
     const nachname = teile.length > 1 ? (teile.pop() as string) : '';
     const { data, error } = await supabase
       .from('personen')
-      .insert({ verein_id: turnier.verein_id, vorname: teile.join(' '), nachname, anzeigename: text, status: 'gast' })
+      .insert({ verein_id: turnier.verein_id, vorname: teile.join(' '), nachname, anzeigename: text, status: 'gast', gast_weg: 'turnier' })
       .select('id')
       .single();
     if (error || !data) {

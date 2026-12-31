@@ -12,7 +12,7 @@ const exportDatei = {
     personen: [
       { id: 'p1', vorname: 'Anna', nachname: 'Beispiel', anzeigename: null, kuerzel: 'AB', status: 'mitglied', rating_ausgeblendet: false, anonymisiert_am: null, name_oeffentlich: true },
       { id: 'p2', vorname: 'Bert', nachname: 'Muster', anzeigename: 'Bert M.', kuerzel: null, status: 'ausgetreten', rating_ausgeblendet: true, anonymisiert_am: null },
-      { id: 'p3', vorname: 'Gast', nachname: 'Gegner', anzeigename: 'Gast Gegner (FC)', kuerzel: null, status: 'gast', rating_ausgeblendet: false, anonymisiert_am: null },
+      { id: 'p3', vorname: 'Gast', nachname: 'Gegner', anzeigename: 'Gast Gegner (FC)', kuerzel: null, status: 'gast', rating_ausgeblendet: false, anonymisiert_am: null, gast_verein: 'BC Musterstadt', gast_weg: 'tablet' },
       { id: 'p4', vorname: 'Spieler', nachname: '4711', anzeigename: null, kuerzel: null, status: 'ausgetreten', rating_ausgeblendet: false, anonymisiert_am: '2026-10-01T00:00:00Z' }
     ],
     personen_intern: [
@@ -64,6 +64,9 @@ describe('CueDesk-Export lesen', () => {
     expect(s.personen.map((p) => p.altId)).toEqual(['p1', 'p2', 'p3']);
     const anna = s.personen[0];
     expect(anna.intern).toMatchObject({ eintritt: '2020-01-01', rating_startwert: 550, notiz: null, passnummer: 'P-1' });
+    // Aeltere Exporte kennen die Herkunft der Gaeste noch nicht
+    expect(anna).toMatchObject({ gast_verein: null, gast_weg: null });
+    expect(s.personen[2]).toMatchObject({ gast_verein: 'BC Musterstadt', gast_weg: 'tablet' });
     const bert = s.personen[1];
     expect(bert.status).toBe('ausgetreten');
     expect(bert.rating_ausgeblendet).toBe(true);

@@ -62,7 +62,9 @@ export default function ExportStammdaten({
             anzeigename: p.anzeigename,
             kuerzel: p.kuerzel,
             status: p.status,
-            rating_ausgeblendet: p.rating_ausgeblendet
+            rating_ausgeblendet: p.rating_ausgeblendet,
+            gast_verein: p.gast_verein,
+            gast_weg: p.gast_weg
           })
           .select('id')
           .single();

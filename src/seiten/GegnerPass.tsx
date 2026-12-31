@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabase';
 import { personName } from '../namen';
 import { KEIN_PASS, mannschaftspassLesen, pdfTexte, spielerAbgleichen } from '../mannschaftspass';
+import { gastVereinSauber } from '../gast';
 import { gastAnzeigename, gegnerName, passendeMannschaften } from '../gegner-pass';
 import type { LigaKennung } from '../liga';
 import type { Mannschaftspass, PassSpieler, Treffer } from '../mannschaftspass';
@@ -18,7 +19,8 @@ export type GegnerSpieler = {
   dbu_nummer: string | null;
   person_id: string | null; // schon als Gast vorhanden
 };
-export type GegnerAuswahl = { gegner: string; spieler: GegnerSpieler[] };
+// gegner: Mannschaft mit Nummer, verein: der Verein aus dem Pass (Herkunft der Gaeste)
+export type GegnerAuswahl = { gegner: string; verein: string; spieler: GegnerSpieler[] };
 
 // Knopf "Aus Pass..." mit Dateiauswahl
 export function GegnerPassKnopf({ gelesen, fehler }: { gelesen: (pass: Mannschaftspass) => void; fehler: (text: string) => void }) {
@@ -137,6 +139,7 @@ export function GegnerPassAuswahl({
     if (!mannschaft) return;
     uebernehmen({
       gegner: gegnerName(pass, mannschaft),
+      verein: pass.verein,
       spieler: gewaehlt.map(({ s, treffer }) => ({
         vorname: s.vorname,
         nachname: s.nachname,
@@ -269,7 +272,7 @@ async function gastMitNummer(vereinId: string, s: GegnerSpieler): Promise<string
 // naechsten Mal am Namen erkannt.
 export async function gegnerGaesteAnlegen(
   vereinId: string,
-  spieler: GegnerSpieler[]
+  { verein, spieler }: GegnerAuswahl
 ): Promise<{ ids: string[]; fehler: string | null }> {
   const ids: string[] = [];
   for (const s of spieler) {
@@ -289,7 +292,9 @@ export async function gegnerGaesteAnlegen(
         vorname: s.vorname,
         nachname: s.nachname,
         anzeigename: gastAnzeigename(s.vorname, s.nachname),
-        status: 'gast'
+        status: 'gast',
+        gast_verein: gastVereinSauber(verein),
+        gast_weg: 'mannschaftspass'
       })
       .select('id')
       .single();

@@ -100,7 +100,7 @@ export default function TurnierDateiEinlesen({
         }
         const { data, error } = await supabase
           .from('personen')
-          .insert({ verein_id: vereinId, ...nameZerlegen(name), status: 'gast' })
+          .insert({ verein_id: vereinId, ...nameZerlegen(name), status: 'gast', gast_weg: 'turnier_datei' })
           .select('id')
           .single();
         if (error || !data) throw new Error(`Gast ${name}: ${error?.message}`);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabase';
+import { vereinAusGegner } from '../gast';
 import { useSitzung } from '../sitzung';
 import { personName } from '../namen';
 import { useRueckfrage } from '../rueckfrage';
@@ -872,7 +873,9 @@ export default function LigaAnsicht({
         vorname,
         nachname,
         anzeigename: gastAnzeigename(vorname, nachname),
-        status: 'gast'
+        status: 'gast',
+        gast_verein: vereinAusGegner(liga.gegner),
+        gast_weg: 'ligaspieltag'
       })
       .select('id')
       .single();
@@ -912,7 +915,7 @@ export default function LigaAnsicht({
     if (!turnier) return;
     setArbeitet(true);
     setFehler(null);
-    const r = await gegnerGaesteAnlegen(turnier.verein_id, auswahl.spieler);
+    const r = await gegnerGaesteAnlegen(turnier.verein_id, auswahl);
     if (r.ids.length > 0) await gegnerKaderErgaenzen(r.ids);
     setArbeitet(false);
     if (r.fehler !== null) return setFehler(r.fehler);

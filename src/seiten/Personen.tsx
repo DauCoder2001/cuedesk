@@ -4,6 +4,7 @@ import { useSitzung } from '../sitzung';
 import { ratingAn } from '../vereinseinstellungen';
 import type { Person, PersonIntern, PersonenStatus } from '../datenbank.types';
 import { personName, kuerzelAus } from '../namen';
+import { GAST_VEREIN_MAX, gastAngelegtText, gastVereine, gastVereinSauber, spielerPasst } from '../gast';
 import { useRueckfrage } from '../rueckfrage';
 import { Pflichthinweis, usePflicht } from '../pflicht';
 import { useUngespeichert, weichtAb } from '../ungespeichert';
@@ -146,7 +147,9 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
       status: 'mitglied',
       name_oeffentlich: false,
       rating_ausgeblendet: false,
-      anonymisiert_am: null
+      anonymisiert_am: null,
+      gast_verein: null,
+      gast_weg: null
     };
     setEntwurf(leer);
     setUrsprung({ entwurf: leer, intern: LEER_INTERN });
@@ -178,13 +181,14 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
       nachname: entwurf.nachname.trim(),
       anzeigename: entwurf.anzeigename?.trim() || null,
       kuerzel: entwurf.kuerzel?.trim() || null,
-      status: entwurf.status
+      status: entwurf.status,
+      gast_verein: gastVereinSauber(entwurf.gast_verein)
       // name_oeffentlich setzt nur einwilligung_setzen (Stufe 22)
     };
 
     const { data, error } = entwurf.id
       ? await supabase.from('personen').update(stamm).eq('id', entwurf.id).select().single()
-      : await supabase.from('personen').insert(stamm).select().single();
+      : await supabase.from('personen').insert({ ...stamm, gast_weg: entwurf.status === 'gast' ? 'von_hand' : null }).select().single();
 
     if (error || !data) {
       setFehler(error?.message ?? 'Speichern fehlgeschlagen.');
@@ -222,13 +226,12 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
   }
 
   const gefiltert = useMemo(() => {
-    const text = suche.trim().toLowerCase();
-    return personen.filter((person) => {
-      const passtFilter = filter === 'alle' || person.status === filter;
-      const name = `${person.nachname} ${person.vorname} ${person.kuerzel ?? ''}`.toLowerCase();
-      return passtFilter && (text === '' || name.includes(text));
-    });
+    return personen.filter((person) => (filter === 'alle' || person.status === filter) && spielerPasst(person, suche));
   }, [personen, suche, filter]);
+
+  const vereine = useMemo(() => gastVereine(personen), [personen]);
+  // Der gespeicherte Eintrag: Anlegedatum und Weg stehen nicht im Formular
+  const gespeichert = personen.find((p) => p.id === entwurf?.id);
 
   const anzahl = useMemo(() => {
     const zaehler: Record<string, number> = { mitglied: 0, gast: 0, ausgetreten: 0 };
@@ -416,6 +419,7 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
           <input
             type="search"
             placeholder="Name suchen"
+            title="Sucht in Name und Kürzel, bei Gästen auch im Verein"
             value={suche}
             onChange={(e) => setSuche(e.target.value)}
           />
@@ -445,6 +449,7 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
                 <span className="kuerzel">{person.kuerzel ?? kuerzelAus(person)}</span>
                 <span className="name">
                   {personName(person)}
+                  {person.status === 'gast' && person.gast_verein && <small>{person.gast_verein}</small>}
                 </span>
                 {person.status !== 'mitglied' && (
                   <span className="marke">{person.anonymisiert_am ? 'anonymisiert' : STATUS_TEXT[person.status]}</span>
@@ -535,7 +540,25 @@ export default function Personen({ kontoOeffnen }: { kontoOeffnen?: (kontoId: st
                   <option value="ausgetreten">Ausgetreten</option>
                 </select>
               </Feld>
+              {entwurf.status === 'gast' && (
+                <Feld beschriftung="Verein (Herkunft)">
+                  <input
+                    list="gast-vereine"
+                    title="Verein, aus dem der Gast kommt. Vorgeschlagen werden Vereine, die schon bei anderen Gästen stehen. Beim Einlesen eines Mannschaftspasses trägt CueDesk ihn selbst ein."
+                    value={entwurf.gast_verein ?? ''}
+                    maxLength={GAST_VEREIN_MAX}
+                    disabled={!bearbeitbar}
+                    onChange={(e) => setEntwurf({ ...entwurf, gast_verein: e.target.value || null })}
+                  />
+                  <datalist id="gast-vereine">
+                    {vereine.map((v) => (
+                      <option key={v} value={v} />
+                    ))}
+                  </datalist>
+                </Feld>
+              )}
             </div>
+            {entwurf.status === 'gast' && gespeichert && <p className="hinweis">{gastAngelegtText(gespeichert)}</p>}
 
             {darfAendern && entwurf.id && !entwurf.anonymisiert_am && (
               <EinwilligungLeitung

@@ -9,11 +9,19 @@ Auf der Seite **Spieler** führt ihr alle Spieler des Vereins: Mitglieder, Gäst
 ## Spieler anlegen und pflegen
 
 1. **Spieler anlegen** klicken, **Vorname** und **Nachname** eintragen. **Anzeigename** und **Kürzel** sind optional.
-2. **Status** wählen: **Mitglied**, **Gast** oder **Ausgetreten**.
+2. **Status** wählen: **Mitglied**, **Gast** oder **Ausgetreten**. Bei Gästen erscheint dazu das Feld **Verein (Herkunft)**.
 3. Vertrauliche Angaben sieht nur die Vereinsleitung: **Eintritt**, **Austritt**, **Rating-Startwert**, **Pass-Nr. (BLVN)**, **DBU-Nr.** und die **Notiz**.
 4. **Speichern**.
 
 Der **Rating-Startwert** hilft bei neuen Spielern, die schon gut spielen; sonst beginnen sie beim Vereinsschnitt.
+
+## Woher ein Gast kommt
+
+- **Verein (Herkunft)** ist ein freies Feld. Vorgeschlagen werden Vereine, die schon bei anderen Gästen stehen. Der Verein steht auch links in der Liste unter dem Namen, und **Name suchen** findet ihn.
+- Aus einem **Mannschaftspass** übernimmt CueDesk den Verein selbst, bei Gästen aus einem **Spielbericht** oder von Hand am **Ligaspieltag** den Gegner des Spieltags. Bei allen anderen Gästen bleibt das Feld leer, bis ihr es ausfüllt.
+- Darunter steht, wann und wie der Gast angelegt wurde, zum Beispiel „aus Mannschaftspass“ oder „am Tablet“. Bei Gästen aus der Zeit vor Version 0.40.0 kann der Weg fehlen.
+- Den Verein sehen alle angemeldeten Mitglieder eures Vereins. Auf Tablets, Fernsehern und öffentlichen Seiten erscheint er nicht.
+- Wird ein Gast **Mitglied**, verschwindet das Feld; der Eintrag bleibt gespeichert. Beim **Anonymisieren** wird er gelöscht.
 
 ## Namensanzeige
 

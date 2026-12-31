@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { supabase } from '../supabase';
+import { vereinAusGegner } from '../gast';
 import { personName } from '../namen';
 import { nameTeilen, personZuName, spielberichtLesen, spielberichtText } from '../spielbericht';
 import { spielplan } from '../liga';
@@ -108,7 +109,9 @@ export default function SpielberichtImport({
           vorname,
           nachname,
           anzeigename: `${name} (${liga.gegner})`,
-          status: 'gast'
+          status: 'gast',
+          gast_verein: vereinAusGegner(liga.gegner),
+          gast_weg: 'spielbericht'
         })
         .select('id')
         .single();

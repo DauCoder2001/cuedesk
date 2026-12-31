@@ -1286,7 +1286,8 @@ export async function spielerWaehlen(
       vorname: teile.join(' '),
       nachname,
       anzeigename: wahl.name.trim(),
-      status: 'gast'
+      status: 'gast',
+      gast_weg: 'tablet'
     })
     .select('id')
     .single();

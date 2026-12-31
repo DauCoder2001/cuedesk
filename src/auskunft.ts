@@ -3,6 +3,7 @@
 // daraus ein PDF zum Lesen und der Dateiname. Reine Rechnung, abgesichert durch
 // test/auskunft.test.ts; Abruf und Download in src/seiten/AuskunftKnoepfe.tsx.
 
+import { GAST_WEG_TEXT, gastWegLesen } from './gast';
 import { absatz, bauen, neuesDokument, neueSeite, PDF_BREITE, PDF_RAND, tabelle, text, ueberschrift } from './pdf';
 import type { PdfDokument } from './pdf';
 import { umbrechen } from './ausschreibung';
@@ -80,6 +81,8 @@ const FELD: Record<string, string> = {
   anzeigename: 'Anzeigename',
   kuerzel: 'Kürzel',
   status: 'Status',
+  gast_verein: 'Verein (Herkunft)',
+  gast_weg: 'Als Gast angelegt',
   name_oeffentlich: 'Name öffentlich',
   rating_ausgeblendet: 'Rating ausgeblendet',
   eintritt: 'Eintritt',
@@ -188,6 +191,8 @@ export function auskunftPdf(a: Auskunft): Uint8Array {
     ['Anzeigename', wertText(p.anzeigename)],
     ['Kürzel', wertText(p.kuerzel)],
     ['Status', STATUS[String(p.status)] ?? wertText(p.status)],
+    ...(p.gast_verein ? [['Verein (Herkunft)', wertText(p.gast_verein)]] : []),
+    ...(gastWegLesen(p.gast_weg) ? [['Als Gast angelegt', GAST_WEG_TEXT[gastWegLesen(p.gast_weg)!]]] : []),
     ['Name darf öffentlich erscheinen', wertText(p.name_oeffentlich)],
     ['Im Rating ausgeblendet', wertText(p.rating_ausgeblendet)],
     ['Angelegt', wertText(p.erstellt_am)],

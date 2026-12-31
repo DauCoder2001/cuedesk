@@ -358,7 +358,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
     // stehen im Spieltag, damit die Aufstellung nur sie anbietet
     let gegnerKader: string[] | null = null;
     if (modus === 'liga' && gegnerAuswahl && !bearbeitet) {
-      const r = await gegnerGaesteAnlegen(verein.id, gegnerAuswahl.spieler);
+      const r = await gegnerGaesteAnlegen(verein.id, gegnerAuswahl);
       if (r.fehler !== null) return setFehler(r.fehler);
       gegnerKader = r.ids;
     }

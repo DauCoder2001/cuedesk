@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.40.0 – 31.12.2026
+
+- **Spieler**: Bei Gästen steht jetzt, woher sie kommen: neues Feld **Verein (Herkunft)**, dazu Datum und Weg der Anlage, zum Beispiel „aus Mannschaftspass“. Der Verein steht auch in der Liste, und die Suche findet ihn.
+- Aus Mannschaftspass, Spielbericht und Ligaspieltag trägt CueDesk den Verein selbst ein. Bei vorhandenen Gästen ist er nachgetragen, soweit ihr Spieltag den Gegner nennt.
+- Hilfe, Datenschutzerklärung und Auskunft sind ergänzt.
+
 ## 0.39.2 – 30.12.2026
 
 - **Trainingsspiele**: Bei One Pocket und Rotation heißt **Anderer Gegner** jetzt **Gegner wechseln** und erscheint nur noch, wenn der letzte Gegner angemeldet ist oder einen Namen hat. Bei einem Gast ohne Namen steht dort einfach **Zu zweit**.

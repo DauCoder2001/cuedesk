@@ -114,6 +114,18 @@ export type BenutzerRolle = {
   rolle: Rolle;
 };
 
+// Weg, auf dem ein Gast angelegt wurde (src/gast.ts)
+export type GastWeg =
+  | 'mannschaftspass'
+  | 'spielbericht'
+  | 'ligaspieltag'
+  | 'turnier'
+  | 'teamvergleich'
+  | 'turnier_datei'
+  | 'excel'
+  | 'tablet'
+  | 'von_hand';
+
 export type Person = {
   id: string;
   verein_id: string;
@@ -125,6 +137,8 @@ export type Person = {
   name_oeffentlich: boolean;
   rating_ausgeblendet: boolean;
   anonymisiert_am: string | null; // Stufe 20: Name ist ein Platzhalter, nicht mehr bearbeitbar
+  gast_verein: string | null; // Herkunft eines Gastes, freier Text
+  gast_weg: GastWeg | null; // null: von vor 0.40.0 oder kein Gast
   erstellt_am: string;
   geaendert_am: string;
 };

@@ -12,7 +12,7 @@ declare
   v_t      uuid;
   v_name   text;
 begin
-  insert into public.personen (verein_id, vorname, nachname, anzeigename, status) values (v_verein, 'Erika', 'Probe', 'Erika P.', 'mitglied') returning id into v_p;
+  insert into public.personen (verein_id, vorname, nachname, anzeigename, status, gast_verein, gast_weg) values (v_verein, 'Erika', 'Probe', 'Erika P.', 'mitglied', 'BC Probe', 'tablet') returning id into v_p;
   insert into public.personen (verein_id, vorname, nachname, status) values (v_verein, 'Gegen', 'Spieler', 'mitglied') returning id into v_gegner;
   insert into public.personen_intern (person_id, verein_id, notiz, dbu_nummer) values (v_p, v_verein, 'vertraulich', '999003');
   insert into public.turniere (verein_id, name, datum, status) values (v_verein, 'Probe Turnier', current_date, 'beendet') returning id into v_t;
@@ -29,6 +29,7 @@ begin
     'Name ersetzt, Status ausgetreten, Zeitpunkt gesetzt');
   perform pg_temp.erwarte(not exists (select 1 from public.personen where verein_id = v_verein and (vorname = 'Erika' or anzeigename = 'Erika P.')),
     'alter Name ist nirgends mehr');
+  perform pg_temp.erwarte((select gast_verein is null and gast_weg is null from public.personen where id = v_p), 'Herkunft geloescht');
   perform pg_temp.erwarte(not exists (select 1 from public.personen_intern where person_id = v_p), 'vertrauliche Angaben geloescht');
   perform pg_temp.erwarte(not exists (select 1 from public.turnier_anmeldungen where person_id = v_p), 'Anmeldung geloescht');
   perform pg_temp.erwarte(exists (select 1 from public.partien where spieler_a = v_p and ergebnis_a = 3), 'Ergebnis bleibt erhalten');
