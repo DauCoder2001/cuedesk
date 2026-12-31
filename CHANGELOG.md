@@ -1,5 +1,11 @@
 # Änderungen an CueDesk
 
+## 0.43.0 – 31.12.2026
+
+- **Neues Turnier**: Das Feld **Serie** steht jetzt oben neben Name und Datum. Statt „keine“ heißt es „ohne Serie“ oder, wenn es keine aktive Serie gibt, „keine Serie angelegt“.
+- **Serien**: Neuer Knopf **Neues Turnier** unter „Turniere der Serie“. Er öffnet das Turnierformular mit der schon ausgewählten Serie.
+- Nach **Abbrechen** bleibt die Serie nicht mehr für das nächste neue Turnier ausgewählt.
+
 ## 0.42.0 – 31.12.2026
 
 - **Chat**: Neuer Knopf **🎱** neben dem Textfeld. Er öffnet eine Auswahl von 16 Emojis, die ein Tipp in die Nachricht einsetzt.

@@ -138,6 +138,16 @@ export default function App() {
     })();
   };
 
+  // Sprung von der Seite "Serien" ins Formular fuer ein neues Turnier dieser Serie
+  const [serieStart, setSerieStart] = useState<string | null>(null);
+  const turnierFuerSerie = (id: string) => {
+    void (async () => {
+      if (!(await wechselErlaubt())) return;
+      setSerieStart(id);
+      setBereich('turniere');
+    })();
+  };
+
   // Hilfe: Thema zur Seite, von der aus "?" gedrueckt wurde (Kontexthilfe)
   const [hilfeThema, setHilfeThema] = useState<string | null>(null);
   const hilfeOeffnen = (von: Bereich) => {
@@ -431,11 +441,13 @@ export default function App() {
         {angezeigt === 'konto' && <Konto />}
         {angezeigt === 'hilfe' && <Hilfe key={hilfeThema ?? 'start'} startThema={hilfeThema} />}
         {angezeigt === 'live' && <Live />}
-        {angezeigt === 'turniere' && <Turniere hervorheben={startAnmeldung} />}
+        {angezeigt === 'turniere' && (
+          <Turniere hervorheben={startAnmeldung} startSerie={serieStart} startSerieErledigt={() => setSerieStart(null)} />
+        )}
         {angezeigt === 'mannschaften' && <Mannschaften />}
         {angezeigt === 'personen' && <Personen kontoOeffnen={kontoOeffnen} />}
         {angezeigt === 'rating' && ratingAn(verein) && <Rating />}
-        {angezeigt === 'serien' && <Serien />}
+        {angezeigt === 'serien' && <Serien neuesTurnier={turnierFuerSerie} />}
         {angezeigt === 'ranglisten' && <Ranglisten />}
         {angezeigt === 'archiv' && <Archiv />}
         {angezeigt === 'statistikPool' && <StatistikPool />}

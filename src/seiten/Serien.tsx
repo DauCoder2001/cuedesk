@@ -37,7 +37,7 @@ const DATUM = (iso: string) =>
 // angelegt) gehoert keines dazu, auch nicht die Turniere ohne Serie.
 const gehoertZu = (t: Turnier, serieId: string | null) => serieId !== null && t.serie_id === serieId;
 
-export default function Serien() {
+export default function Serien({ neuesTurnier }: { neuesTurnier?: (serieId: string) => void }) {
   const { verein, darf } = useSitzung();
   const darfVerwalten = darf('vereinsadmin', 'sportwart');
 
@@ -492,6 +492,11 @@ export default function Serien() {
             <button type="button" title="Das gewählte Turnier zählt ab jetzt für diese Serie." disabled={!zuordnen} onClick={() => void turnierZuordnen(zuordnen, serie.id)}>
               Der Serie zuordnen
             </button>
+            {neuesTurnier && serie.aktiv && (
+              <button type="button" title="Öffnet auf der Seite „Turniere“ das Formular für ein neues Turnier, diese Serie ist schon ausgewählt." onClick={() => neuesTurnier(serie.id)}>
+                Neues Turnier
+              </button>
+            )}
           </div>
           <p className="hinweis">Ein Turnier gehört zu höchstens einer Serie. Gewertet wird es, sobald es beendet ist.</p>
         </section>

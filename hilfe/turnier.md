@@ -11,7 +11,7 @@ Ein Turnier läuft in vier Schritten: anlegen, Teilnehmer eintragen, auslosen, s
 ## 1. Anlegen
 
 1. Reiter **Turniere** öffnen und oben rechts **Neues Turnier** klicken.
-2. **Name** und **Datum** eintragen, **Disziplin** (8-, 9- oder 10-Ball) und **Modus** wählen:
+2. **Name** und **Datum** eintragen. Gehört das Turnier zu einer Serienwertung, daneben die **Serie** wählen, sonst bleibt es bei „ohne Serie“. Dann **Disziplin** (8-, 9- oder 10-Ball) und **Modus** wählen:
    **Eine Gruppe** (jeder gegen jeden), **Zwei Gruppen** (danach Platzierungsduelle), **Gruppen mit KO-Runde** oder **Doppel-KO** (siehe unten). Unter dem Feld steht, was der gewählte Modus bedeutet; der Tooltip zeigt alle. Liga-Spieltag und Teamvergleich haben eigene Themen.
    Hat der Verein Turnierarten angelegt (zum Beispiel „Pokal“), wählst du bei **Turnierart** eine aus. Darunter steht ihre Erklärung, wenn der Verein eine eingetragen hat; der Tooltip am Feld zeigt alle. Die Art stellt am Turnier nichts um. Sie steht dann in der Turnierliste, und die Chips über der Liste filtern danach. Beim Modus **Liga-Spieltag** gibt es das Feld nicht: Er heißt in der Liste immer **Liga** und hat dafür einen eigenen Chip.
 3. **Race to** festlegen. Bei Gruppen mit KO-Runde lässt sich das Race je Runde einstellen, beim Doppel-KO je Abschnitt (Gewinnerrunde, Verliererrunde, Viertelfinale, Halbfinale und Platz 3, Finale).

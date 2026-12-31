@@ -142,7 +142,19 @@ export type TurnierEinstellungen = {
 
 const heute = () => new Date().toISOString().slice(0, 10);
 
-export default function Turniere({ hervorheben }: { hervorheben?: string | null }) {
+// Die Disziplin, die eine Serie vorgibt; null, wenn sie am Spieltag festgelegt wird
+const festeDisziplin = (s: Serie | null | undefined): Disziplin | null =>
+  s?.disziplin === '8-ball' || s?.disziplin === '9-ball' || s?.disziplin === '10-ball' ? s.disziplin : null;
+
+export default function Turniere({
+  hervorheben,
+  startSerie,
+  startSerieErledigt
+}: {
+  hervorheben?: string | null;
+  startSerie?: string | null; // "Neues Turnier" auf der Seite "Serien"
+  startSerieErledigt?: () => void;
+}) {
   const { verein, darf } = useSitzung();
   const darfLeiten = darf('vereinsadmin', 'sportwart', 'turnierleiter');
   // Ohne Vereins-Rating: kein Handicap, Rating-Haken ausgeblendet (gewertet wird weiter)
@@ -150,6 +162,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
 
   const [turniere, setTurniere] = useState<Turnier[]>([]);
   const [serien, setSerien] = useState<Serie[]>([]);
+  const [geladen, setGeladen] = useState(false);
   const [offen, setOffen] = useState<string | null>(null);
   const [formular, setFormular] = useState(false);
   // Turnier-Datei aus TurnierPilot oder einem anderen Verein einlesen
@@ -252,6 +265,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
     setSerien(serienAntwort.data ?? []);
     setMannschaften(mannschaftAntwort.data ?? []);
     if (einstellungAntwort.data) setRatingStaerke(einstellungAntwort.data.staerke_prozent);
+    setGeladen(true);
   }, [verein]);
 
   useEffect(() => {
@@ -289,6 +303,56 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
     ...(mitKoFeldern ? Object.values(raceKo).map(Number) : []),
     ...(mitDkoFeldern ? Object.values(raceDko).map(Number) : [])
   ]);
+
+  // Formular mit den Vorgaben des Vereins oeffnen; serie kommt vom Knopf auf der Seite "Serien"
+  function neuesTurnier(serie: Serie | null) {
+    setBearbeitet(null);
+    // Vorgaben aus der Seite "System"
+    const t = vorgaben.turnier;
+    const race = String(t.raceTo);
+    setSerieId(serie?.id ?? '');
+    setDisziplin(festeDisziplin(serie) ?? t.disziplin);
+    setModus(t.modus);
+    setRaceTo(race);
+    setRacePhase2(race);
+    setRaceKo({ R16: race, QF: race, SF: race, FIN: race, P3: race });
+    setRaceDko({ V: race, VF: race, HF: race, FIN: race });
+    setVorgabeAn(t.vorgabe);
+    setStaerke(String(t.staerke ?? ratingStaerke));
+    setObergrenze(String(t.obergrenze));
+    setRatingWerten(ratingWertenVorbelegung(vorgaben));
+    setArt(t.art ?? '');
+    setChat(true);
+    setLive(true);
+    setTvZiel(String(TEAM_VORGABE.ziel));
+    setTvRace({ team: '5', doppel: '5', einzel: '5' });
+    setTvTeamA(TEAM_VORGABE.teams.A.name);
+    setTvTeamB(TEAM_VORGABE.teams.B.name);
+    setMitDoppel(false);
+    setDoppelZeilen(DOPPEL_ZEILEN_STANDARD.map((z) => ({ ...z })));
+    setGegner('');
+    setGegnerPass(null);
+    setGegnerAuswahl(null);
+    setLiga(vorgaben.liga.liga);
+    // Standard-Mannschaft nach Nummer im Mannschaftspass, sonst die erste der Saison
+    const rang = vorgaben.liga.mannschaftRang;
+    const standard = mannschaftenDerSaison.find((m) => m.rang === rang) ?? mannschaftenDerSaison[0];
+    setMannschaftId(standard?.id ?? '');
+    // Wie beim Waehlen: Die Mannschaft bringt ihre Liga mit
+    if (standard?.liga && standard.liga in LIGEN) setLiga(standard.liga as LigaKennung);
+    setFormular(true);
+  }
+
+  // Von der Seite "Serien" gekommen: Formular gleich mit dieser Serie oeffnen, einmal
+  const serieGestartet = useRef(false);
+  useEffect(() => {
+    if (!startSerie || !geladen || serieGestartet.current) return;
+    serieGestartet.current = true;
+    const serie = serien.find((s) => s.id === startSerie);
+    if (serie && darfLeiten) neuesTurnier(serie);
+    startSerieErledigt?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startSerie, geladen]);
 
   async function anlegen() {
     if (speichertRef.current) return;
@@ -673,42 +737,7 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
               <button
                 type="button"
                 title="Ein neues Turnier oder einen Liga-Spieltag anlegen"
-                onClick={() => {
-                  setBearbeitet(null);
-                  // Vorgaben aus der Seite "System"
-                  const t = vorgaben.turnier;
-                  const race = String(t.raceTo);
-                  setDisziplin(t.disziplin);
-                  setModus(t.modus);
-                  setRaceTo(race);
-                  setRacePhase2(race);
-                  setRaceKo({ R16: race, QF: race, SF: race, FIN: race, P3: race });
-                  setRaceDko({ V: race, VF: race, HF: race, FIN: race });
-                  setVorgabeAn(t.vorgabe);
-                  setStaerke(String(t.staerke ?? ratingStaerke));
-                  setObergrenze(String(t.obergrenze));
-                  setRatingWerten(ratingWertenVorbelegung(vorgaben));
-                  setArt(t.art ?? '');
-                  setChat(true);
-                  setLive(true);
-                  setTvZiel(String(TEAM_VORGABE.ziel));
-                  setTvRace({ team: '5', doppel: '5', einzel: '5' });
-                  setTvTeamA(TEAM_VORGABE.teams.A.name);
-                  setTvTeamB(TEAM_VORGABE.teams.B.name);
-                  setMitDoppel(false);
-                  setDoppelZeilen(DOPPEL_ZEILEN_STANDARD.map((z) => ({ ...z })));
-                  setGegner('');
-                  setGegnerPass(null);
-                  setGegnerAuswahl(null);
-                  setLiga(vorgaben.liga.liga);
-                  // Standard-Mannschaft nach Nummer im Mannschaftspass, sonst die erste der Saison
-                  const rang = vorgaben.liga.mannschaftRang;
-                  const standard = mannschaftenDerSaison.find((m) => m.rang === rang) ?? mannschaftenDerSaison[0];
-                  setMannschaftId(standard?.id ?? '');
-                  // Wie beim Waehlen: Die Mannschaft bringt ihre Liga mit
-                  if (standard?.liga && standard.liga in LIGEN) setLiga(standard.liga as LigaKennung);
-                  setFormular(true);
-                }}
+                onClick={() => neuesTurnier(null)}
               >
                 Neues Turnier
               </button>
@@ -762,6 +791,36 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                 <span>Datum</span>
                 <input type="date" required value={datum} onChange={(e) => setDatum(e.target.value)} />
               </label>
+              {!istTeam && (
+              <label
+                className="feld l"
+                title="Das Turnier zählt für diese Serienwertung, sobald es beendet ist. Zur Wahl stehen die aktiven Serien; angelegt werden sie auf der Seite „Serien“."
+              >
+                <span>Serie</span>
+                <select
+                  value={serieId}
+                  disabled={serien.length === 0 && !serieId}
+                  onChange={(e) => {
+                    setSerieId(e.target.value);
+                    // Serie mit fester Disziplin bringt sie mit; "offen" gibt es nur bei Serien ohne
+                    const s = serien.find((x) => x.id === e.target.value);
+                    const fest = festeDisziplin(s);
+                    if (fest) setDisziplin(fest);
+                    else if (disziplin === 'offen' && !(s && s.disziplin === null)) setDisziplin(vorgaben.turnier.disziplin);
+                  }}
+                >
+                  <option value="">{geladen && serien.length === 0 ? 'keine Serie angelegt' : 'ohne Serie'}</option>
+                  {/* Turnier einer inzwischen abgelaufenen Serie: Zuordnung zeigen statt "ohne Serie" */}
+                  {geladen && serieId && !gewaehlteSerie && <option value={serieId}>abgelaufene Serie</option>}
+                  {serien.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                      {s.saison ? ` (${s.saison})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              )}
               {/* Erst der Modus: Er entscheidet, ob es eine Turnierart und eine Disziplin gibt
                   (Liga: die Art steht mit dem Modus fest, die Disziplin je Partie) */}
               <label className="feld l" title={modusTooltip(modi)}>
@@ -1010,30 +1069,6 @@ export default function Turniere({ hervorheben }: { hervorheben?: string | null 
                     <input inputMode="numeric" required value={raceDko[k]} onChange={(e) => setRaceDko({ ...raceDko, [k]: e.target.value })} />
                   </label>
                 ))}
-              {!istTeam && (
-              <label className="feld l">
-                <span>Serie</span>
-                <select
-                  value={serieId}
-                  onChange={(e) => {
-                    setSerieId(e.target.value);
-                    // Serie mit fester Disziplin bringt sie mit; "offen" gibt es nur bei Serien ohne
-                    const s = serien.find((x) => x.id === e.target.value);
-                    const fest = s?.disziplin;
-                    if (fest === '8-ball' || fest === '9-ball' || fest === '10-ball') setDisziplin(fest);
-                    else if (disziplin === 'offen' && !(s && s.disziplin === null)) setDisziplin(vorgaben.turnier.disziplin);
-                  }}
-                >
-                  <option value="">keine</option>
-                  {serien.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                      {s.saison ? ` (${s.saison})` : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              )}
             </div>
             {modus === 'liga' && liga === 'spass' && !bearbeitet && (
               <>
