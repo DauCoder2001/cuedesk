@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.45.1 – 31.12.2026
+
+- **Neues Turnier**: Bei **Disziplin** „noch offen“ steht „wird am Spieltag festgelegt“ jetzt unter dem Feld, wie die Erklärung beim Modus. Im Feld war der Text abgeschnitten.
+
 ## 0.45.0 – 31.12.2026
 
 - **Trainingsspiele**: **Progressive X-Ball** heißt jetzt **Run-Out X-Ball**, am Tablet, im Reiter **Trainingsspiele** und in der Hilfe. Regeln und Hilfe nennen die Herkunft: angelehnt an „Progressive X-Ball“. Gespielt und gezählt wird wie bisher; Ergebnisse und unterbrochene Sätze bleiben erhalten.

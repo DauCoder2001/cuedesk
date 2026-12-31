@@ -860,9 +860,10 @@ export default function Turniere({
                   <option value="9-ball">9-Ball</option>
                   <option value="10-ball">10-Ball</option>
                   {(disziplin === 'offen' || (gewaehlteSerie && gewaehlteSerie.disziplin === null)) && (
-                    <option value="offen">noch offen ({DISZIPLIN_OFFEN_TEXT})</option>
+                    <option value="offen">noch offen</option>
                   )}
                 </select>
+                {disziplin === 'offen' && <small>wird {DISZIPLIN_OFFEN_TEXT}</small>}
               </label>
               )}
               {modus === 'liga' && (
