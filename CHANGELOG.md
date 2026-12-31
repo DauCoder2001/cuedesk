@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.41.0 – 31.12.2026
+
+- **Auswertung und Archiv**: Unter **gegen** stehen für den direkten Vergleich nur noch Spieler, gegen die der erste Spieler wirklich gespielt hat, mit der Zahl der Begegnungen. Saison, Disziplin und Turnierart zählen dabei mit, Doppel nicht.
+
 ## 0.40.1 – 31.12.2026
 
 - **Vertrag zur Auftragsverarbeitung**: Die Liste der Daten nennt jetzt auch Herkunftsverein und Weg der Anlage bei Gästen. Es bleibt bei Fassung 1.

@@ -17,6 +17,7 @@ import {
   artOptionen,
   artText,
   direktvergleich,
+  gegnerVon,
   platzText,
   rundeText,
   saisonOptionen,
@@ -286,6 +287,18 @@ export default function Archiv() {
       .sort((a, b) => personName(a).localeCompare(personName(b), 'de', { numeric: true }));
   }, [personen, teilnahmen, partien, spieler, gegen]);
 
+  // "gegen" bietet nur echte Gegner an, gezaehlt mit den Filtern oben. Der
+  // gewaehlte bleibt stehen, auch wenn ihn ein Filter gerade auf 0 bringt.
+  const gegnerFuer = (id: string) =>
+    gegnerVon(id, archivFiltern(turniere, partien, teilnahmen, { saison, disziplin, art, spieler: id, gegen: '' }, beginn).partien);
+  const gegnerZahl = useMemo(
+    () => (spieler ? gegnerFuer(spieler) : new Map<string, number>()),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [turniere, partien, teilnahmen, saison, disziplin, art, spieler, beginn]
+  );
+  const gegnerWahl = auswahl.filter((p) => p.id !== spieler && (gegnerZahl.has(p.id) || p.id === gegen));
+  const ohneGegner = spieler !== '' && !laedt && gegnerWahl.length === 0;
+
   const saisons = saisonOptionen(fruehestes, heute, beginn);
   const arten = artOptionen(turniere, mitEinzelspielen);
   const turnierNamen = new Map(turniere.flatMap((t) => teileVon(t).map((id) => [id, t.name] as const)));
@@ -372,7 +385,7 @@ export default function Archiv() {
               value={spieler}
               onChange={(e) => {
                 setSpieler(e.target.value);
-                if (e.target.value === gegen) setGegen('');
+                if (gegen && !(e.target.value && gegnerFuer(e.target.value).has(gegen))) setGegen('');
               }}
             >
               <option value="">alle</option>
@@ -384,18 +397,23 @@ export default function Archiv() {
               ))}
             </select>
           </label>
-          <label title={spieler ? 'Zweiten Spieler wählen für den direkten Vergleich' : 'Zuerst einen Spieler wählen'}>
+          <label
+            title={
+              !spieler
+                ? 'Zuerst einen Spieler wählen'
+                : ohneGegner
+                  ? 'Mit diesen Filtern gibt es keine Einzelpartie dieses Spielers'
+                  : 'Zweiten Spieler wählen für den direkten Vergleich. Zur Wahl stehen die Gegner mit den Filtern links, in Klammern die Zahl der Begegnungen (ohne Doppel).'
+            }
+          >
             <span>gegen</span>
-            <select value={spieler ? gegen : ''} disabled={!spieler} onChange={(e) => setGegen(e.target.value)}>
-              <option value="">–</option>
-              {auswahl
-                .filter((p) => p.id !== spieler)
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {personName(p)}
-                    {p.status === 'gast' ? ' (Gast)' : ''}
-                  </option>
-                ))}
+            <select value={spieler ? gegen : ''} disabled={!spieler || ohneGegner} onChange={(e) => setGegen(e.target.value)}>
+              <option value="">{ohneGegner ? 'keine Gegner' : '–'}</option>
+              {gegnerWahl.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {`${personName(p)}${p.status === 'gast' ? ', Gast' : ''} (${gegnerZahl.get(p.id) ?? 0})`}
+                </option>
+              ))}
             </select>
           </label>
           {laedt && <span className="hinweis">Lädt.</span>}

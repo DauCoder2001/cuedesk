@@ -205,6 +205,18 @@ export function archivFiltern(
   return { turniere: turnierListe, partien: partienListe };
 }
 
+// Gegner eines Spielers mit der Zahl der Begegnungen, fuer die Auswahl "gegen".
+// Gezaehlt wird wie in direktvergleich: nur Einzelpartien.
+export function gegnerVon(spieler: string, partien: ArchivPartie[]): Map<string, number> {
+  const zahl = new Map<string, number>();
+  for (const p of partien) {
+    if (istDoppel(p) || p.spieler_a === p.spieler_b) continue;
+    const gegner = p.spieler_a === spieler ? p.spieler_b : p.spieler_b === spieler ? p.spieler_a : null;
+    if (gegner) zahl.set(gegner, (zahl.get(gegner) ?? 0) + 1);
+  }
+  return zahl;
+}
+
 export function neuesteZuerst(x: ArchivPartie, y: ArchivPartie): number {
   return (y.datum + (y.beendet ?? '')).localeCompare(x.datum + (x.beendet ?? ''));
 }

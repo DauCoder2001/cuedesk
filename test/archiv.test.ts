@@ -3,6 +3,7 @@ import {
   archivFiltern,
   artOptionen,
   direktvergleich,
+  gegnerVon,
   platzText,
   rundeText,
   saisonOptionen,
@@ -103,6 +104,19 @@ describe('Filter', () => {
     const e = archivFiltern(turniere, partien, teilnahmen, filter({ spieler: 'max', gegen: 'jan' }));
     expect(ids(e.turniere)).toEqual(['vm']);
     expect(e.partien.map((p) => p.turnier_id)).toEqual([null, 'vm']);
+  });
+  test('Gegner fuer "gegen": Zahl wie im direkten Vergleich, Filter zaehlen, Doppel nicht', () => {
+    const mitDoppel = [...partien, partie('vm', 'max', 'eva', 5, 3, { datum: '2026-09-04', doppel: true, partner_a: 'uwe', partner_b: 'jan' })];
+    const gegner = (f: Partial<ArchivFilter>) => {
+      const liste = archivFiltern(turniere, mitDoppel, teilnahmen, filter({ spieler: 'max', ...f })).partien;
+      const zahl = gegnerVon('max', liste);
+      for (const [id, n] of zahl) expect(direktvergleich('max', id, liste).gesamt.partien).toBe(n);
+      return Object.fromEntries(zahl);
+    };
+    expect(gegner({})).toEqual({ jan: 2, uwe: 1 });
+    expect(gegner({ saison: '2026/27' })).toEqual({ jan: 2 });
+    expect(gegner({ disziplin: '8-ball' })).toEqual({ jan: 1 });
+    expect(gegner({ art: 'liga' })).toEqual({});
   });
   test('Auswahl der Turnierarten', () => {
     expect(artOptionen(turniere, true).map((o) => o.wert)).toEqual(['', 'art:Vereinsmeisterschaft', 'ohne', 'liga', 'einzel']);
