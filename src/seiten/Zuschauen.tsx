@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabase';
+import { CHAT_EMOJIS, emojiEinsetzen } from '../chat-emojis';
 import { useSitzung } from '../sitzung';
 import { vereinsEinstellungen } from '../vereinseinstellungen';
 import { anzeigeWaehlen, chatAn, gelesenNach, lesestandAus, lesestandMerken, neueBeitraege } from '../zuschauen';
@@ -14,6 +15,10 @@ import type { ChatBeitrag, Partie, Person, Tisch, Turnier, TurnierTeilnehmer } f
 type Ansicht = 'tische' | 'turnier' | 'chat';
 
 const CHAT_LAENGE = 300;
+const schreibmarke = (feld: HTMLInputElement): [number, number] => [
+  feld.selectionStart ?? feld.value.length,
+  feld.selectionEnd ?? feld.value.length
+];
 const CHAT_ANZAHL = 300; // so viele Beitraege werden geladen, die juengsten
 const LESESTAND = 'cuedesk-chat-gelesen';
 const uhrzeit = (iso: string) => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -66,6 +71,9 @@ export default function Zuschauen({
   const [teilnehmer, setTeilnehmer] = useState<TurnierTeilnehmer[]>([]);
   const [beitraege, setBeitraege] = useState<ChatBeitrag[]>([]);
   const [text, setText] = useState('');
+  const [emojisOffen, setEmojisOffen] = useState(false);
+  const chatFeld = useRef<HTMLInputElement>(null);
+  const chatMarke = useRef<[number, number]>([0, 0]); // Schreibmarke im Chat, auch wenn das Feld den Fokus verliert
   const [fehler, setFehler] = useState<string | null>(null);
   const [, setTakt] = useState(0);
   const chatEnde = useRef<HTMLDivElement>(null);
@@ -292,12 +300,27 @@ export default function Zuschauen({
     [personen]
   );
 
+  // Emoji an der Schreibmarke einsetzen. Der Fokus bleibt, wo er war: Am Handy
+  // soll dafuer keine Tastatur aufgehen.
+  function emoji(zeichen: string) {
+    const neu = emojiEinsetzen(text, chatMarke.current, zeichen, CHAT_LAENGE);
+    if (!neu) return;
+    chatMarke.current = [neu.marke, neu.marke];
+    setText(neu.text);
+    requestAnimationFrame(() => {
+      const feld = chatFeld.current;
+      if (feld && document.activeElement === feld) feld.setSelectionRange(neu.marke, neu.marke);
+    });
+  }
+
   async function senden() {
     if (!chatId || !text.trim()) return;
     setFehler(null);
     const { error } = await supabase.rpc('chat_schreiben', { p_turnier: chatId, p_text: text.trim() });
     if (error) return setFehler(error.message);
     setText('');
+    chatMarke.current = [0, 0];
+    setEmojisOffen(false);
     // Falls Realtime hakt: neu laden
     const liste = await chatLaden(chatId);
     if (liste) setBeitraege(liste);
@@ -414,6 +437,7 @@ export default function Zuschauen({
           })}
           <div ref={chatEnde} />
           {chatOffen ? (
+            <>
             <form
               className="chateingabe"
               onSubmit={(e) => {
@@ -421,17 +445,50 @@ export default function Zuschauen({
                 void senden();
               }}
             >
+              <button
+                type="button"
+                className="emojiknopf"
+                title={emojisOffen ? 'Emoji-Auswahl schließen' : 'Emoji-Auswahl öffnen'}
+                aria-label="Emoji-Auswahl"
+                aria-expanded={emojisOffen}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setEmojisOffen(!emojisOffen)}
+              >
+                🎱
+              </button>
               <input
+                ref={chatFeld}
                 value={text}
                 maxLength={CHAT_LAENGE}
                 placeholder={`Nachricht (höchstens ${CHAT_LAENGE} Zeichen)`}
                 aria-label="Nachricht"
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  chatMarke.current = schreibmarke(e.target);
+                }}
+                onSelect={(e) => (chatMarke.current = schreibmarke(e.currentTarget))}
               />
               <button type="submit" title="Nachricht senden" disabled={!text.trim()}>
                 Senden
               </button>
             </form>
+            {emojisOffen && (
+              <div className="emojiwahl" role="group" aria-label="Emojis">
+                {CHAT_EMOJIS.map(([zeichen, bedeutung]) => (
+                  <button
+                    key={zeichen}
+                    type="button"
+                    title={bedeutung}
+                    aria-label={bedeutung}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => emoji(zeichen)}
+                  >
+                    {zeichen}
+                  </button>
+                ))}
+              </div>
+            )}
+            </>
           ) : (
             <p className="hinweis">Das Turnier ist beendet; der Chat ist nur noch zu lesen.</p>
           )}

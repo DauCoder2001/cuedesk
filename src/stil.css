@@ -742,6 +742,9 @@ button.chathinweis:hover:not(:disabled) { background: #d6e7f8; }
 .chattext { white-space: pre-wrap; overflow-wrap: anywhere; }
 .chateingabe { display: flex; gap: 8px; margin: 10px 0 6px; }
 .chateingabe input { flex: 1; min-width: 0; font-size: 16px; }
+.emojiknopf { flex: none; padding: 4px 9px; font-size: 20px; line-height: 1.2; }
+.emojiwahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.emojiwahl button { min-height: 44px; padding: 0; font-size: 22px; line-height: 1; }
 
 /* Hilfe (Hilfe.tsx): Themenliste links, Text rechts; schmal untereinander */
 .hilfe { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }

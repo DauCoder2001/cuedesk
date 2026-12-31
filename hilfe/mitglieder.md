@@ -33,7 +33,7 @@ Hat die Turnierleitung eine Ausschreibung mit Anmeldung geöffnet, steht das Tur
 - Deine eigenen Beiträge stehen eingerückt unter **Du** und zählen nicht als neu.
 - Was du gelesen hast, merkt sich nur dieser Browser. Am Handy Gelesenes gilt am PC also noch als neu. Ist CueDesk geschlossen, kommt keine Benachrichtigung.
 - Zu sehen sind die letzten 300 Beiträge.
-- Schreiben kannst du, solange das Turnier läuft, bis zu 300 Zeichen je Beitrag.
+- Schreiben kannst du, solange das Turnier läuft, bis zu 300 Zeichen je Beitrag. Der Knopf 🎱 neben dem Textfeld öffnet eine Auswahl von Emojis; ein Tipp setzt sie in deinen Text, gesendet wird erst mit **Senden**. Andere Emojis gehen über die Tastatur deines Handys oder unter Windows mit **Windows-Taste + Punkt**.
 - Deine eigenen Beiträge löschst du mit dem ✕. Die Turnierleitung kann jeden Beitrag löschen.
 - Einen Tag nach Turnierende werden alle Beiträge automatisch gelöscht.
 - Lesen können nur die Mitglieder deines Vereins mit Konto.

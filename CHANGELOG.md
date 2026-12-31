@@ -1,5 +1,9 @@
 # Änderungen an CueDesk
 
+## 0.42.0 – 31.12.2026
+
+- **Chat**: Neuer Knopf **🎱** neben dem Textfeld. Er öffnet eine Auswahl von 16 Emojis, die ein Tipp in die Nachricht einsetzt.
+
 ## 0.41.1 – 31.12.2026
 
 - **Suchmaschinen**: Die Testfassung und die alte Adresse der Offline-Scoreboards (daucoder2001.github.io/scoreboards) bitten Google und andere, sie nicht in die Suche aufzunehmen. app.cuedesk.de und scoreboards.cuedesk.de bleiben auffindbar.
