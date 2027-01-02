@@ -316,12 +316,13 @@ export default function TischeGeraete() {
         <div className="kasten">
           <div className="feldkopf">Gerät koppeln</div>
           <p className="hinweis">
-            Auf dem Tablet die Adresse mit dem Zusatz <code>?geraet</code> öffnen. Dort steht ein
-            sechsstelliger Code, der 15 Minuten gilt.
+            Auf dem Tablet oder Fernsehgerät CueDesk öffnen und auf der Anmeldeseite unten auf{' '}
+            <strong>Tablet oder Fernseher koppeln</strong> tippen. Dort steht ein sechsstelliger Code, der 15 Minuten gilt.
+            Die Adresse mit dem Zusatz <code>?geraet</code> führt direkt dorthin.
           </p>
           <p className="hinweis">
-            Wichtig: <code>?geraet</code> in einem privaten Browser-Fenster oder direkt auf dem Tablet bzw. Fernsehgerät
-            öffnen und dort koppeln – nicht in dem Browser, in dem du gerade angemeldet bist. Sonst wird dein eigenes
+            Wichtig: Den Code direkt auf dem Tablet bzw. Fernsehgerät oder in einem privaten Browser-Fenster
+            anzeigen lassen – nicht in dem Browser, in dem du gerade angemeldet bist. Sonst wird dein eigenes
             Konto zum Gerät und sieht mehr, als ein Tablet oder Fernseher sehen soll.
           </p>
           <div className="zeile" ref={koppelPflicht.bereich}>

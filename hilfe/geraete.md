@@ -12,9 +12,11 @@ Unter **Tische und Geräte** bei **Tische** Nummer und optional eine **Bezeichnu
 
 ## 2. Tablet koppeln
 
-1. Auf dem Tablet die CueDesk-Adresse mit dem Zusatz `?geraet` öffnen. Es zeigt einen sechsstelligen Code, der 15 Minuten gilt.
+1. Auf dem Tablet CueDesk öffnen und auf der Anmeldeseite unten auf **Tablet oder Fernseher koppeln** tippen. Es zeigt einen sechsstelligen Code, der 15 Minuten gilt. Die CueDesk-Adresse mit dem Zusatz `?geraet` führt direkt dorthin.
 2. Am PC unter **Gerät koppeln** den Code und einen Namen für das Gerät eintragen (z. B. „Tablet Tisch 1“) und den Tisch wählen.
 3. **Koppeln** klicken. Das Tablet zeigt kurz darauf den Tisch und die Knöpfe **8/9/10-Ball** und **14.1 endlos**, dazu **Training**, wenn der Verein die Trainingsspiele freigeschaltet hat.
+
+Wer den Link aus Versehen antippt, kommt mit **Zurück zur Anmeldung** wieder zur normalen Anmeldung. Ist das Gerät gekoppelt, gibt es diesen Knopf nicht mehr.
 
 ### Tablet mit CueDesk-Icon auf dem Home-Bildschirm (iPad)
 

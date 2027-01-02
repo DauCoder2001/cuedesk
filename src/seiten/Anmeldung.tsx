@@ -225,6 +225,14 @@ export default function Anmeldung() {
         )}
       </div>
       <p className="rechtslinks">
+        <a
+          href={`${import.meta.env.BASE_URL}?geraet`}
+          title="Nur für Geräte am Tisch und im Vereinsheim: zeigt den Code, mit dem dieses Gerät gekoppelt wird"
+        >
+          Tablet oder Fernseher koppeln
+        </a>
+      </p>
+      <p className="rechtslinks">
         <a href={`${import.meta.env.BASE_URL}impressum.html`}>Impressum</a> ·{' '}
         <a href={`${import.meta.env.BASE_URL}datenschutz.html`}>Datenschutz</a> ·{' '}
         <a href={`${import.meta.env.BASE_URL}nutzungsbedingungen.html`}>Nutzungsbedingungen</a> ·{' '}

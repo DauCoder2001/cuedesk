@@ -1,5 +1,10 @@
 # Änderungen an CueDesk
 
+## 0.48.0 – 02.01.2027
+
+- **Anmeldeseite**: Unten führt der neue Link **Tablet oder Fernseher koppeln** direkt zum Kopplungscode. Der Zusatz `?geraet` in der Adresse muss nicht mehr eingetippt werden, funktioniert aber weiterhin.
+- **Kopplungscode**: Mit **Zurück zur Anmeldung** geht es von dort wieder zur normalen Anmeldung, falls jemand den Link aus Versehen angetippt hat. Bisher blieb der Browser auf der Geräteseite. Dazu steht jetzt dort, wer den Code wo einträgt.
+
 ## 0.47.0 – 31.12.2026
 
 - **Turnier**: Vor der Auslosung ist jetzt immer der nächste Schritt grün: **Anwesende ankreuzen**, bis genug Teilnehmer da sind, dann die Auswahl der **Disziplin** (falls noch offen) und **Disziplin festlegen**, **Modus festlegen** und **Auslosen und starten**.

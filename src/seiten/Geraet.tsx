@@ -98,6 +98,18 @@ export default function Geraet() {
     else setCode(data as string);
   }
 
+  // Aus Versehen auf der Geraeteseite gelandet: Die anonyme Anmeldung muss weg,
+  // sonst zeigt App.tsx hier auch ohne ?geraet immer wieder die Geraeteseite.
+  async function zurAnmeldung() {
+    setFehler(null);
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      setFehler('Zurück zur Anmeldung hat nicht geklappt. Bitte die Internetverbindung prüfen und noch einmal versuchen.');
+      return;
+    }
+    window.location.replace(import.meta.env.BASE_URL);
+  }
+
   // Ohne Tisch ist das Geraet ein Fernseher: nach kurzem Vorlauf von selbst
   // in die TV-Ansicht, damit nach Neustart oder Stromausfall niemand klicken
   // muss. "Hier bleiben" haelt an, etwa um einen Tisch zu waehlen.
@@ -137,8 +149,8 @@ export default function Geraet() {
             Anmeldung, sonst würde dein Konto zum Gerät.
           </p>
           <p className="hinweis">
-            Öffne die Adresse mit <code>?geraet</code> in einem privaten Browser-Fenster oder direkt auf dem Tablet bzw.
-            Fernsehgerät.
+            Öffne CueDesk direkt auf dem Tablet bzw. Fernsehgerät oder in einem privaten Browser-Fenster und tippe auf der
+            Anmeldeseite unten auf „Tablet oder Fernseher koppeln“.
           </p>
           <div className="spielwahl">
             <a className="spielknopf" href={import.meta.env.BASE_URL}>
@@ -237,8 +249,18 @@ export default function Geraet() {
             <div className="klein abstand">Code für die Kopplung</div>
             <div className="code">{code ?? '······'}</div>
             <div className="klein">gültig 15 Minuten</div>
+            <p className="hinweis">
+              Den Code trägt ein Turnierleiter oder der Vereins-Administrator unter „Tische und Geräte“ ein.
+            </p>
             <button type="button" title="Einen neuen Kopplungscode holen, falls der alte abgelaufen ist" onClick={() => void neuerCode()}>
               Neuen Code anzeigen
+            </button>
+            <button
+              type="button"
+              title="Dieses Gerät doch nicht koppeln, sondern mit dem eigenen Konto anmelden"
+              onClick={() => void zurAnmeldung()}
+            >
+              Zurück zur Anmeldung
             </button>
           </>
         )}
